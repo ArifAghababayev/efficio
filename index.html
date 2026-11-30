@@ -37,7 +37,7 @@ button{font:inherit;cursor:pointer;color:inherit} input,select{font:inherit;colo
 .btn.pri{background:var(--petrol);color:#fff} .btn.pri:hover{background:var(--petrol2)}
 .btn.ghost{background:transparent;border:1px solid var(--line)} .btn.ghost:hover{background:#fff}
 .btn.volt{background:var(--volt);color:var(--ink)} .btn.volt:hover{background:var(--volt2)}
-.btn.sm{padding:8px 12px;font-size:12px;border-radius:10px}
+.btn.sm{padding:8px 12px;font-size:12px;border-radius:10px;white-space:nowrap}
 #login .btn{width:100%;margin-top:20px;padding:14px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--ink2)}
 .pill .d{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(46,158,107,.15)}
@@ -211,6 +211,14 @@ table.t select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);ba
 .fade{animation:fd .35s ease} @keyframes fd{from{opacity:0;transform:translateY(6px)}}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,239,231,.7);z-index:60;font-family:var(--disp);font-size:22px}
 
+.wwgrid{grid-template-columns:repeat(auto-fill,minmax(560px,1fr))}.wwgrid b{white-space:nowrap}
+dl.ww{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;margin:10px 0;font-size:12.5px} dl.ww dt{color:var(--ink3)} dl.ww dd{margin:0;color:var(--ink2)}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:6px}.strip i{height:14px;border-radius:3px;display:block}
+.wdbar{display:flex;gap:8px;align-items:flex-end;margin-top:10px;font-size:10.5px;color:var(--ink3)}.wdbar span{display:flex;flex-direction:column;align-items:center;gap:3px;width:28px}.wdbar i{width:16px;border-radius:3px;display:block}
+.catch{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.5}.catch .tiny{margin-bottom:4px}
+.dif{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}.dif.d1{background:#DDF3E8;color:#1E7A50}.dif.d2{background:#FFF1C9;color:#8A6400}.dif.d3{background:#FDE4DC;color:#B93A17}
+.costin{width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.bub:hover circle{fill-opacity:1}
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}.two,.zwrap{grid-template-columns:1fr}.reps,.method{grid-template-columns:1fr}.qgrid{grid-template-columns:repeat(2,1fr)}}
 @media print{body{display:none}}
 </style></head>
@@ -1051,6 +1059,7 @@ const ICON = {
   data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  solutions: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   up: '<path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/>',
@@ -1153,6 +1162,7 @@ function ingest(sheets, mapOverride) {
 const PAGES = [
   ["overview", ["s_pulse", "s_twin", "s_months"]],
   ["receipts", ["s_open", "s_closed", "s_owners"]],
+  ["solutions", ["s_where", "s_prevent", "s_compare"]],
   ["equipment", ["s_groups", "s_finger"]],
   ["zones", ["s_map", "s_duty", "s_rules"]],
   ["reports", ["s_files", "s_eis", "s_method"]],
@@ -1185,7 +1195,7 @@ function render() {
   app.querySelectorAll(".subs button").forEach((b) => (b.onclick = () => { S.sub = +b.dataset.s; S.zoom = null; render(); }));
   app.querySelectorAll(".top .lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; LS.set("lang", S.lang); render(); if ($("#chat")) openChat(true); }));
   const P = $("#page");
-  ({ overview: pOverview, receipts: pReceipts, equipment: pEquipment, zones: pZones, reports: pReports, data: pData, settings: pSettings })[S.page](P);
+  ({ overview: pOverview, receipts: pReceipts, solutions: pSolutions, equipment: pEquipment, zones: pZones, reports: pReports, data: pData, settings: pSettings })[S.page](P);
 }
 
 /* ---------- KPI row ---------- */
@@ -1242,7 +1252,7 @@ function bindMax(getDraw) {
 }
 
 /* ---------- charts ---------- */
-function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p / (v / p > 5 ? 2 : 1)) * p * (v / p > 5 ? 2 : 1); }
+function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), r = v / p; const step = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => x >= r - 1e-9); return step * p; }
 function twinChart(el) {
   const t = L(), R = S.R;
   const W = el.clientWidth || 900, H = el.clientHeight || 330, m = { l: 56, r: 16, t: 34, b: 30 };
@@ -1567,6 +1577,211 @@ document.addEventListener("DOMContentLoaded", () => {
   boot();
 });
 
+/* ===================== Solutions: where & when, how to catch, prevention ideas, comparison ===================== */
+const TYPE_COLOR = { chiller: "#3A86C8", ahu: "#7B61FF", heaters: "#E4572E", clash: "#E0A800", night: "#13212E", nonwork: "#B5446E" };
+
+const SOL = {
+  az: {
+    p: "Həllər", s_where: "Harada və nə vaxt", s_prevent: "Qarşısını almaq", s_compare: "Müqayisə",
+    where_title: "İsrafın xəritəsi: ilin hər günü", where_sub: "Hər xana bir gündür. Rəng israfın növünü, tündlük gücünü göstərir. Boz xanalar qeyri-iş günləridir.",
+    hw_title: "Həftənin günü × saat: israf harada cəmlənir", where_loc: "Harada", where_when: "Nə vaxt", where_hours: "Saatlar", where_days: "Həftənin günləri", where_temp: "Hava", where_per_day: "Gündə orta", where_worst: "Ən pis gün", where_equip: "Avadanlıq",
+    where_note: "Yer avadanlıq faylı və israfın barmaq izi əsasında təyin olunur. Alt-sayğac olmadan bu, ölçmə deyil, əsaslandırılmış fərziyyədir.",
+    catch_title: "Necə tutulur", catch_how: "Vatora necə tutdu", catch_rule: "Erkən xəbərdarlıq qaydası", catch_sensor: "Dəqiq tutmaq üçün sensor",
+    ideas: "Qarşısını alma ideyaları", eff: "Effekt", save_y: "İllik qənaət", capex: "Xərc", payback: "Geri ödəmə", time: "Müddət", diff: "Çətinlik", select: "Plana əlavə et", in_plan: "Planda",
+    d1: "Asan", d2: "Orta", d3: "Çətin", wk: "həftə", yr: "il", mo: "ay", immediate: "dərhal",
+    cmp_title: "İdeyaların müqayisəsi", cmp_sub: "Hər dairə bir ideyadır: sağa getdikcə bahalı, yuxarı getdikcə qənaəti çox. Sol-yuxarı künc ən sərfəlidir. Dairənin ölçüsü tətbiq müddətini göstərir.",
+    cmp_rank: "Sıralama", cmp_by: "Sırala", by_payback: "Geri ödəmə", by_save: "Qənaət", by_cost: "Xərc",
+    plan_title: "Seçilmiş plan", plan_sub: "Eyni israfa bir neçə tədbir tətbiq olunanda effektlər toplanmır, ardıcıl azalır: 1 − (1−e₁)(1−e₂)…", plan_cost: "Ümumi xərc", plan_save: "İllik qənaət", plan_pb: "Geri ödəmə", plan_cover: "Qarşısı alınan israf", plan_export: "Planı Excel-ə yüklə", plan_empty: "Plan boşdur. «Qarşısını almaq» səhifəsində ideyaları seçin.",
+    assume: "Xərclər Bakı bazarı üçün təxmini aralıqdır və redaktə oluna bilər. Qənaət israfın gələn il eyni şəkildə təkrarlanacağı fərziyyəsi ilə hesablanır.",
+    edit_cost: "Xərci dəyiş (AZN)", applies: "Tətbiq olunur", none: "—",
+    LOC: { chiller: "Çiller qurğusu — dam / texniki otaq", ahu: "Hava ötürücü qurğular (AHU) — texniki mərtəbə və ventilyasiya xətləri", heaters: "İş zonaları — mərkəzi istiliyin zəif çatdığı open space və kabinetlər", clash: "İqlim sistemi — çiller və qazanxana eyni vaxtda, bütün mərtəbələr", night: "Bütün mərtəbələr — işıq, ventilyasiya, İT avadanlığı", nonwork: "Bütün bina — növbətçi zonasından kənar mərtəbələr" },
+    CATCH: {
+      chiller: ["Ardıcıl iş günlərində artıq yük isti günlərdə daha çox böyüdü (temperatur ilə korrelyasiya).", "Çillerin kVt-ı ilə soyutma yükünün nisbəti 3 iş günü ardıcıl 15%-dən çox artsa — xəbərdarlıq.", "Çiller panelinə alt-sayğac + soyuq su giriş/çıxış temperaturu (COP ölçümü)."],
+      ahu: ["İş saatlarında sabit artıq yük, hava ilə böyümür.", "İş saatlarında baza yükü 5 iş günündən 4-ündə 1σ-dan yuxarıdırsa — xəbərdarlıq.", "AHU tezlik çeviricisindən Hz/kVt məlumatı və otaqlarda CO₂ sensoru."],
+      heaters: ["İlin ən soyuq dövründə iş saatlarında sabit artıq yük.", "Soyuq günlərdə iş saatı yükü eyni temperaturlu əvvəlki günlərdən 10%+ yüksəkdirsə — xəbərdarlıq.", "Ölçmə funksiyalı ağıllı rozetkalar (qızdırıcılar qoşulan yerlərdə)."],
+      clash: ["Mülayim havada iş saatlarında artıq yük — nə isti, nə soyuq.", "Xarici temperatur keçid aralığındadırsa və həm çiller, həm qazan işləyirsə — dərhal xəbərdarlıq.", "BMS-dən çiller və qazan iş siqnalları (on/off)."],
+      night: ["Artıq yük iş saatlarında deyil, axşam və gecədədir.", "Son turniket çıxışından 1 saat sonra yük gecə səviyyəsinə düşmürsə — xəbərdarlıq.", "Turniket sistemi ilə inteqrasiya + mərtəbə alt-sayğacları."],
+      nonwork: ["Qeyri-iş günlərində binada 2–6 nəfər olduğu halda yük iş günü gecəsindən yüksəkdir.", "Qeyri-iş günü saat 10:00-a qədər yük gecə səviyyəsinə düşmürsə — xəbərdarlıq.", "İş təqvimi BMS-də + mərtəbə alt-sayğacları."],
+    },
+  },
+  en: {
+    p: "Solutions", s_where: "Where & when", s_prevent: "Prevention", s_compare: "Compare",
+    where_title: "Waste map: every day of the year", where_sub: "Each cell is a day. Colour shows the type of waste, darkness its size. Grey cells are non-work days.",
+    hw_title: "Weekday × hour: where waste concentrates", where_loc: "Where", where_when: "When", where_hours: "Hours", where_days: "Weekdays", where_temp: "Weather", where_per_day: "Per day", where_worst: "Worst day", where_equip: "Equipment",
+    where_note: "Location is inferred from the equipment file and the waste fingerprint. Without sub-meters it is a reasoned hypothesis, not a measurement.",
+    catch_title: "How it is caught", catch_how: "How Vatora caught it", catch_rule: "Early-warning rule", catch_sensor: "Sensor to catch it exactly",
+    ideas: "Prevention ideas", eff: "Effect", save_y: "Annual saving", capex: "Cost", payback: "Payback", time: "Time", diff: "Difficulty", select: "Add to plan", in_plan: "In plan",
+    d1: "Easy", d2: "Medium", d3: "Hard", wk: "wk", yr: "yr", mo: "mo", immediate: "immediate",
+    cmp_title: "Comparing the ideas", cmp_sub: "Each circle is an idea: further right costs more, higher saves more. The top-left corner pays back fastest. Circle size shows implementation time.",
+    cmp_rank: "Ranking", cmp_by: "Sort", by_payback: "Payback", by_save: "Saving", by_cost: "Cost",
+    plan_title: "Selected plan", plan_sub: "When several measures hit the same waste, effects don't add up, they compound: 1 − (1−e₁)(1−e₂)…", plan_cost: "Total cost", plan_save: "Annual saving", plan_pb: "Payback", plan_cover: "Waste prevented", plan_export: "Download plan (Excel)", plan_empty: "The plan is empty. Pick ideas on the «Prevention» page.",
+    assume: "Costs are indicative ranges for the Baku market and can be edited. Savings assume the waste would repeat the same way next year.",
+    edit_cost: "Edit cost (AZN)", applies: "Applies to", none: "—",
+    LOC: { chiller: "Chiller plant — roof / plant room", ahu: "Air handling units (AHU) — plant floor and ventilation risers", heaters: "Work zones — open spaces and offices where central heat falls short", clash: "HVAC — chiller and boiler running together, all floors", night: "All floors — lighting, ventilation, IT", nonwork: "Whole building — floors outside the duty zone" },
+    CATCH: {
+      chiller: ["Over consecutive work days the excess grew on hotter days (correlates with temperature).", "Alert if chiller kW per unit of cooling load rises >15% for 3 work days in a row.", "Sub-meter on the chiller panel + chilled-water supply/return temperature (COP)."],
+      ahu: ["A flat excess in work hours that does not grow with weather.", "Alert if work-hour base load is >1σ high on 4 of 5 work days.", "Hz/kW from the AHU drive and CO₂ sensors in rooms."],
+      heaters: ["A flat work-hour excess in the coldest weeks of the year.", "Alert if work-hour load on cold days is 10%+ above earlier days at the same temperature.", "Smart sockets with metering where heaters are plugged in."],
+      clash: ["Work-hour excess in mild weather — neither hot nor cold.", "Immediate alert if outdoor temperature is in the transition band and both chiller and boiler run.", "Chiller and boiler run signals (on/off) from the BMS."],
+      night: ["The excess sits in evenings and nights, not in work hours.", "Alert if load is not at night level 1 hour after the last badge-out.", "Turnstile integration + floor sub-meters."],
+      nonwork: ["On non-work days with 2–6 people inside, load stays above a work-day night.", "Alert if load is not at night level by 10:00 on a non-work day.", "Work calendar in the BMS + floor sub-meters."],
+    },
+  },
+  ru: {
+    p: "Решения", s_where: "Где и когда", s_prevent: "Предотвращение", s_compare: "Сравнение",
+    where_title: "Карта потерь: каждый день года", where_sub: "Каждая клетка — день. Цвет — тип потерь, насыщенность — величина. Серые клетки — нерабочие дни.",
+    hw_title: "День недели × час: где сосредоточены потери", where_loc: "Где", where_when: "Когда", where_hours: "Часы", where_days: "Дни недели", where_temp: "Погода", where_per_day: "В среднем в день", where_worst: "Худший день", where_equip: "Оборудование",
+    where_note: "Место определяется по файлу оборудования и отпечатку потерь. Без подсчётчиков это обоснованная гипотеза, а не измерение.",
+    catch_title: "Как ловится", catch_how: "Как Vatora поймала", catch_rule: "Правило раннего оповещения", catch_sensor: "Датчик для точного обнаружения",
+    ideas: "Идеи предотвращения", eff: "Эффект", save_y: "Экономия в год", capex: "Затраты", payback: "Окупаемость", time: "Срок", diff: "Сложность", select: "В план", in_plan: "В плане",
+    d1: "Легко", d2: "Средне", d3: "Сложно", wk: "нед.", yr: "г.", mo: "мес.", immediate: "сразу",
+    cmp_title: "Сравнение идей", cmp_sub: "Каждый круг — идея: правее дороже, выше больше экономии. Левый верхний угол окупается быстрее всего. Размер круга — срок внедрения.",
+    cmp_rank: "Рейтинг", cmp_by: "Сортировка", by_payback: "Окупаемость", by_save: "Экономия", by_cost: "Затраты",
+    plan_title: "Выбранный план", plan_sub: "Если несколько мер действуют на одну потерю, эффекты не складываются, а перемножаются: 1 − (1−e₁)(1−e₂)…", plan_cost: "Общие затраты", plan_save: "Экономия в год", plan_pb: "Окупаемость", plan_cover: "Предотвращено потерь", plan_export: "Скачать план (Excel)", plan_empty: "План пуст. Выберите идеи на странице «Предотвращение».",
+    assume: "Затраты — ориентировочные диапазоны для рынка Баку, их можно изменить. Экономия рассчитана при допущении, что потери повторятся в следующем году.",
+    edit_cost: "Изменить затраты (AZN)", applies: "Применяется к", none: "—",
+    LOC: { chiller: "Чиллерная — кровля / техпомещение", ahu: "Приточные установки (AHU) — техэтаж и вентиляционные стояки", heaters: "Рабочие зоны — open space и кабинеты, где не хватает центрального тепла", clash: "Климат — чиллер и котельная одновременно, все этажи", night: "Все этажи — освещение, вентиляция, ИТ", nonwork: "Всё здание — этажи вне зоны дежурных" },
+    CATCH: {
+      chiller: ["В последовательные рабочие дни перерасход рос в жаркие дни (корреляция с температурой).", "Оповещение, если кВт чиллера на единицу холодильной нагрузки растёт >15% 3 рабочих дня подряд.", "Подсчётчик на щите чиллера + температура подачи/обратки (COP)."],
+      ahu: ["Ровный перерасход в рабочие часы, не зависящий от погоды.", "Оповещение, если базовая нагрузка в рабочие часы >1σ в 4 из 5 рабочих дней.", "Гц/кВт с частотника AHU и датчики CO₂ в помещениях."],
+      heaters: ["Ровный перерасход в рабочие часы в самые холодные недели.", "Оповещение, если в холод нагрузка на 10%+ выше прежних дней при той же температуре.", "Умные розетки с учётом там, где включены обогреватели."],
+      clash: ["Перерасход в рабочие часы в мягкую погоду.", "Мгновенное оповещение, если температура в переходном диапазоне и работают и чиллер, и котёл.", "Сигналы работы чиллера и котла из BMS."],
+      night: ["Перерасход вечером и ночью, а не в рабочие часы.", "Оповещение, если через час после последнего выхода нагрузка не на ночном уровне.", "Интеграция с турникетом + подсчётчики по этажам."],
+      nonwork: ["В нерабочие дни при 2–6 людях нагрузка выше рабочей ночи.", "Оповещение, если к 10:00 нерабочего дня нагрузка не на ночном уровне.", "Календарь в BMS + подсчётчики по этажам."],
+    },
+  },
+};
+const SL = () => SOL[S.lang];
+
+/* measures catalog: effect per waste type (share of that waste prevented), cost range AZN, weeks, difficulty 1-3 */
+const MEASURES = [
+  { id: "M1", eff: { nonwork: 0.85, night: 0.55 }, cost: [300, 800], wk: 1, d: 1, n: { az: "İş təqvimini BMS-ə yükləmək", en: "Load the work calendar into the BMS", ru: "Загрузить рабочий календарь в BMS" }, t: { az: "Həftəsonu, bayram və köçürülmüş günlərdə bina avtomatik gecə rejiminə keçir.", en: "On weekends, holidays and moved days the building switches to night mode automatically.", ru: "В выходные, праздники и перенесённые дни здание автоматически переходит в ночной режим." } },
+  { id: "M2", eff: { night: 0.75, nonwork: 0.3 }, cost: [1500, 3500], wk: 3, d: 2, n: { az: "Son çıxışdan sonra gecə rejimi", en: "Night mode after the last badge-out", ru: "Ночной режим после последнего выхода" }, t: { az: "Turniketdə mərtəbənin son işçisi çıxan kimi həmin mərtəbə 15 dəqiqəyə gecə rejiminə keçir.", en: "When the last person on a floor badges out, that floor enters night mode within 15 minutes.", ru: "Когда последний сотрудник этажа выходит по пропуску, этаж за 15 минут уходит в ночной режим." } },
+  { id: "M3", eff: { clash: 0.85 }, cost: [200, 600], wk: 1, d: 1, n: { az: "Mövsüm kilidi (BMS)", en: "Season lock (BMS)", ru: "Сезонная блокировка (BMS)" }, t: { az: "Keçid temperatur aralığında isitmə ilə soyutmanın eyni anda işləməsi proqram səviyyəsində bloklanır.", en: "In the transition temperature band, heating and cooling are blocked from running at the same time.", ru: "В переходном диапазоне температур одновременная работа отопления и охлаждения блокируется программно." } },
+  { id: "M4", eff: { heaters: 0.7, nonwork: 0.1 }, cost: [900, 1800], wk: 2, d: 1, n: { az: "Turniketə bağlı ağıllı rozetkalar", en: "Badge-linked smart sockets", ru: "Умные розетки, привязанные к пропускам" }, t: { az: "Qızdırıcı yalnız işçi binadadırsa və otaq soyuqdursa işləyir. Yerli Zigbee şəbəkəsi, bulud yoxdur.", en: "A heater runs only if its owner is in the building and the room is cold. Local Zigbee network, no cloud.", ru: "Обогреватель работает, только если сотрудник в здании и в помещении холодно. Локальная Zigbee-сеть, без облака." } },
+  { id: "M5", eff: { heaters: 0.9 }, cost: [2500, 6000], wk: 4, d: 2, n: { az: "İsitmə sisteminin balanslaşdırılması", en: "Heating system balancing", ru: "Балансировка системы отопления" }, t: { az: "Kök səbəbi aradan qaldırır: soyuq zonalara kifayət qədər istilik çatır, qızdırıcıya ehtiyac qalmır.", en: "Fixes the root cause: cold zones get enough heat, so heaters are no longer needed.", ru: "Устраняет корневую причину: холодные зоны получают достаточно тепла, обогреватели не нужны." } },
+  { id: "M6", eff: { chiller: 0.8, clash: 0.1 }, cost: [1500, 4000], wk: 2, d: 2, n: { az: "Çiller texniki xidməti", en: "Chiller maintenance", ru: "Техобслуживание чиллера" }, t: { az: "Kondensatorların təmizlənməsi, freon səviyyəsi və kompressor rejiminin sazlanması.", en: "Condenser cleaning, refrigerant level and compressor staging adjustment.", ru: "Очистка конденсаторов, проверка хладагента и настройка ступеней компрессора." } },
+  { id: "M7", eff: { chiller: 0.45 }, cost: [1200, 2500], wk: 2, d: 2, n: { az: "Çiller alt-sayğacı və COP nəzarəti", en: "Chiller sub-meter and COP tracking", ru: "Подсчётчик чиллера и контроль COP" }, t: { az: "Səmərəlilik düşən kimi görünür; israf həftələrlə yox, günlərlə ölçülür.", en: "Efficiency loss shows up at once, so waste lasts days instead of weeks.", ru: "Падение эффективности видно сразу: потери длятся дни, а не недели." } },
+  { id: "M8", eff: { ahu: 0.8 }, cost: [3000, 8000], wk: 5, d: 3, n: { az: "CO₂-yə görə ventilyasiya (DCV)", en: "CO₂ demand-controlled ventilation", ru: "Вентиляция по CO₂ (DCV)" }, t: { az: "AHU sürəti otaqlardakı CO₂ səviyyəsinə görə avtomatik tənzimlənir.", en: "AHU speed follows CO₂ levels in the rooms automatically.", ru: "Скорость AHU автоматически следует уровню CO₂ в помещениях." } },
+  { id: "M9", eff: { ahu: 0.5 }, cost: [200, 500], wk: 0.5, d: 1, n: { az: "AHU qrafikinin auditi", en: "AHU schedule audit", ru: "Аудит графика AHU" }, t: { az: "Ventilyasiyanın iş qrafiki və tezlik çeviricisinin ayarları yoxlanıb düzəldilir.", en: "Ventilation schedule and drive settings are checked and corrected.", ru: "Проверка и исправление графика вентиляции и настроек частотника." } },
+  { id: "M10", eff: "avoidable", cost: [0, 0], wk: 0.2, d: 1, n: { az: "Vatora gündəlik xəbərdarlığı", en: "Vatora daily alerts", ru: "Ежедневные оповещения Vatora" }, t: { az: "Hər israf 2–4 iş günü içində tutulur və qəbz sahibinə gedir. İsrafı yox, onun müddətini kəsir.", en: "Every waste is caught within 2–4 work days and its receipt goes to the owner. Cuts the duration, not the cause.", ru: "Каждая потеря ловится за 2–4 рабочих дня, квитанция уходит ответственному. Сокращает длительность, а не причину." } },
+  { id: "M11", eff: { nonwork: 0.45, night: 0.35, ahu: 0.2, heaters: 0.15 }, cost: [6000, 15000], wk: 8, d: 3, n: { az: "Zona üzrə adam sayına görə idarə (open space)", en: "Occupancy-based zone control (open space)", ru: "Управление зонами по присутствию (open space)" }, t: { az: "Hər zonada anonim adam sayğacı; boş zona 15 dəqiqədən sonra qənaət rejiminə keçir.", en: "Anonymous people counters per zone; an empty zone goes to eco after 15 minutes.", ru: "Анонимные счётчики людей по зонам; пустая зона через 15 минут уходит в эко-режим." } },
+  { id: "M12", eff: { nonwork: 0.35 }, cost: [0, 0], wk: 1, d: 1, n: { az: "Növbətçiləri bir zonaya toplamaq", en: "Consolidate duty staff in one zone", ru: "Собрать дежурных в одной зоне" }, t: { az: "Təşkilati qərar: qeyri-iş günü növbətçilər bir mərtəbədə oturur, qalan mərtəbələr dərin qənaət rejimində olur.", en: "An organisational rule: on non-work days duty staff sit on one floor, the rest go into deep eco.", ru: "Организационное решение: в нерабочие дни дежурные сидят на одном этаже, остальные — в глубоком эко-режиме." } },
+];
+const costOf = (m) => { const c = (S.costs || {})[m.id]; return c != null ? c : (m.cost[0] + m.cost[1]) / 2; };
+const effFor = (m, f) => (m.eff === "avoidable" ? f.avoidable / Math.max(1, f.excess) : m.eff[f.type] || 0);
+const mSave = (m, fs) => fs.reduce((a, f) => a + f.excess * effFor(m, f), 0);
+function planResult(ids) {
+  const R = S.R, sel = MEASURES.filter((m) => ids.includes(m.id));
+  let kwh = 0;
+  for (const f of R.findings) { let keep = 1; for (const m of sel) keep *= 1 - effFor(m, f); kwh += f.excess * (1 - keep); }
+  const cost = sel.reduce((a, m) => a + costOf(m), 0);
+  return { kwh, azn: kwh * S.cfg.tariff, cost, pb: kwh > 0 ? cost / (kwh * S.cfg.tariff) : Infinity, n: sel.length };
+}
+const pbText = (y) => { const s = SL(); if (!isFinite(y)) return s.none; if (y < 0.05) return s.immediate; if (y < 1) return nf(y * 12, 0) + " " + s.mo; return nf(y, 1) + " " + s.yr; };
+
+function whereWhen(f) {
+  const R = S.R;
+  const days = R.days.filter((d) => (f.kind === "nonwork" ? !d.work : d.work) && d.day >= f.start && d.day <= f.end);
+  const prof = Array(24).fill(0), cnt = Array(24).fill(0), wd = Array(7).fill(0);
+  for (const d of days) { for (const r of d.rows) { prof[r.h] += r.res; cnt[r.h]++; } if (d.res > 0) wd[d.wd] += d.res; }
+  for (let h = 0; h < 24; h++) prof[h] /= cnt[h] || 1;
+  const mx = Math.max(...prof); const hrs = prof.map((v, h) => (v > mx * 0.5 ? h : -1)).filter((h) => h >= 0);
+  const worst = days.reduce((a, d) => (d.res > (a ? a.res : -Infinity) ? d : a), null);
+  const temps = days.map((d) => d.tMean);
+  return { days, prof, hrs, wd, peakH: prof.indexOf(mx), tMin: Math.min(...temps), tMax: Math.max(...temps), perDay: f.excess / Math.max(1, days.filter((d) => d.res > 0).length), worst };
+}
+const hrRange = (hrs) => { if (!hrs.length) return "—"; const segs = []; let a = hrs[0], p = hrs[0]; for (const h of hrs.slice(1)) { if (h === p + 1) p = h; else { segs.push([a, p]); a = p = h; } } segs.push([a, p]); return segs.map(([x, y]) => `${String(x).padStart(2, "0")}:00–${String(y + 1).padStart(2, "0")}:00`).join(", "); };
+const WD = { az: ["B", "B.e", "Ç.a", "Ç", "C.a", "C", "Ş"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"] };
+const FLOORS_FOR = { chiller: [4], ahu: [3, 4], heaters: [1, 2], clash: [0, 1, 2, 3, 4], night: [0, 1, 2, 3, 4], nonwork: [1, 2, 3, 4] };
+
+function pSolutions(P) {
+  const t = L(), s = SL(), R = S.R;
+  S.plan = S.plan || LS.get("plan", ["M1", "M3", "M10"]); S.costs = S.costs || LS.get("costs", {});
+  if (S.sub === 0) {
+    /* calendar heatmap */
+    const year = +R.period.from.slice(0, 4), cell = 15, gap = 2, left = 40, top = 22;
+    const byDay = new Map();
+    for (const f of R.findings) for (const d of R.days) if ((f.kind === "nonwork" ? !d.work : d.work) && d.day >= f.start && d.day <= f.end && d.res > 0) { const prev = byDay.get(d.day); if (!prev || prev.v < d.res) byDay.set(d.day, { f, v: d.res, r: d.ratio }); }
+    let svg = "";
+    for (let dd = 1; dd <= 31; dd++) svg += `<text x="${left + (dd - 1) * (cell + gap) + cell / 2}" y="14" font-size="9" text-anchor="middle" fill="#8A96A1">${dd}</text>`;
+    for (let m = 0; m < 12; m++) {
+      svg += `<text x="${left - 6}" y="${top + m * (cell + gap) + 11}" font-size="10.5" text-anchor="end" fill="#4A5866">${t.months[m]}</text>`;
+      const nd = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+      for (let dd = 1; dd <= nd; dd++) {
+        const iso = `${year}-${String(m + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+        const day = R.days.find((x) => x.day === iso), hit = byDay.get(iso);
+        let fill = day ? (day.work ? "#F1ECE2" : "#DDD7CB") : "transparent";
+        let op = 1;
+        if (hit) { fill = TYPE_COLOR[hit.f.type]; op = Math.max(0.35, Math.min(1, hit.r / 0.25)); }
+        svg += `<rect x="${left + (dd - 1) * (cell + gap)}" y="${top + m * (cell + gap)}" width="${cell}" height="${cell}" rx="3" fill="${fill}" fill-opacity="${op}"><title>${dfmt(iso)}${hit ? " · " + hit.f.id + " · +" + nf(hit.v) + " " + U().kwh : ""}</title></rect>`;
+      }
+    }
+    const W = left + 31 * (cell + gap), H = top + 12 * (cell + gap);
+    /* weekday × hour matrix */
+    const mat = Array.from({ length: 7 }, () => Array(24).fill(0));
+    for (const f of R.findings) for (const d of R.days) if ((f.kind === "nonwork" ? !d.work : d.work) && d.day >= f.start && d.day <= f.end) for (const r of d.rows) if (r.res > 0) mat[d.wd][r.h] += r.res;
+    const mmax = Math.max(1, ...mat.flat());
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    let hw = "";
+    for (let h = 0; h < 24; h += 3) hw += `<text x="${44 + h * 26 + 12}" y="12" font-size="9.5" text-anchor="middle" fill="#8A96A1">${String(h).padStart(2, "0")}</text>`;
+    order.forEach((w, i) => { hw += `<text x="38" y="${22 + i * 24 + 15}" font-size="10.5" text-anchor="end" fill="#4A5866">${WD[S.lang][w]}</text>`; for (let h = 0; h < 24; h++) { const v = mat[w][h] / mmax; hw += `<rect x="${44 + h * 26}" y="${22 + i * 24}" width="24" height="22" rx="4" fill="${v > 0.02 ? `rgba(228,87,46,${0.12 + v * 0.88})` : "#F4F1EA"}"><title>${WD[S.lang][w]} ${String(h).padStart(2, "0")}:00 · ${nf(mat[w][h])} ${U().kwh}</title></rect>`; } });
+    const cards = R.findings.map((f) => {
+      const w = whereWhen(f), g = R.groups.filter((g) => ({ chiller: ["cool"], ahu: ["ahu"], heaters: ["heat"], clash: ["cool", "boiler"], night: ["light", "ahu"], nonwork: ["light", "ahu"] })[f.type].includes(g.role)).map((g) => g.name).join(" + ") || "—";
+      const fl = FLOORS_FOR[f.type];
+      const bld = building([0, 1, 2, 3, 4].map((i) => (fl.includes(i) ? ["waste", "lit", "waste"] : "dim")), { scale: 13 }).replace("<svg", '<svg style="width:120px;height:auto;flex:none"');
+      const wmax = Math.max(1, ...w.wd);
+      return `<div class="card"><div style="display:flex;gap:14px;align-items:flex-start">${bld}<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${TYPE_COLOR[f.type]}"></span><b>${f.id}</b><span class="muted small">${t.T[f.type].t}</span><b class="disp num" style="margin-left:auto;font-size:18px">${azn(f.excess * S.cfg.tariff)}</b></div>
+        <dl class="ww"><dt>${s.where_loc}</dt><dd>${s.LOC[f.type]}</dd><dt>${s.where_equip}</dt><dd>${g}</dd><dt>${s.where_when}</dt><dd>${dfmt(f.start)} – ${dfmt(f.end)} · ${f.kind === "nonwork" ? f.days + " " + t.nonwork_days : f.workdays + " " + t.workdays}</dd><dt>${s.where_hours}</dt><dd>${hrRange(w.hrs)} · max ${String(w.peakH).padStart(2, "0")}:00</dd>
+        <dt>${s.where_temp}</dt><dd>${nf(w.tMin, 1)} … ${nf(w.tMax, 1)} °C</dd><dt>${s.where_per_day}</dt><dd>${kwh(w.perDay)}</dd><dt>${s.where_worst}</dt><dd>${w.worst ? dfmt(w.worst.day) + " · +" + kwh(w.worst.res) : "—"}</dd></dl>
+        <div class="strip">${w.prof.map((v, h) => `<i title="${h}:00" style="background:${v > 0 && w.hrs.includes(h) ? TYPE_COLOR[f.type] : v > 0 ? TYPE_COLOR[f.type] + "44" : "#EEE8DC"}"></i>`).join("")}</div><div class="small muted" style="display:flex;justify-content:space-between"><span>00:00</span><span>12:00</span><span>24:00</span></div>
+        <div class="wdbar">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<span><i style="height:${(w.wd[d] / wmax) * 26 + 2}px;background:${TYPE_COLOR[f.type]}"></i>${WD[S.lang][d]}</span>`).join("")}</div></div></div></div>`;
+    }).join("");
+    P.innerHTML = `<div class="grid two"><div class="card"><h3>${s.where_title}</h3><div class="sub">${s.where_sub}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%">${svg}</svg><div class="legend" style="margin-top:8px">${[...new Set(R.findings.map((f) => f.type))].map((ty) => `<span><i style="background:${TYPE_COLOR[ty]};height:10px"></i>${t.T[ty].t}</span>`).join("")}</div></div>
+      <div class="card"><h3>${s.hw_title}</h3><div class="sub">${t.k_waste}: ${kwh(R.waste)}</div><svg viewBox="0 0 680 196" style="width:100%">${hw}</svg></div></div>
+      <div class="grid wwgrid" style="margin-top:16px">${cards}</div><div class="small muted" style="margin-top:12px">${s.where_note}</div>`;
+    return;
+  }
+  if (S.sub === 1) {
+    const togg = (id, on) => `<button class="btn ${on ? "pri" : "ghost"} sm" data-m="${id}">${on ? "✓ " + s.in_plan : "+ " + s.select}</button>`;
+    P.innerHTML = R.findings.map((f) => {
+      const c = s.CATCH[f.type], ms = MEASURES.filter((m) => effFor(m, f) > 0).sort((a, b) => effFor(b, f) - effFor(a, f));
+      return `<div class="card" style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:10px"><div class="rec" style="padding:0;border:0;cursor:default"><div class="ic">${svgI(TYPE_ICON[f.type])}</div></div><div><b>${f.id} · ${t.T[f.type].t}</b><div class="small muted">${dfmt(f.start)} – ${dfmt(f.end)} · ${kwh(f.excess)} · ${azn(f.excess * S.cfg.tariff)}</div></div></div>
+        <div class="grid three" style="margin:14px 0"><div class="catch"><div class="tiny">${s.catch_how}</div>${c[0]} <span class="muted">${t.r_detect}: ${dfmt(f.detectDay)}</span></div><div class="catch"><div class="tiny">${s.catch_rule}</div>${c[1]}</div><div class="catch"><div class="tiny">${s.catch_sensor}</div>${c[2]}</div></div>
+        <div class="tiny" style="margin-bottom:6px">${s.ideas}</div><table class="t"><thead><tr><th></th><th>${s.eff}</th><th>${s.save_y}</th><th>${s.capex}</th><th>${s.payback}</th><th>${s.time}</th><th>${s.diff}</th><th></th></tr></thead><tbody>${ms.map((m) => { const e = effFor(m, f), sv = f.excess * e * S.cfg.tariff; return `<tr><td><b>${m.id} · ${m.n[S.lang]}</b><div class="small muted">${m.t[S.lang]}</div></td><td class="num">${pct(e, 0)}</td><td class="num">${azn(sv)}</td><td class="num">${m.cost[1] ? nf(m.cost[0]) + "–" + nf(m.cost[1]) : "0"} AZN</td><td class="num">${pbText(costOf(m) / Math.max(1e-9, mSave(m, R.findings) * S.cfg.tariff))}</td><td class="num">${m.wk < 1 ? nf(m.wk * 7, 0) + " " + { az: "gün", en: "d", ru: "дн." }[S.lang] : nf(m.wk) + " " + s.wk}</td><td><span class="dif d${m.d}">${s["d" + m.d]}</span></td><td>${togg(m.id, S.plan.includes(m.id))}</td></tr>`; }).join("")}</tbody></table></div>`;
+    }).join("") + `<div class="small muted">${s.assume}</div>`;
+    P.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { const id = b.dataset.m; S.plan = S.plan.includes(id) ? S.plan.filter((x) => x !== id) : [...S.plan, id]; LS.set("plan", S.plan); pSolutions(P); }));
+    return;
+  }
+  /* compare */
+  S.cmpSort = S.cmpSort || "pb";
+  const rows = MEASURES.map((m) => { const sv = mSave(m, R.findings) * S.cfg.tariff, c = costOf(m); return { m, sv, c, pb: sv > 0 ? c / sv : Infinity, kwh: mSave(m, R.findings), applies: R.findings.filter((f) => effFor(m, f) > 0).map((f) => f.id) }; }).filter((r) => r.kwh > 0);
+  rows.sort((a, b) => (S.cmpSort === "save" ? b.sv - a.sv : S.cmpSort === "cost" ? a.c - b.c : a.pb - b.pb));
+  const W = 760, H = 360, m = { l: 64, r: 24, t: 20, b: 42 };
+  const xmax = niceMax(Math.max(1000, ...rows.map((r) => r.c)) * 1.1), ymax = niceMax(Math.max(100, ...rows.map((r) => r.sv)) * 1.15);
+  const X = (v) => m.l + (v / xmax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / ymax) * (H - m.t - m.b);
+  let sc = "";
+  for (let i = 0; i <= 4; i++) { sc += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y((ymax / 4) * i)}" y2="${Y((ymax / 4) * i)}" stroke="#EEE8DC"/><text x="${m.l - 8}" y="${Y((ymax / 4) * i) + 4}" text-anchor="end" font-size="10.5" fill="#8A96A1">${nf((ymax / 4) * i)}</text><text x="${X((xmax / 4) * i)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10.5" fill="#8A96A1">${nf((xmax / 4) * i)}</text>`; }
+  // 1-year payback line
+  const lx = Math.min(xmax, ymax);
+  sc += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(lx)}" y2="${Y(lx)}" stroke="#2E9E6B" stroke-dasharray="5 4"/><text x="${X(lx) - 4}" y="${Y(lx) - 6}" text-anchor="end" font-size="10.5" fill="#2E9E6B">${s.payback} = 1 ${s.yr}</text>`;
+  sc += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#4A5866">${s.capex}, AZN</text><text x="14" y="${(H) / 2}" transform="rotate(-90 14 ${H / 2})" text-anchor="middle" font-size="11" fill="#4A5866">${s.save_y}, AZN</text>`;
+  const dcol = { 1: "#2E9E6B", 2: "#E0A800", 3: "#E4572E" };
+  rows.forEach((r) => { const rad = 8 + Math.min(14, r.m.wk * 1.6), inP = S.plan.includes(r.m.id); sc += `<g class="bub" data-m="${r.m.id}" style="cursor:pointer"><circle cx="${X(r.c)}" cy="${Y(r.sv)}" r="${rad}" fill="${dcol[r.m.d]}" fill-opacity="${inP ? 0.85 : 0.3}" stroke="${dcol[r.m.d]}" stroke-width="${inP ? 2.5 : 1.2}"/><text x="${X(r.c)}" y="${Y(r.sv) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${inP ? "#fff" : "#13212E"}">${r.m.id}</text><title>${r.m.n[S.lang]} · ${azn(r.sv)} / ${s.yr} · ${azn(r.c)}</title></g>`; });
+  const pr = planResult(S.plan);
+  P.innerHTML = `<div class="grid two"><div class="card chartcard"><div class="head"><h3>${s.cmp_title}</h3></div><div class="sub">${s.cmp_sub}</div><div class="legend"><span><i style="background:${dcol[1]};height:10px"></i>${s.d1}</span><span><i style="background:${dcol[2]};height:10px"></i>${s.d2}</span><span><i style="background:${dcol[3]};height:10px"></i>${s.d3}</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%">${sc}</svg></div>
+    <div class="card kpi dark" style="min-height:auto"><div class="tiny">${s.plan_title}</div>${pr.n ? `<div class="grid" style="grid-template-columns:1fr 1fr;gap:18px;margin:14px 0"><div><div class="tiny">${s.plan_save}</div><div class="v num" style="font-size:32px">${nf(pr.azn)}<small>AZN</small></div></div><div><div class="tiny">${s.plan_cost}</div><div class="v num" style="font-size:32px">${nf(pr.cost)}<small>AZN</small></div></div><div><div class="tiny">${s.plan_pb}</div><div class="v num" style="font-size:32px">${pbText(pr.pb)}</div></div><div><div class="tiny">${s.plan_cover}</div><div class="v num" style="font-size:32px">${pct(pr.kwh / Math.max(1, R.waste), 0)}</div></div></div><div class="f" style="display:block">${MEASURES.filter((x) => S.plan.includes(x.id)).map((x) => x.id + " · " + x.n[S.lang]).join("<br>")}</div><div class="small" style="opacity:.7;margin-top:10px">${s.plan_sub}</div><button class="btn volt sm" id="pexp" style="margin-top:14px">${s.plan_export}</button>` : `<div class="f" style="margin-top:12px">${s.plan_empty}</div>`}</div></div>
+    <div class="card" style="margin-top:16px"><div style="display:flex;align-items:center;gap:10px"><h3>${s.cmp_rank}</h3><div class="seg" style="margin-left:auto">${[["pb", s.by_payback], ["save", s.by_save], ["cost", s.by_cost]].map(([k, lb]) => `<button data-sort="${k}" class="${S.cmpSort === k ? "on" : ""}">${lb}</button>`).join("")}</div></div>
+    <table class="t" style="margin-top:10px"><thead><tr><th>#</th><th></th><th>${s.applies}</th><th>${s.save_y}</th><th>${s.edit_cost}</th><th>${s.payback}</th><th>${s.time}</th><th>${s.diff}</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td><b>${r.m.id} · ${r.m.n[S.lang]}</b></td><td class="small">${r.applies.join(", ")}</td><td class="num">${azn(r.sv)}<div class="small muted">${kwh(r.kwh)}</div></td><td><input class="costin" data-c="${r.m.id}" type="number" min="0" step="50" value="${Math.round(r.c)}"></td><td class="num"><b>${pbText(r.pb)}</b></td><td class="num">${r.m.wk < 1 ? nf(r.m.wk * 7, 0) + " " + { az: "gün", en: "d", ru: "дн." }[S.lang] : nf(r.m.wk) + " " + s.wk}</td><td><span class="dif d${r.m.d}">${s["d" + r.m.d]}</span></td><td><button class="btn ${S.plan.includes(r.m.id) ? "pri" : "ghost"} sm" data-m="${r.m.id}">${S.plan.includes(r.m.id) ? "✓" : "+"}</button></td></tr>`).join("")}</tbody></table><div class="small muted" style="margin-top:10px">${s.assume}</div></div>`;
+  const toggle = (id) => { S.plan = S.plan.includes(id) ? S.plan.filter((x) => x !== id) : [...S.plan, id]; LS.set("plan", S.plan); pSolutions(P); };
+  P.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => toggle(b.dataset.m)));
+  P.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { S.cmpSort = b.dataset.sort; pSolutions(P); }));
+  P.querySelectorAll(".costin").forEach((inp) => (inp.onchange = () => { S.costs[inp.dataset.c] = Math.max(0, +inp.value || 0); LS.set("costs", S.costs); pSolutions(P); }));
+  if ($("#pexp")) $("#pexp").onclick = () => Export.plan();
+}
+
+for (const l of ["az", "en", "ru"]) Object.assign(I18N[l], { p_solutions: SOL[l].p, s_where: SOL[l].s_where, s_prevent: SOL[l].s_prevent, s_compare: SOL[l].s_compare });
+
 /* ===================== Exports: print-to-PDF pages and native xlsx ===================== */
 const Export = (() => {
   const css = `@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#13212E;margin:0;font-size:12px}
@@ -1634,6 +1849,15 @@ const Export = (() => {
     for (const r of R.rows) { const f = inF(r); if (!f || r.res <= 0) continue; hourly.push([new Date(r.ts).toISOString().slice(0, 16).replace("T", " "), +r.kwh.toFixed(1), +r.exp.toFixed(1), +r.res.toFixed(1), r.temp, r.occ, f.id]); }
     IO.download(IO.writeXlsx([{ name: t.rep_findings, cols: [8, 44, 12, 12, 12, 9, 13, 26, 70, 13, 14], rows: sum }, { name: "Hourly evidence", cols: [18, 12, 12, 12, 10, 10, 8], rows: hourly }]), `Vatora_findings_${R.period.from.slice(0, 4)}.xlsx`);
   }
-  return { exec, receipts, eis, findings };
+  function plan() {
+    const t = L(), s = SL(), R = S.R, tf = S.cfg.tariff;
+    const sel = MEASURES.filter((m) => S.plan.includes(m.id)), pr = planResult(S.plan);
+    const rows = [[{ v: "Vatora · " + s.plan_title, s: "t" }], [], [H("ID"), H(s.ideas), H(s.applies), H(s.save_y + ", " + U().kwh), H(s.save_y + ", AZN"), H(s.capex + ", AZN"), H(s.payback + ", " + s.yr), H(s.time + ", " + s.wk), H(s.diff)]];
+    for (const m of sel) { const k = mSave(m, R.findings), c = costOf(m); rows.push([m.id, m.n[S.lang], R.findings.filter((f) => effFor(m, f) > 0).map((f) => f.id).join(", "), Math.round(k), { v: k * tf, s: "azn" }, { v: c, s: "azn" }, k > 0 ? +(c / (k * tf)).toFixed(2) : "—", m.wk, s["d" + m.d]]); }
+    rows.push([], [{ v: s.plan_save, s: "b" }, "", "", Math.round(pr.kwh), { v: pr.azn, s: "azn" }, { v: pr.cost, s: "azn" }, isFinite(pr.pb) ? +pr.pb.toFixed(2) : "—"], [], [s.plan_sub], [s.assume]);
+    const where = [[H("ID"), H(s.where_loc), H(s.where_when), H(s.where_hours), H(s.where_temp + ", °C"), H(U().kwh), H("AZN")], ...R.findings.map((f) => { const w = whereWhen(f); return [f.id, s.LOC[f.type], dfmt(f.start) + " – " + dfmt(f.end), hrRange(w.hrs), nf(w.tMin, 1) + " … " + nf(w.tMax, 1), Math.round(f.excess), { v: f.excess * tf, s: "azn" }]; })];
+    IO.download(IO.writeXlsx([{ name: s.plan_title, cols: [6, 46, 22, 16, 16, 14, 12, 10, 10], rows, freeze: 3 }, { name: s.s_where, cols: [6, 60, 26, 26, 16, 12, 12], rows: where }]), `Vatora_plan_${R.period.from.slice(0, 4)}.xlsx`);
+  }
+  return { exec, receipts, eis, findings, plan };
 })();
 </script></body></html>
