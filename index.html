@@ -147,7 +147,13 @@ main{overflow:auto;padding:18px 26px 40px 22px;scroll-behavior:smooth}
 .floor svg{width:100%;height:auto;display:block}
 .zone rect.z{transition:fill .35s,stroke .35s}
 .ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-input[type=range]{accent-color:var(--petrol);width:220px}
+input[type=range].slider,input[type=range]{-webkit-appearance:none;appearance:none;width:240px;height:22px;background:transparent;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--petrol2),var(--volt));opacity:.9}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--petrol2),var(--volt))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--petrol);margin-top:-7px;box-shadow:0 2px 8px rgba(11,59,79,.35);transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--petrol);box-shadow:0 2px 8px rgba(11,59,79,.35)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]:focus{outline:none}
 .seg{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:99px;font-size:12px} .seg button.on{background:var(--ink);color:#fff}
 .rule{padding:14px 0;border-top:1px dashed var(--line)} .rule:first-child{border-top:0} .rule b{display:block;margin-bottom:4px}
@@ -1432,13 +1438,13 @@ function pZones(P) {
     const extra = nwHours * nightRef * (Z.share / 100) * (1 - Z.kept / totalZones) * 0.5;
     const fl = Array.from({ length: 5 }, (_, i) => (i === 0 ? ["lit", "eco", "eco"] : "eco"));
     P.innerHTML = `<div class="grid two"><div class="card"><h3>${t.z_duty_title}</h3><div class="sub">${t.z_duty_sub}</div>
-      <div class="ctrl"><span class="small">${t.z_active}: <b>${Z.kept}</b> / ${totalZones}</span><input type="range" min="1" max="${totalZones}" value="${Z.kept}" id="kept"></div>
-      <div class="ctrl"><span class="small">${t.z_hvac_share}: <b>${Z.share}%</b></span><input type="range" min="20" max="70" value="${Z.share}" id="share"></div>
-      <div style="display:flex;gap:30px;margin-top:20px"><div><div class="tiny">${t.z_extra}</div><div class="disp num" style="font-size:40px">${nf(extra)}<small class="muted" style="font-size:14px"> ${U().kwh}</small></div></div><div><div class="tiny">AZN</div><div class="disp num" style="font-size:40px;color:var(--ok)">${nf(extra * S.cfg.tariff)}</div></div></div>
-      <div class="small muted" style="margin-top:14px">${nf(R.quality.nonWorkDays)} ${t.nonwork_days} × 24 × ${nf(nightRef, 1)} ${U().kw} × ${Z.share}% × (1 − ${Z.kept}/${totalZones}) × 0,5. ${t.z_note}</div></div>
+      <div class="ctrl"><span class="small">${t.z_active}: <b id="keptlab">${Z.kept}</b> / ${totalZones}</span><input type="range" min="1" max="${totalZones}" step="1" value="${Z.kept}" id="kept" class="slider"></div>
+      <div class="ctrl"><span class="small">${t.z_hvac_share}: <b id="sharelab">${Z.share}%</b></span><input type="range" min="20" max="70" step="1" value="${Z.share}" id="share" class="slider"></div>
+      <div id="dutyv" style="display:flex;gap:30px;margin-top:20px"><div><div class="tiny">${t.z_extra}</div><div class="disp num" style="font-size:40px">${nf(extra)}<small class="muted" style="font-size:14px"> ${U().kwh}</small></div></div><div><div class="tiny">AZN</div><div class="disp num" style="font-size:40px;color:var(--ok)">${nf(extra * S.cfg.tariff)}</div></div></div>
+      <div id="dutyf" class="small muted" style="margin-top:14px">${nf(R.quality.nonWorkDays)} ${t.nonwork_days} × 24 × ${nf(nightRef, 1)} ${U().kw} × ${Z.share}% × (1 − ${Z.kept}/${totalZones}) × 0,5. ${t.z_note}</div></div>
       <div class="card" style="display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 60%,#E8F0F3,#fff 70%)">${building(fl, { scale: 30 }).replace("<svg", '<svg style="width:100%;max-height:420px"')}</div></div>`;
-    $("#kept").oninput = (e) => { Z.kept = +e.target.value; pZones(P); };
-    $("#share").oninput = (e) => { Z.share = +e.target.value; pZones(P); };
+    P.querySelector("#kept").oninput = (e) => { Z.kept = +e.target.value; patchZones(P, ["keptlab", "dutyv", "dutyf"]); };
+    P.querySelector("#share").oninput = (e) => { Z.share = +e.target.value; patchZones(P, ["sharelab", "dutyv", "dutyf"]); };
     return;
   }
   const day = sampleDay(Z.day === "work"), occ = zoneOcc(day, Z.hour, Z.floor, Z.rule);
@@ -1463,16 +1469,21 @@ function pZones(P) {
   P.innerHTML = `<div class="zwrap"><div class="card floor"><div class="ctrl"><div class="seg">${[1, 2, 3, 4, 5].map((f) => `<button data-f="${f}" class="${Z.floor === f ? "on" : ""}">${f}</button>`).join("")}</div>
       <div class="seg"><button data-d="work" class="${Z.day === "work" ? "on" : ""}">${t.workdays.replace(/^./, (c) => c.toUpperCase())}</button><button data-d="non" class="${Z.day !== "work" ? "on" : ""}">${t.nonwork_days.replace(/^./, (c) => c.toUpperCase())}</button></div>
       <div class="seg"><button data-r="bms" class="${Z.rule === "bms" ? "on" : ""}">${t.z_rule_now}</button><button data-r="nebz" class="${Z.rule === "nebz" ? "on" : ""}">${t.z_rule_nebz}</button></div>
-      <span class="small">${t.z_time}: <b>${String(Z.hour).padStart(2, "0")}:00</b></span><input type="range" min="0" max="23" value="${Z.hour}" id="hr"></div>
-      <svg viewBox="0 0 800 340">${s}</svg><div class="small muted" style="margin-top:8px">${dfmt(day.day)} · ${nf(day.rows.find((q) => q.h === Z.hour)?.temp ?? 0, 1)}°C · ${t.z_note}</div></div>
-    <div class="card"><h3>${t.z_title}</h3><div class="sub">${S.cfg.building} · ${Z.floor}</div>
+      <span class="small">${t.z_time}: <b id="hrlab">${String(Z.hour).padStart(2, "0")}:00</b></span><input type="range" min="0" max="23" step="1" value="${Z.hour}" id="hr" class="slider"></div>
+      <svg id="zsvg" viewBox="0 0 800 340">${s}</svg><div id="zinfo" class="small muted" style="margin-top:8px">${dfmt(day.day)} · ${nf(day.rows.find((q) => q.h === Z.hour)?.temp ?? 0, 1)}°C · ${t.z_note}</div></div>
+    <div class="card" id="zside"><h3>${t.z_title}</h3><div class="sub">${S.cfg.building} · ${Z.floor}</div>
       <div class="zl"><div><i style="background:${colors.comfort}"></i>${t.z_comfort}</div><div><i style="background:${colors.eco}"></i>${t.z_eco}</div><div><i style="background:${colors.waste}"></i>${t.z_waste}</div></div>
       <div style="margin-top:22px"><div class="tiny">${t.z_waste}</div><div class="disp num" style="font-size:44px;color:${wasteZones ? "var(--waste)" : "var(--ok)"}">${wasteZones}<small class="muted" style="font-size:14px"> / ${ZONES.length}</small></div></div>
       <div style="margin-top:14px">${building(Array.from({ length: 5 }, (_, i) => (i + 1 === Z.floor ? (wasteZones ? ["waste", "lit"] : "lit") : day.work && Z.hour >= 8 && Z.hour <= 18 ? "lit" : Z.rule === "nebz" ? "eco" : "dim")), { scale: 16 }).replace("<svg", '<svg style="width:100%"')}</div></div></div>`;
   P.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { Z.floor = +b.dataset.f; pZones(P); }));
   P.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { Z.day = b.dataset.d; pZones(P); }));
   P.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => { Z.rule = b.dataset.r; pZones(P); }));
-  $("#hr").oninput = (e) => { Z.hour = +e.target.value; pZones(P); };
+  P.querySelector("#hr").oninput = (e) => { Z.hour = +e.target.value; patchZones(P, ["hrlab", "zsvg", "zinfo", "zside"]); };
+}
+/* while a slider is dragged, only the parts that depend on it are redrawn, so the slider itself is never replaced */
+function patchZones(P, ids) {
+  const tmp = document.createElement("div"); pZones(tmp);
+  for (const id of ids) { const a = P.querySelector("#" + id), b = tmp.querySelector("#" + id); if (a && b) a.replaceWith(b); }
 }
 
 /* ---------- reports ---------- */
