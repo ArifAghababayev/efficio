@@ -106,6 +106,13 @@ main{overflow:auto;padding:18px 26px 40px 22px;scroll-behavior:smooth}
 .chart{width:100%;height:330px;position:relative}
 .chart svg{width:100%;height:100%;display:block;overflow:visible}
 .tt{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s;z-index:5}
+.ctool{position:absolute;top:-2px;right:0;display:flex;gap:6px;align-items:center;z-index:4}
+.cbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--ink2)}
+.cbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.cbtn:hover{border-color:var(--petrol2)} .cbtn.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.rlbl{font-size:12px;color:var(--ink2);background:var(--paper);border-radius:99px;padding:5px 10px;border:1px dashed var(--line)}
+.chint{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(19,33,46,.85);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:99px;pointer-events:none;animation:fd .3s ease}
+svg.cropping{cursor:crosshair;touch-action:none}
 .band{cursor:pointer} .band:hover rect{fill-opacity:.22}
 
 .two{grid-template-columns:1.4fr 1fr} .three{grid-template-columns:repeat(3,1fr)}
@@ -1161,7 +1168,7 @@ function ingest(sheets, mapOverride) {
   if (rows.length < 200) { alert(L().up_err); return false; }
   if (det.ts.meta && det.ts.meta.name && !S.isDemo) { S.cfg.building = det.ts.meta.name; saveCfg(); }
   S.R = Engine.analyze(rows, Detect.equipment(det.eq), S.cfg);
-  S.zoom = null; render(); return true;
+  S.range = null; S.rangeStack = []; S.crop = false; render(); return true;
 }
 
 /* ---------- shell ---------- */
@@ -1197,8 +1204,8 @@ function render() {
       <div class="lang">${["az", "en", "ru"].map((l) => `<button data-l="${l}" class="${S.lang === l ? "on" : ""}">${l.toUpperCase()}</button>`).join("")}</div></div>
       <div class="notice"><span class="pill"><span class="d" style="${S.isDemo ? "background:var(--volt);box-shadow:0 0 0 3px rgba(242,183,5,.2)" : ""}"></span>${S.isDemo ? t.demo_note : t.real_note(S.srcName)}</span><span class="pill">${t.offline_badge}</span></div>
       <div id="page" class="fade"></div></main>`;
-  app.querySelectorAll(".navb").forEach((b) => (b.onclick = () => { S.page = b.dataset.p; S.sub = 0; S.zoom = null; render(); $("main").scrollTop = 0; }));
-  app.querySelectorAll(".subs button").forEach((b) => (b.onclick = () => { S.sub = +b.dataset.s; S.zoom = null; render(); }));
+  app.querySelectorAll(".navb").forEach((b) => (b.onclick = () => { S.page = b.dataset.p; S.sub = 0; S.crop = false; render(); $("main").scrollTop = 0; }));
+  app.querySelectorAll(".subs button").forEach((b) => (b.onclick = () => { S.sub = +b.dataset.s; S.crop = false; render(); }));
   app.querySelectorAll(".top .lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; LS.set("lang", S.lang); render(); if ($("#chat")) openChat(true); }));
   const P = $("#page");
   ({ overview: pOverview, receipts: pReceipts, solutions: pSolutions, equipment: pEquipment, zones: pZones, reports: pReports, data: pData, settings: pSettings })[S.page](P);
@@ -1227,13 +1234,12 @@ function pOverview(P) {
   const top = R.findings.slice(0, 4);
   P.innerHTML = (S.sub === 0 ? `<div class="card hero"><div class="txt"><div class="tiny">${t.tagline}</div><div class="big">${t.hero_line(kwh(R.waste), pct(R.waste / R.total), pct(R.avoid / Math.max(1, R.waste), 0))}</div><div style="margin-top:auto;display:flex;gap:10px"><button class="btn pri sm" data-go="receipts">${t.p_receipts} →</button><button class="btn ghost sm" data-go="reports">${t.p_reports}</button></div></div><div class="pic">${building(states)}</div></div>` : "") +
     kpis() +
-    `<div class="card chartcard" style="margin-top:16px"><div class="head"><div class="tabs"><button data-t="twin" class="${S.tab === "twin" ? "on" : ""}">${t.tab_twin}</button><button data-t="heat" class="${S.tab === "heat" ? "on" : ""}">${t.tab_heat}</button></div>${S.zoom ? `<button class="btn ghost sm" id="unzoom">${t.back_year}</button>` : ""}<div class="legend" style="margin-left:12px"><span><i style="background:var(--petrol)"></i>${t.actual}</span><span><i style="background:repeating-linear-gradient(90deg,#8A96A1 0 4px,transparent 4px 7px)"></i>${t.expected}</span><span><i style="background:var(--waste)"></i>${t.waste}</span></div>${maxBtn()}</div><div class="chart" id="ch"></div></div>` +
+    `<div class="card chartcard" style="margin-top:16px"><div class="head"><div class="tabs"><button data-t="twin" class="${S.tab === "twin" ? "on" : ""}">${t.tab_twin}</button><button data-t="heat" class="${S.tab === "heat" ? "on" : ""}">${t.tab_heat}</button></div><div class="legend" style="margin-left:12px"><span><i style="background:var(--petrol)"></i>${t.actual}</span><span><i style="background:repeating-linear-gradient(90deg,#8A96A1 0 4px,transparent 4px 7px)"></i>${t.expected}</span><span><i style="background:var(--waste)"></i>${t.waste}</span></div>${maxBtn()}</div><div class="chart" id="ch"></div></div>` +
     (S.sub === 0 ? `<div class="grid two" style="margin-top:16px"><div class="card"><div style="display:flex;align-items:center"><h3>${t.top_receipts}</h3><button class="btn ghost sm" style="margin-left:auto" data-go="receipts">${t.see_all}</button></div>${top.map(recRow).join("")}</div>
       <div class="card delay"><h3>${t.delay_title}</h3><div class="sub">${t.delay_sub}</div>${top.map((f) => `<div class="row"><div style="display:flex;font-size:12px"><b>${f.id}</b>&nbsp;${L().T[f.type].t}<span class="muted" style="margin-left:auto">${kwh(f.excess)}</span></div><div class="bar"><i style="width:${(f.caughtLoss / f.excess) * 100}%"></i><u style="width:${(f.avoidable / f.excess) * 100}%"></u></div><div class="small muted">${t.caught}: ${kwh(f.caughtLoss)} · <span style="color:var(--ok)">${t.avoided}: ${azn(f.avoidable * S.cfg.tariff)}</span></div></div>`).join("")}</div></div>` : "");
   P.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { S.page = b.dataset.go; S.sub = 0; render(); }));
   P.querySelectorAll(".rec").forEach((r) => (r.onclick = () => { S.page = "receipts"; S.sub = 0; render(); setTimeout(() => document.getElementById("r-" + r.dataset.id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }));
   P.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { S.tab = b.dataset.t; render(); }));
-  if ($("#unzoom")) $("#unzoom").onclick = () => { S.zoom = null; render(); };
   const draw = (el) => (S.tab === "heat" ? heatmap(el) : twinChart(el));
   draw($("#ch")); bindMax(() => draw);
 }
@@ -1259,30 +1265,43 @@ function bindMax(getDraw) {
 
 /* ---------- charts ---------- */
 function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), r = v / p; const step = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => x >= r - 1e-9); return step * p; }
+const CROP_T = { az: ["Aralığı kəs", "Qrafikdə sürüşdürərək aralıq seçin", "← Geri", "Bütün il"], en: ["Crop range", "Drag across the chart to pick a range", "← Back", "Whole year"], ru: ["Выбрать период", "Протяните по графику, чтобы выбрать период", "← Назад", "Весь год"] };
+function setRange(rg) { S.rangeStack = S.rangeStack || []; if (S.range) S.rangeStack.push(S.range); S.range = rg; }
+function findingRange(f) {
+  const R = S.R;
+  if (f.recurring) { const best = [...R.days].filter((d) => !d.work).sort((x, y) => y.res - x.res)[0]; const a = Date.parse(best.day) - 6 * 864e5; return { a, b: a + 14 * 864e5 }; }
+  return { a: Date.parse(f.start) - 3 * 864e5, b: Date.parse(f.end) + 4 * 864e5 };
+}
 function twinChart(el) {
-  const t = L(), R = S.R;
+  const t = L(), R = S.R, ct = CROP_T[S.lang];
   const W = el.clientWidth || 900, H = el.clientHeight || 330, m = { l: 56, r: 16, t: 34, b: 30 };
-  let pts, labelFn, isHourly = false;
-  if (S.zoom) {
-    const f = R.findings.find((x) => x.id === S.zoom);
-    let a = Date.parse(f.start) - 3 * 864e5, b = Date.parse(f.end) + 4 * 864e5;
-    if (f.recurring) { const best = [...R.days].filter((d) => !d.work).sort((x, y) => y.res - x.res)[0]; a = Date.parse(best.day) - 6 * 864e5; b = a + 14 * 864e5; }
-    pts = R.rows.filter((r) => r.ts >= a && r.ts < b).map((r) => ({ x: r.ts, a: r.kwh, e: r.exp, d: r.day, h: r.h }));
-    isHourly = true;
-  } else pts = R.days.map((d) => ({ x: Date.parse(d.day), a: d.kwh, e: d.exp, d: d.day }));
+  const rg = S.range;
+  const span = rg ? (rg.b - rg.a) / 864e5 : 366;
+  const isHourly = !!rg && span <= 45;
+  let pts;
+  if (isHourly) pts = R.rows.filter((r) => r.ts >= rg.a && r.ts < rg.b).map((r) => ({ x: r.ts, a: r.kwh, e: r.exp, d: r.day, h: r.h }));
+  else pts = R.days.filter((d) => !rg || (Date.parse(d.day) >= rg.a && Date.parse(d.day) < rg.b)).map((d) => ({ x: Date.parse(d.day), a: d.kwh, e: d.exp, d: d.day }));
+  if (pts.length < 2) { S.range = null; return twinChart(el); }
   const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
   const ymax = niceMax(Math.max(...pts.map((p) => Math.max(p.a, p.e))) * 1.05);
   const X = (x) => m.l + ((x - x0) / (x1 - x0 || 1)) * (W - m.l - m.r), Y = (y) => H - m.b - (y / ymax) * (H - m.t - m.b);
+  const inv = (px) => x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0);
   let s = "";
   for (let i = 0; i <= 4; i++) { const v = (ymax / 4) * i; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEE8DC"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#8A96A1">${nf(v)}</text>`; }
+  // finding bands inside the visible range (clickable: zoom into that finding)
+  for (const f of R.findings.filter((f) => !f.recurring)) {
+    const fa = Math.max(x0, Date.parse(f.start)), fb = Math.min(x1, Date.parse(f.end) + (isHourly ? 864e5 : 0));
+    if (fb < x0 || fa > x1 || fa > fb) continue;
+    const a = X(fa) - (isHourly ? 0 : 3), b = X(fb) + (isHourly ? 0 : 3);
+    s += `<g class="band" data-id="${f.id}"><rect x="${a}" y="${m.t - 6}" width="${Math.max(4, b - a)}" height="${H - m.t - m.b + 6}" fill="#E4572E" fill-opacity="${isHourly ? 0.06 : 0.1}" rx="6"/><text x="${(a + b) / 2}" y="${m.t - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B93A17">${f.id}</text></g>`;
+  }
   if (!isHourly) {
-    for (let mo = 0; mo < 12; mo++) { const d = Date.UTC(new Date(x0).getUTCFullYear(), mo, 15); if (d < x0 || d > x1) continue; s += `<text x="${X(d)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8A96A1">${t.months[mo]}</text>`; }
-    for (const f of R.findings.filter((f) => !f.recurring)) { const a = X(Date.parse(f.start)) - 3, b = X(Date.parse(f.end)) + 3; s += `<g class="band" data-id="${f.id}"><rect x="${a}" y="${m.t - 6}" width="${b - a}" height="${H - m.t - m.b + 6}" fill="#E4572E" fill-opacity=".1" rx="6"/><text x="${(a + b) / 2}" y="${m.t - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B93A17">${f.id}</text></g>`; }
+    if (span > 75) { for (let y = new Date(x0).getUTCFullYear(), mo = new Date(x0).getUTCMonth(); Date.UTC(y, mo, 1) <= x1; mo++) { const d = Date.UTC(y, mo, 15); if (d >= x0 && d <= x1) s += `<text x="${X(d)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8A96A1">${t.months[((mo % 12) + 12) % 12]}</text>`; } }
+    else { const step = Math.ceil(pts.length / 12); pts.forEach((p, i) => { if (i % step === 0) s += `<text x="${X(p.x)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A96A1">${dshort(p.d)}</text>`; }); }
   } else {
     const ds = [...new Set(pts.map((p) => p.d))];
-    ds.forEach((d, i) => { const xx = X(Date.parse(d)); s += `<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}" stroke="#F1ECE2"/>`; if (i % Math.ceil(ds.length / 12) === 0) s += `<text x="${xx + 2}" y="${H - 8}" font-size="10.5" fill="#8A96A1">${dshort(d)}</text>`; const dd = R.days.find((q) => q.day === d); if (dd && !dd.work) s += `<rect x="${xx}" y="${m.t}" width="${X(Date.parse(d) + 864e5) - xx}" height="${H - m.t - m.b}" fill="#0B3B4F" fill-opacity=".04"/>`; });
+    ds.forEach((d, i) => { const xx = X(Date.parse(d)); s += `<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}" stroke="#F1ECE2"/>`; if (i % Math.ceil(ds.length / 12) === 0) s += `<text x="${xx + 2}" y="${H - 8}" font-size="10.5" fill="#8A96A1">${dshort(d)}</text>`; const dd = R.days.find((q) => q.day === d); if (dd && !dd.work) s += `<rect x="${xx}" y="${m.t}" width="${X(Date.parse(d) + 864e5) - xx}" height="${H - m.t - m.b}" fill="#0B3B4F" fill-opacity=".04" pointer-events="none"/>`; });
   }
-  // waste area
   let area = "";
   for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; if (p.a > p.e || q.a > q.e) area += `M${X(p.x)} ${Y(Math.max(p.a, p.e))}L${X(q.x)} ${Y(Math.max(q.a, q.e))}L${X(q.x)} ${Y(q.e)}L${X(p.x)} ${Y(p.e)}Z`; }
   s += `<path d="${area}" fill="#E4572E" fill-opacity=".55" pointer-events="none"/>`;
@@ -1290,19 +1309,45 @@ function twinChart(el) {
   s += `<path d="${line("e")}" fill="none" stroke="#8A96A1" stroke-width="1.6" stroke-dasharray="5 4" pointer-events="none"/>`;
   s += `<path d="${line("a")}" fill="none" stroke="#0B3B4F" stroke-width="${isHourly ? 1.4 : 1.8}" pointer-events="none"/>`;
   s += `<line id="vl" pointer-events="none" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="#13212E" stroke-width="1" opacity="0"/><text x="4" y="10" font-size="11" fill="#8A96A1">${isHourly ? U().kwh + " / h" : U().kwh + " / " + { az: "gün", en: "day", ru: "день" }[S.lang]}</text>`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="tt"></div>`;
-  const svg = el.querySelector("svg"), tt = el.querySelector(".tt"), vl = el.querySelector("#vl");
-  svg.addEventListener("mousemove", (e) => {
-    const r = svg.getBoundingClientRect(), mx = ((e.clientX - r.left) / r.width) * W;
-    const xv = x0 + ((mx - m.l) / (W - m.l - m.r)) * (x1 - x0);
+  s += `<rect id="sel" x="0" y="${m.t - 6}" width="0" height="${H - m.t - m.b + 6}" fill="#145A73" fill-opacity=".14" stroke="#145A73" stroke-dasharray="4 3" pointer-events="none"/>`;
+  const rangeLbl = rg ? `${dfmt(new Date(x0).toISOString().slice(0, 10))} – ${dfmt(new Date(x1).toISOString().slice(0, 10))}` : "";
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="${S.crop ? "cropping" : ""}">${s}</svg><div class="tt"></div>
+    <div class="ctool"><button class="cbtn ${S.crop ? "on" : ""}" data-act="crop" title="${ct[1]}"><svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg><span>${ct[0]}</span></button>${rg ? `<button class="cbtn" data-act="back">${ct[2]}</button><button class="cbtn" data-act="reset">${ct[3]}</button><span class="rlbl">${rangeLbl}</span>` : ""}</div>${S.crop ? `<div class="chint">${ct[1]}</div>` : ""}`;
+  const svg = el.querySelector("svg"), tt = el.querySelector(".tt"), vl = el.querySelector("#vl"), sel = el.querySelector("#sel");
+  const redraw = () => { if (el.id === "chmax") { twinChart(el); const keep = document.getElementById("max"); render(); if (keep && !document.getElementById("max")) document.body.appendChild(keep); } else render(); };
+  const toPx = (e) => { const r = svg.getBoundingClientRect(); return Math.max(m.l, Math.min(W - m.r, ((e.clientX - r.left) / r.width) * W)); };
+  let drag = null;
+  svg.addEventListener("pointerdown", (e) => { if (!S.crop) return; e.preventDefault(); drag = toPx(e); svg.setPointerCapture(e.pointerId); sel.setAttribute("x", drag); sel.setAttribute("width", 0); tt.style.opacity = 0; });
+  svg.addEventListener("pointermove", (e) => {
+    const px = toPx(e);
+    if (drag !== null) { const a = Math.min(drag, px), b = Math.max(drag, px); sel.setAttribute("x", a); sel.setAttribute("width", b - a); tt.style.left = ((a + b) / 2 / W) * 100 + "%"; tt.style.top = "18%"; tt.style.opacity = 1; tt.innerHTML = `${dfmt(new Date(inv(a)).toISOString().slice(0, 10))} – ${dfmt(new Date(inv(b)).toISOString().slice(0, 10))}`; return; }
+    if (S.crop) { vl.setAttribute("x1", px); vl.setAttribute("x2", px); vl.setAttribute("opacity", ".35"); return; }
+    const xv = inv(px);
     let best = pts[0]; for (const p of pts) if (Math.abs(p.x - xv) < Math.abs(best.x - xv)) best = p;
     vl.setAttribute("x1", X(best.x)); vl.setAttribute("x2", X(best.x)); vl.setAttribute("opacity", ".35");
     tt.style.left = (X(best.x) / W) * 100 + "%"; tt.style.top = (Y(best.a) / H) * 100 + "%"; tt.style.opacity = 1;
     const diff = best.a - best.e;
     tt.innerHTML = `<b>${dfmt(best.d)}${isHourly ? " · " + String(best.h).padStart(2, "0") + ":00" : ""}</b><br>${t.actual}: ${kwh(best.a)}<br>${t.expected.split(" (")[0]}: ${kwh(best.e)}<br><span style="color:${diff > 0 ? "#FF9C80" : "#9FE0BE"}">${diff > 0 ? "+" : ""}${nf(diff)} (${pct(diff / Math.max(1, best.e))})</span>`;
   });
-  svg.addEventListener("mouseleave", () => { tt.style.opacity = 0; vl.setAttribute("opacity", 0); });
-  el.querySelectorAll(".band").forEach((b) => (b.onclick = () => { S.zoom = b.dataset.id; document.getElementById("max")?.remove(); render(); }));
+  svg.addEventListener("pointerup", (e) => {
+    if (drag === null) return;
+    const px = toPx(e), a = Math.min(drag, px), b = Math.max(drag, px); drag = null;
+    if (b - a < 6) { sel.setAttribute("width", 0); return; }
+    let ta = inv(a), tb = inv(b);
+    if (isHourly) { ta = Math.floor(ta / 36e5) * 36e5; tb = Math.ceil(tb / 36e5) * 36e5; } else { ta = Math.floor(ta / 864e5) * 864e5; tb = (Math.floor(tb / 864e5) + 1) * 864e5; }
+    if (tb - ta < (isHourly ? 6 : 24) * 36e5) tb = ta + (isHourly ? 6 : 24) * 36e5;
+    setRange({ a: ta, b: tb }); S.crop = false; redraw();
+  });
+  svg.addEventListener("mouseleave", () => { if (drag === null) { tt.style.opacity = 0; vl.setAttribute("opacity", 0); } });
+  el.querySelectorAll(".band").forEach((bd) => (bd.onclick = () => { if (S.crop) return; setRange(findingRange(R.findings.find((f) => f.id === bd.dataset.id))); redraw(); }));
+  el.querySelectorAll(".cbtn").forEach((bt) => (bt.onclick = () => {
+    const act = bt.dataset.act;
+    if (act === "crop") S.crop = !S.crop;
+    else if (act === "back") S.range = (S.rangeStack || []).pop() || null;
+    else { S.range = null; S.rangeStack = []; }
+    if (act !== "crop") S.crop = false;
+    redraw();
+  }));
 }
 function heatmap(el) {
   const t = L(), R = S.R, W = el.clientWidth || 900, H = el.clientHeight || 330, m = { l: 40, r: 10, t: 10, b: 26 };
