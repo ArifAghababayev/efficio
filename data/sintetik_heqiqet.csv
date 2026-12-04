@@ -1,0 +1,8 @@
+ad,bas,son,hisse,kwh
+A: AHU sabit +45 kVt (09-17),2025-02-10,2025-03-07,iş saatları,8100.0
+B: axşam işıqlar +12 kVt (20-22),2025-05-12,2025-05-30,axşam,504.0
+C: çiller nasazlığı +20%,2025-07-21,2025-08-08,iş saatları,11074.078399999999
+D: erkən start +8 kVt (05-07),2025-10-01,2025-12-31,səhər tezdən,1512.0
+E: gecə nasoslar +10 kVt,2025-09-15,2025-09-26,gecə,600.0
+F: qısa sıçrayış +120 kVt,2025-12-08,2025-12-10,iş saatları,3600.0
+G: həftəsonu +4 kVt (bütün il),2025-01-01,2025-12-31,qeyri-iş günü,12000.0

@@ -1,12 +1,30 @@
 # Vatora — Building Energy Intelligence
 
-Vatora finds energy waste in a building's hourly meter data and turns it into a receipt with an owner and a price.
+Vatora finds energy waste in a building's hourly meter data and turns it into a receipt with an owner and a price. Everything runs in the browser: no server, no AI service, and the data never leaves the computer.
 
-Open the site, create an account (stored only in your browser), and drop the hourly consumption Excel/CSV plus the equipment list on the **Data** page. Everything runs in the browser: no server, no AI service, and the data never leaves your computer.
+**Əsas qayda:** eyni şəraitdə (doluluq, xarici temperatur, dolu binada günün saatı) bina eyni enerjini sərf etməlidir. Bina eyni şəraitdə daha az sərf edə bildiyini artıq göstəribsə, ondan artıq sərf edilən və bir neçə gün davam edən enerji israfdır.
 
-**What it does**
-- Recognises the columns of any Excel/CSV (date, hour, kWh, outdoor temperature, occupancy, day type)
-- Learns the work calendar and the building's hourly "energy twin" (temperature × occupancy × hour)
-- Detects waste episodes and classifies them: cooling efficiency, ventilation, personal heaters, heating–cooling clash, night mode, non-work days
-- Generates an executive summary (PDF), waste receipts (PDF), an EIS annual report (Excel) and a findings table (Excel)
-- Open-space zone simulation, offline assistant, AZ / EN / RU interface
+## Repo
+
+| Yol | Nədir |
+|---|---|
+| `dashboard/index.html` | **İndiki Vatora** (dekabr 2026): yeni mühərrik, "İsraf necə tapıldı" xəritəsi, "Təmizləmə" səhifəsi, yüklənən faylın yadda qalması |
+| `index.html` | 30 noyabr versiyası (köhnə reqressiya mühərriki, "Həllər" səhifəsi) — tarixçə üçün saxlanılıb |
+| `engine/js/` | Brauzer mühərriki: `io.js` (Excel/CSV), `detect_robust.js` (sütunlar), `engine_core.js` (qayda), `demo.html` (minimal nümunə) |
+| `engine/python/` | Eyni qaydanın Python versiyası (`core_rule.py`, `vatora_io.py`), proqnoz və sınaqlar |
+| `dashboard/src/`, `dashboard/build/` | Yeni səhifələrin mənbəyi və dashboardu yığan `build.sh` |
+| `data/` | Sintetik test faylları |
+| `docs/PORTING.md` | **Veb sayta köçürmə bələdçisi** — haradan başlamaq lazımdır |
+| `docs/ESAS_QAYDA.md`, `docs/Vatora_tam_izah.pdf` | Metodun izahı |
+| `CHANGELOG.md` | 30 noyabrdan bəri dəyişikliklər |
+
+## Yoxlama rəqəmləri
+
+| Fayl | İsraf | Dövr |
+|---|---|---|
+| `data/sintetik_test_bina.xlsx` | 35 270,09 kWh | 8 |
+| `data/sintetik_xetali.xlsx` | 35 291,37 kWh | 8 |
+| 2025 faylı (repoda yoxdur) | 95 164,36 kWh | 7 |
+
+Python: `pip install -r engine/python/requirements.txt && python engine/python/core_rule.py FAYL.xlsx`
+Brauzer: `engine/js/demo.html`-i açıb fayl seçin.
