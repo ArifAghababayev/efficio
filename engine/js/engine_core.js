@@ -131,7 +131,7 @@ const Engine = (() => {
   /* ---- Data təmizləmə (Python vatora_io.clean_meter / spike_check ilə eyni) ----
      ASHRAE Great Energy Predictor III qaliblərinin əsas dərsi: model yox, datanın təmizlənməsi qərar verir.
      Sayğac xətası israf deyil: onu israf saymaq da, normaya qatmaq da nəticəni korlayır. */
-  const CLEAN = { stuckHours: 6, spikeX: 3, spikeDays: 14, tempLo: -40, tempHi: 55, tempJump: 8, occX: 3, scaleX: 8 };
+  const CLEAN = { stuckHours: 6, spikeX: 3, spikeRun: 2, spikeDays: 14, tempLo: -40, tempHi: 55, tempJump: 8, occX: 3, scaleX: 8 };
   const iso16 = (t) => new Date(t).toISOString().slice(0, 16);
   function runsOf(m) { const out = []; let st = null; for (let i = 0; i < m.length; i++) { if (m[i] && st === null) st = i; else if (!m[i] && st !== null) { out.push([st, i - 1]); st = null; } } if (st !== null) out.push([st, m.length - 1]); return out; }
   const nansum = (a) => a.reduce((x, v) => (Number.isFinite(v) ? x + v : x), 0);
@@ -189,6 +189,8 @@ const Engine = (() => {
       for (let h = 0; h < 24; h++) { const col = c.map((i) => P[i][h]).filter(Number.isFinite); if (col.length) M[j][h] = median(col); }
     }
     const m = rows.map((r, i) => { const ref = M[dn[i] - d0][r.h]; return Number.isFinite(ref) && r.kwh > CLEAN.spikeX * ref; });
+    // yalnız qısa sıçrayış (≤ spikeRun ardıcıl saat) sayğac xətasıdır; uzun artım real hadisədir — qayda onu özü yoxlayır
+    for (let i = 0; i < m.length; ) { if (!m[i]) { i++; continue; } let j = i; while (j + 1 < m.length && m[j + 1] && rows[j + 1].ts - rows[j].ts === 36e5) j++; if (j - i + 1 > CLEAN.spikeRun) for (let q = i; q <= j; q++) m[q] = false; i = j + 1; }
     const items = [], kw = [];
     rows.forEach((r, i) => { if (m[i]) { const ref = M[dn[i] - d0][r.h]; kw.push(r.kwh - ref); items.push([iso16(r.ts), iso16(r.ts), 1, r.kwh, ref]); } });
     return { mask: m, check: { key: "spike", n: items.length, kwh: kw.reduce((a, b) => a + b, 0), action: "removed", items: items.slice(0, 50) } };

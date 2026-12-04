@@ -140,6 +140,130 @@ def _hour_of(s):
     return s.map(one).astype(float)
 
 
+
+# ---------------------------------------------------------------------------- qarışıq format
+INDOOR = r"daxili|indoor|inside|internal|otaq|room|внутр|\bic\b|ic ortam"
+OUTDOOR = r"xarici|outdoor|outside|ambient|наруж|\bdis\b|hava temp|weather"
+OTHER = r"co2|co₂|ppm|rutubet|humid|nem\b|radiasiya|radiation|irradi|solar|gunes|w/m|vt/m|\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|daxili|indoor|inside|internal"
+BAN = {"kwh": r"\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|co2|co₂|ppm|radiasiya|radiation|солнеч|газ|вода",
+       "temp": INDOOR, "occ": r"co2|co₂|ppm"}
+
+
+def _empty(v):
+    return v is None or (isinstance(v, float) and np.isnan(v)) or (isinstance(v, str) and v.strip() == "")
+
+
+def _dkey(v):
+    """Xananı 'YYYY-MM-DD' açarına çevirir (Timestamp, Excel seriya ədədi, mətn)."""
+    if _empty(v) or isinstance(v, bool):
+        return None
+    if hasattr(v, "year") and hasattr(v, "month") and not isinstance(v, str):
+        try:
+            return pd.Timestamp(v).strftime("%Y-%m-%d")
+        except (ValueError, TypeError):
+            return None
+    if isinstance(v, (int, float, np.integer, np.floating)):
+        return (pd.Timestamp("1899-12-30") + pd.Timedelta(days=int(round(float(v))))).strftime("%Y-%m-%d") if 30000 < float(v) < 80000 else None
+    if isinstance(v, str):
+        m = re.match(r"^\s*(\d{4})-(\d{1,2})-(\d{1,2})", v)
+        if m:
+            return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        m = re.match(r"^\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", v)
+        if m:
+            return f"{int(m.group(3)):04d}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    return None
+
+
+def _clock_hour(v):
+    if _empty(v) or isinstance(v, bool):
+        return None
+    if hasattr(v, "hour") and not isinstance(v, str) and not hasattr(v, "year"):
+        return int(v.hour)
+    if isinstance(v, str):
+        m = CLOCK.match(v)
+        return int(m.group(1)) if m else None
+    if isinstance(v, (int, np.integer)) or (isinstance(v, float) and float(v).is_integer()):
+        return int(v) if 0 <= v <= 24 else None
+    return None
+
+
+def untangle(raw):
+    """Solda adi cədvəl, sağda 'tarix başlıqları sütunlar üzrə' bloklar olan vərəqi tək cədvələ çevirir.
+    Blok başlığı sətri: bir xanada blokun adı, sağında ≥20 tarix. Altındakı sətirlər: ad xanası saatdırsa
+    (00:00 … 23:00) saatlıq blok, deyilsə gündəlik dəyişən. Tarix (+saat) üzrə əsas cədvələ sütun kimi əlavə olunur.
+    JS-dəki Detect.untangle ilə eyni qayda."""
+    V = raw.values.tolist()
+    R = min(len(V), 20000)
+    heads = []
+    for i in range(R):
+        r = V[i]; c0, cnt = -1, 0
+        for c in range(1, len(r)):
+            if _dkey(r[c]):
+                if c0 < 0:
+                    c0 = c - 1
+                cnt += 1
+        if cnt >= 20 and c0 >= 0 and isinstance(r[c0], str) and not _empty(r[c0]) and not _dkey(r[c0]):
+            heads.append(dict(i=i, c0=c0, cols=[(c, _dkey(r[c])) for c in range(c0 + 1, len(r)) if _dkey(r[c])]))
+    if not heads:
+        return raw, None
+    cmin = min(h["c0"] for h in heads)
+    hourly, daily = [], []
+    for k, h in enumerate(heads):
+        stop = heads[k + 1]["i"] if k + 1 < len(heads) else R
+        name = str(V[h["i"]][h["c0"]]).strip(); hrs = {}
+        for i in range(h["i"] + 1, stop):
+            r = V[i]; lab = r[h["c0"]]
+            if _empty(lab):
+                if hrs or i > h["i"] + 1:
+                    break
+                continue
+            hh = _clock_hour(lab)
+            vals = {d: r[c] for c, d in h["cols"]}
+            if hh is not None:
+                hrs[hh] = vals
+            else:
+                daily.append((str(lab).strip(), vals))
+        if len(hrs) >= 12:
+            sh = -1 if (24 in hrs and 0 not in hrs) else 0
+            hourly.append((name, hrs, sh))
+    if not hourly and not daily:
+        return raw, None
+    left = raw.iloc[:, :cmin].copy()
+    while left.shape[1] and left.iloc[:, -1].map(_empty).all():
+        left = left.iloc[:, :-1]
+    hi = _header_row(left) if left.shape[1] else None
+    if hi is not None:
+        header = ["" if _empty(v) else str(v) for v in left.iloc[hi].tolist()]
+        body = [r for r in left.iloc[hi + 1:].values.tolist() if any(not _empty(v) for v in r)]
+    else:
+        header = ["Tarix", "Saat"]
+        days = sorted({d for h in heads for _, d in h["cols"]})
+        body = [[d, f"{hr:02d}:00"] for d in days for hr in range(24)]
+    W = len(header)
+    frac = lambda f, c: sum(1 for r in body if f(r[c])) / max(1, len(body))
+    dc = next((c for c in range(W) if frac(lambda v: not _empty(v) and _dkey(v) is not None, c) > 0.8), -1)
+    hc = next((c for c in range(W) if c != dc and frac(lambda v: _clock_hour(v) is not None and not hasattr(v, "year"), c) > 0.8), -1)
+    if dc < 0:
+        return raw, None
+
+    def hour_at(r):
+        if hc >= 0:
+            return _clock_hour(r[hc])
+        v = r[dc]
+        return int(v.hour) if hasattr(v, "hour") and not isinstance(v, str) else None
+    names = [n for n, _, _ in hourly] + [n for n, _ in daily]
+    out = [header + names]
+    for r in body:
+        d, hr = _dkey(r[dc]), hour_at(r)
+        row = list(r[:W]) + [None] * max(0, W - len(r))
+        for _, hrs, sh in hourly:
+            m = hrs.get(hr - sh) if (d and hr is not None) else None
+            row.append(m.get(d) if m else None)
+        for _, vals in daily:
+            row.append(vals.get(d) if d else None)
+        out.append(row)
+    return pd.DataFrame(out), dict(hourly=[n for n, _, _ in hourly], daily=[n for n, _ in daily], main_cols=W)
+
 # ---------------------------------------------------------------------------- sütun profilləri
 def _profile(col, name):
     vals = col.dropna()
@@ -204,13 +328,13 @@ def assign_roles(df):
         return False
 
     for role in ["time", "kwh", "whour", "day", "temp", "occ", "hour"]:
-        for c, p in prof.items():
-            if c in used or not re.search(NAME[role], p["key"]):
-                continue
-            if ok(role, p):
-                roles[role], why[role] = c, "ad"
-                used.add(c)
-                break
+        hits = [c for c, p in prof.items() if c not in used and re.search(NAME[role], p["key"])
+                and not (role in BAN and re.search(BAN[role], p["key"])) and ok(role, p)]
+        if role == "temp":   # xarici temperatur birinci
+            hits = [c for c in hits if re.search(OUTDOOR, prof[c]["key"])] + [c for c in hits if not re.search(OUTDOOR, prof[c]["key"])]
+        if hits:
+            roles[role], why[role] = hits[0], "ad"
+            used.add(hits[0])
     # --- məzmuna görə
     if "time" not in roles:
         for c, p in prof.items():
@@ -245,7 +369,7 @@ def _numeric_roles(df, ts, roles, why, prof, used):
     wd = ts.dt.dayofweek.values if ts is not None else None
     cand = []
     for c, p in prof.items():
-        if c in used or p["num"] < 0.8 or p["distinct"] < 5:
+        if c in used or p["num"] < 0.8 or p["distinct"] < 5 or re.search(OTHER, p["key"]):
             continue
         x = _to_num(df[c]).values.astype(float)
         f = dict(c=c, p=p, x=x)
@@ -359,7 +483,7 @@ def infer_workhours(out, has_occ):
 # ---------------------------------------------------------------------------- data təmizləmə
 # ASHRAE Great Energy Predictor III qaliblərinin əsas dərsi: model yox, datanın təmizlənməsi qərar verir.
 # Sayğac xətası israf deyil: onu israf kimi saymaq da, normaya qatmaq da nəticəni korlayır.
-CLEAN = {"stuck_hours": 6, "spike_x": 3.0, "spike_days": 14, "temp_lo": -40.0, "temp_hi": 55.0,
+CLEAN = {"stuck_hours": 6, "spike_x": 3.0, "spike_run": 2, "spike_days": 14, "temp_lo": -40.0, "temp_hi": 55.0,
          "temp_jump": 8.0, "occ_x": 3.0, "scale_x": 8.0}
 
 
@@ -462,6 +586,18 @@ def spike_check(out):
     k = out["kwh"].values
     ref = M[di, out["h"].values]
     m = np.isfinite(ref) & (k > CLEAN["spike_x"] * ref)
+    # yalnız qısa sıçrayış (≤ spike_run ardıcıl saat) sayğac xətasıdır; uzun artım real hadisədir
+    tsv = pd.to_datetime(out["ts"]).values.astype("datetime64[h]").astype(np.int64)
+    i = 0
+    while i < len(m):
+        if not m[i]:
+            i += 1; continue
+        j = i
+        while j + 1 < len(m) and m[j + 1] and tsv[j + 1] - tsv[j] == 1:
+            j += 1
+        if j - i + 1 > CLEAN["spike_run"]:
+            m[i:j + 1] = False
+        i = j + 1
     ts = out["ts"].values
     return m, dict(key="spike", n=int(m.sum()), kwh=float((k[m] - ref[m]).sum()), action="removed",
                 items=[[str(ts[i])[:16], str(ts[i])[:16], 1, float(k[i]), float(ref[i])] for i in np.where(m)[0]][:50])
@@ -471,6 +607,7 @@ def load_any(path, start="2025-01-01"):
     tables = _read_tables(path)
     best = None
     for sheet, raw in tables:
+        raw, unt = untangle(raw)
         raw = raw.dropna(how="all").dropna(axis=1, how="all").reset_index(drop=True)
         if len(raw) < 48:
             continue

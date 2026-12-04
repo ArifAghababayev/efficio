@@ -13,6 +13,15 @@ const Detect = (() => {
     time: /tarix|date|datetime|timestamp|vaxt|zaman|дата|время|tarih|^time$|^ts$/,
     hour: /^(saat|hour|час|time|vaxt|saat araligi|interval|hh|hr)$|^(saat|hour|час)\b/,
   };
+  /* başqa ölçülər: enerji, xarici temperatur və ya adam sayı kimi götürülməməlidir */
+  const INDOOR = /daxili|indoor|inside|internal|otaq|room|внутр|\bic\b|ic ortam/;
+  const OUTDOOR = /xarici|outdoor|outside|ambient|наруж|\bdis\b|hava temp|weather/;
+  const OTHER = /co2|co₂|ppm|rutubet|humid|nem\b|radiasiya|radiation|irradi|solar|gunes|w\/m|vt\/m|\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|daxili|indoor|inside|internal/;
+  const BAN = {
+    kwh: /\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|co2|co₂|ppm|radiasiya|radiation|солнеч|газ|вода/,
+    temp: INDOOR,
+    occ: /co2|co₂|ppm/,
+  };
   const NONWORK = /qeyri|non|nonwork|off|weekend|holiday|tatil|bayram|выход|нерабоч|праздн|hefte ?sonu|istirahet|closed|^0$|^false$|^no$|^yox$/;
   const WORK = /\bis\b|is gunu|is saati|work|рабоч|calisma|mesai|open|^1$|^true$|^yes$|^he$/;
   const START = Date.UTC(2025, 0, 1);
@@ -51,6 +60,68 @@ const Detect = (() => {
       if (next.length && next.every((r) => filled(r).some((v) => !isNaN(toNum(v)) || v instanceof Date || isDateStr(v) || isClock(v)))) return i;
     }
     return -1;
+  }
+
+  /* ---- qarışıq format: solda adi cədvəl, sağda "tarix başlıqları sütunlar üzrə" bloklar ----
+     Blok başlığı sətri: bir xanada blokun adı, sağında ≥20 tarix. Altındakı sətirlərdə:
+       ad xanası saatdırsa (00:00 … 23:00) → saatlıq blok (tarix × saat), deyilsə → gündəlik dəyişən.
+     Hamısı tarix (+saat) üzrə əsas cədvələ yeni sütun kimi birləşdirilir. */
+  const dkey = (v) => { const d = toDate(v); return d && !isNaN(d) ? d.toISOString().slice(0, 10) : null; };
+  function untangle(sheet) {
+    const rows = sheet.rows, R = Math.min(rows.length, 20000);
+    const heads = [];
+    for (let i = 0; i < R; i++) {
+      const r = rows[i]; if (!r) continue;
+      let c0 = -1, cnt = 0;
+      for (let c = 1; c < r.length; c++) { if (isDateLike(r[c]) && dkey(r[c])) { if (c0 < 0) c0 = c - 1; cnt++; } }
+      if (cnt >= 20 && c0 >= 0 && typeof r[c0] === "string" && !empty(r[c0]) && !isDateLike(r[c0])) heads.push({ i, c0, cols: r.map((v, c) => (c > c0 && dkey(v) ? [c, dkey(v)] : null)).filter(Boolean) });
+    }
+    if (!heads.length) return sheet;
+    const cmin = Math.min(...heads.map((h) => h.c0));
+    const hourly = [], daily = [];
+    heads.forEach((h, k) => {
+      const stop = k + 1 < heads.length ? heads[k + 1].i : R;
+      const name = String(rows[h.i][h.c0]).trim(), hrs = new Map();
+      for (let i = h.i + 1; i < stop; i++) {
+        const r = rows[i] || [], lab = r[h.c0]; if (empty(lab)) { if (hrs.size || i > h.i + 1) break; continue; }
+        const hh = isClock(lab) || (typeof lab === "number" && Number.isInteger(lab) && lab >= 0 && lab <= 24) ? hourOf(lab) : NaN;
+        const vals = new Map(h.cols.map(([c, d]) => [d, r[c]]));
+        if (isFinite(hh)) hrs.set(hh, vals); else daily.push({ name: String(lab).trim(), vals });
+      }
+      if (hrs.size >= 12) { const sh = hrs.has(24) && !hrs.has(0) ? -1 : 0; hourly.push({ name, get: (d, hr) => { const m = hrs.get(hr - sh); return m ? m.get(d) : null; } }); }
+    });
+    if (!hourly.length && !daily.length) return sheet;
+    // əsas cədvəl: blokların solundakı sütunlar
+    const left = rows.map((r) => (r || []).slice(0, cmin).map((v) => v));
+    while (left.length && left.every((r) => empty(r[r.length - 1]))) left.forEach((r) => r.pop());
+    const hi = headerRow(left);
+    let header, body;
+    if (hi >= 0 && left[0] && left[0].length) {
+      header = left[hi].map((v) => (empty(v) ? "" : String(v)));
+      body = left.slice(hi + 1).filter((r) => r.some((v) => !empty(v)));
+    } else {   // əsas cədvəl yoxdur: tarix × saat oxunu bloklardan qururuq
+      header = ["Tarix", "Saat"]; body = [];
+      const days = [...new Set(heads.flatMap((h) => h.cols.map(([, d]) => d)))].sort();
+      for (const d of days) for (let hr = 0; hr < 24; hr++) body.push([d, String(hr).padStart(2, "0") + ":00"]);
+    }
+    // tarix və saat sütunu
+    const W = header.length, frac = (f) => (c) => body.filter((r) => f(r[c])).length / Math.max(1, body.length);
+    let dc = -1, hc = -1;
+    for (let c = 0; c < W && dc < 0; c++) if (frac((v) => !empty(v) && !!dkey(v))(c) > 0.8) dc = c;
+    for (let c = 0; c < W && hc < 0; c++) if (c !== dc && frac((v) => isClock(v) || (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 24))(c) > 0.8) hc = c;
+    if (dc < 0) return sheet;
+    const hourAt = (r) => { if (hc >= 0) return hourOf(r[hc]); const d = toDate(r[dc]); return d ? d.getUTCHours() : NaN; };
+    const names = [...hourly.map((b) => b.name), ...daily.map((b) => b.name)];
+    const out = [header.concat(names)];
+    for (const r of body) {
+      const d = dkey(r[dc]), hr = hourAt(r), row = r.slice(0, W); while (row.length < W) row.push(null);
+      for (const b of hourly) row.push(d && isFinite(hr) ? b.get(d, hr) ?? null : null);
+      for (const b of daily) row.push(d ? b.vals.get(d) ?? null : null);
+      out.push(row);
+    }
+    const res = { ...sheet, rows: out };
+    res.untangled = { hourly: hourly.map((b) => b.name), daily: daily.map((b) => b.name), mainCols: W };
+    return res;
   }
   function analyseSheet(sheet) {
     const rows = sheet.rows; const hi = headerRow(rows);
@@ -113,7 +184,10 @@ const Detect = (() => {
     const m = { time: -1, hour: -1, kwh: -1, temp: -1, occ: -1, day: -1, whour: -1 }, why = {};
     const used = new Set(), S = an.stats;
     const set = (k, s, w) => { m[k] = s.c; why[k] = w; used.add(s.c); };
-    for (const k of ["time", "kwh", "whour", "day", "temp", "occ", "hour"]) { const s = S.find((s) => !used.has(s.c) && NAME[k].test(s.key) && OK[k](s)); if (s) set(k, s, "name"); }
+    for (const k of ["time", "kwh", "whour", "day", "temp", "occ", "hour"]) {
+      const hits = S.filter((s) => !used.has(s.c) && NAME[k].test(s.key) && !(BAN[k] && BAN[k].test(s.key)) && OK[k](s));
+      if (hits.length) set(k, k === "temp" ? (hits.find((s) => OUTDOOR.test(s.key)) || hits[0]) : hits[0], "name");
+    }
     if (m.time < 0) { const s = S.find((s) => !used.has(s.c) && s.datF > 0.8); if (s) set("time", s, "content"); }
     // Excel tarixi ədəd kimi saxlayır (45658 = 2025-01-01): artan, 20000–80000 aralığında, addımı ≤1 gün
     if (m.time < 0) { const s = S.find((s) => !used.has(s.c) && s.numF > 0.95 && s.min > 20000 && s.max < 80000 && s.mono > 0.99 && (s.max - s.min) / Math.max(1, s.num - 1) <= 1.01); if (s) set("time", s, "content"); }
@@ -133,7 +207,7 @@ const Detect = (() => {
     }
     // ədədi sütunlar: temperatur → insan sayı → enerji
     const wd = ts.map((t) => (t === null ? null : (new Date(t).getUTCDay() + 6) % 7));
-    const cand = S.filter((s) => !used.has(s.c) && s.numF >= 0.8 && s.distinct >= 5).map((s) => {
+    const cand = S.filter((s) => !used.has(s.c) && !OTHER.test(s.key) && s.numF >= 0.8 && s.distinct >= 5).map((s) => {
       const x = s.x, fin = Array.from(x).filter((v) => isFinite(v)); let weekly = NaN;
       if (hasTs && fin.length > 100) {
         const we = [], wk = []; x.forEach((v, j) => { if (!isFinite(v) || wd[j] === null) return; (wd[j] >= 5 ? we : wk).push(v); });
@@ -165,7 +239,7 @@ const Detect = (() => {
   }
   /* pick timeseries sheet + equipment sheet across all loaded sheets */
   function fromSheets(allSheets) {
-    const an = allSheets.map(analyseSheet);
+    const an = allSheets.map(untangle).map(analyseSheet);
     const ts = an.filter((a) => a.body.length >= 48).sort((a, b) => b.body.length - a.body.length)[0];
     const eq = an.find((a) => a !== ts && a.body.length >= 2 && a.body.length <= 60 && a.stats.some((s) => s.str >= a.body.length * 0.6) && a.stats.some((s) => s.num >= a.body.length * 0.6));
     if (ts) ts.meta = metaFrom(allSheets.find((s) => s.name === ts.name));
