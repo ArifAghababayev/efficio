@@ -17,6 +17,10 @@ const Detect = (() => {
   const INDOOR = /daxili|indoor|inside|internal|otaq|room|внутр|\bic\b|ic ortam/;
   const OUTDOOR = /xarici|outdoor|outside|ambient|наруж|\bdis\b|hava temp|weather/;
   const OTHER = /co2|co₂|ppm|rutubet|humid|nem\b|radiasiya|radiation|irradi|solar|gunes|w\/m|vt\/m|\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|daxili|indoor|inside|internal/;
+  const TMIN = Date.UTC(1990, 0, 1), TMAX = Date.UTC(2100, 0, 1);
+  const FLAGBAN = /hvac|rejim|mode|isiq|light|vent|status|qeyd|note|comment|alarm|режим/;
+  /* ada görə vahid: Vt·saat → /1000, MVt·saat → ×1000 */
+  const unitFactor = (key) => (/mwh|mvt|мвт/.test(key) ? 1000 : /(\bwh\b|vt[·.\s]?saat|вт[·.\s]?ч)/.test(key) && !/kwh|kvt|квт/.test(key) ? 0.001 : 1);
   const BAN = {
     kwh: /\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|co2|co₂|ppm|radiasiya|radiation|солнеч|газ|вода/,
     temp: INDOOR,
@@ -186,6 +190,7 @@ const Detect = (() => {
     const set = (k, s, w) => { m[k] = s.c; why[k] = w; used.add(s.c); };
     for (const k of ["time", "kwh", "whour", "day", "temp", "occ", "hour"]) {
       const hits = S.filter((s) => !used.has(s.c) && NAME[k].test(s.key) && !(BAN[k] && BAN[k].test(s.key)) && OK[k](s));
+      if (k === "kwh" && hits.length > 1) hits.sort((a, b) => b.mean * unitFactor(b.key) - a.mean * unitFactor(a.key));   // ümumi sayğac alt sayğaclardan böyükdür
       if (hits.length) set(k, k === "temp" ? (hits.find((s) => OUTDOOR.test(s.key)) || hits[0]) : hits[0], "name");
     }
     if (m.time < 0) { const s = S.find((s) => !used.has(s.c) && s.datF > 0.8); if (s) set("time", s, "content"); }
@@ -197,7 +202,7 @@ const Detect = (() => {
     // bayraqlar: 2–4 dəyər; gün ərzində dəyişmirsə gün tipi, dəyişirsə saat tipi
     if (hasTs && (m.day < 0 || m.whour < 0)) {
       for (const s of S) {
-        if (used.has(s.c) || s.distinct < 2 || s.distinct > 4 || s.n < 0.5 * an.body.length) continue;
+        if (used.has(s.c) || s.distinct < 2 || s.distinct > 4 || s.n < 0.5 * an.body.length || FLAGBAN.test(s.key)) continue;
         const per = new Map();
         an.body.forEach((r, j) => { if (ts[j] === null) return; const k = Math.floor(ts[j] / 864e5); if (!per.has(k)) per.set(k, new Set()); const v = r[s.c]; if (!empty(v)) per.get(k).add(String(v)); });
         let c1 = 0; for (const v of per.values()) if (v.size <= 1) c1++;
@@ -239,7 +244,7 @@ const Detect = (() => {
   }
   /* pick timeseries sheet + equipment sheet across all loaded sheets */
   function fromSheets(allSheets) {
-    const an = allSheets.map(untangle).map(analyseSheet);
+    const an = allSheets.map(untangle).map((sh) => { const a = analyseSheet(sh); a.untangled = sh.untangled || null; return a; });
     const ts = an.filter((a) => a.body.length >= 48).sort((a, b) => b.body.length - a.body.length)[0];
     const eq = an.find((a) => a !== ts && a.body.length >= 2 && a.body.length <= 60 && a.stats.some((s) => s.str >= a.body.length * 0.6) && a.stats.some((s) => s.num >= a.body.length * 0.6));
     if (ts) ts.meta = metaFrom(allSheets.find((s) => s.name === ts.name));
@@ -258,7 +263,9 @@ const Detect = (() => {
     const body = ts.body, notes = [];
     const ax = timeAxis(ts, map); notes.push(...ax.notes);
     if (map.kwh < 0) return Object.assign([], { notes: ["nokwh"] });
-    let kwh = body.map((r) => toNum(r[map.kwh]));
+    const uf = unitFactor(ts.stats[map.kwh].key);
+    let kwh = body.map((r) => toNum(r[map.kwh]) * uf);
+    if (uf !== 1) notes.push(uf < 1 ? "unitWh" : "unitMWh");
     const ks = ts.stats[map.kwh], dif = []; for (let j = 1; j < kwh.length; j++) if (isFinite(kwh[j]) && isFinite(kwh[j - 1])) dif.push(Math.abs(kwh[j] - kwh[j - 1]));
     dif.sort((a, b) => a - b);
     const md = dif.length ? (dif.length % 2 ? dif[(dif.length - 1) / 2] : 0.5 * (dif[dif.length / 2 - 1] + dif[dif.length / 2])) : 0;
@@ -266,7 +273,7 @@ const Detect = (() => {
     const fDay = map.day >= 0 ? flagMap(body, map.day, kwh) : null, fHr = map.whour >= 0 ? flagMap(body, map.whour, kwh) : null;
     let rows = [];
     body.forEach((r, j) => {
-      if (ax.ts[j] === null || !isFinite(kwh[j])) return;
+      if (ax.ts[j] === null || !isFinite(kwh[j]) || ax.ts[j] < TMIN || ax.ts[j] > TMAX) return;   // 1990–2100 xaricindəki "tarix" data deyil (məs. rəqəmli başlıq)
       const temp = map.temp >= 0 ? toNum(r[map.temp]) : NaN, occ = map.occ >= 0 ? toNum(r[map.occ]) : NaN;
       rows.push({ ts: ax.ts[j], kwh: kwh[j], temp: isFinite(temp) ? temp : null, occ: isFinite(occ) ? occ : null, work: fDay ? fDay(r[map.day]) : null, whour: fHr ? fHr(r[map.whour]) : null });
     });
@@ -287,6 +294,16 @@ const Detect = (() => {
     }
     rows.sort((a, b) => a.ts - b.ts);
     rows.notes = notes;
+    { // özünü yoxlama üçün: sütun seçimi haqqında məlumat
+      const st = ts.stats, k = st[map.kwh], used = new Set(Object.values(map).filter((c) => c >= 0));
+      const other = st.filter((x) => x.c !== map.kwh && NAME.kwh.test(x.key) && !BAN.kwh.test(x.key) && x.numF > 0.8);
+      const days = new Map(); for (const r of rows) { const d = Math.floor(r.ts / 864e5); days.set(d, (days.get(d) || 0) + 1); }
+      const cnt = [...days.values()].sort((a, b) => a - b), rpd = cnt.length ? (cnt.length % 2 ? cnt[(cnt.length - 1) / 2] : 0.5 * (cnt[cnt.length / 2 - 1] + cnt[cnt.length / 2])) : 0;
+      rows.checkInfo = { kwhCol: k.name, kwhWhy: ts.why ? ts.why.kwh : "name", kwhKey: k.key, kwhNamedOther: other.map((x) => x.name),
+        kwhNamedOtherBigger: other.filter((x) => x.mean * unitFactor(x.key) > k.mean * uf).map((x) => x.name),
+        tempCol: map.temp >= 0 ? st[map.temp].name : "", untangled: !!ts.untangled, rowsPerDay: rpd,
+        unusedCols: st.filter((x) => !used.has(x.c) && x.n >= 24).length };
+    }
     rows.dup = step < 36e5 ? 0 : nBefore - rows.length;   // təkrar saatlar (15 dəqiqəlik datada sayılmır)
     return rows;
   }

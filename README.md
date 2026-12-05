@@ -16,6 +16,8 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 | `data/` | Sintetik test faylları |
 | `docs/PORTING.md` | **Veb sayta köçürmə bələdçisi** — haradan başlamaq lazımdır |
 | `docs/ESAS_QAYDA.md`, `docs/Vatora_tam_izah.pdf` | Metodun izahı |
+| `tests/` | "Düşmən" test paketi: `python tests/make_trap_pack.py && python tests/run_trap_pack.py` |
+| `docs/HAKATON_YOXLAMA.md` | Hakaton günü nəticəyə inanmazdan əvvəl 5 dəqiqəlik yoxlama |
 | `CHANGELOG.md` | 30 noyabrdan bəri dəyişikliklər |
 
 ## Yoxlama rəqəmləri

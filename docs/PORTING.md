@@ -34,7 +34,7 @@ Python (`engine/python/core_rule.py`) və JavaScript (`engine/js/engine_core.js`
 
 ## 3. Sayta qoşmaq — 3 addım
 
-**1) Faylları köçür.** `engine/js/io.js`, `detect_robust.js`, `engine_core.js` → saytın `src/engine/` qovluğuna.
+**1) Faylları köçür.** `engine/js/io.js`, `detect_robust.js`, `engine_core.js`, `selfcheck.js` → saytın `src/engine/` qovluğuna.
 
 **2) Modul et.** Fayllar adi skriptdir (`const IO = ...`, `const Detect = ...`, `const Engine = ...`). Vite-də hər faylın sonuna bir sətir əlavə et:
 
@@ -45,6 +45,8 @@ export { IO };
 export { Detect };
 // engine_core.js sonuna
 export { Engine };
+// selfcheck.js sonuna
+export { Check };
 ```
 
 Fayllar bir-birini çağırmır, ona görə əlavə `import` lazım deyil.
@@ -64,7 +66,8 @@ async function analyseFiles(files, cfg = { tariff: 0.125, cop: 3, boilerEff: 0.9
   const rows = Detect.build(det.ts, det.map);     // saatlıq sətirlər; rows.notes = nə dolduruldu
   if (rows.length < 48) throw new Error("Data çox qısadır");
   const R = Engine.analyze(rows, Detect.equipment(det.eq), cfg);
-  return { R, det, rows, sheets };
+  const check = Check.run(R, rows.checkInfo, "az");   // { level: "ok"|"warn"|"err", checks: [{ k, lv, t }] } — saytda mütləq göstər
+  return { R, det, rows, sheets, check };
 }
 ```
 

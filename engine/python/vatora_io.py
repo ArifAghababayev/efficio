@@ -145,6 +145,18 @@ def _hour_of(s):
 INDOOR = r"daxili|indoor|inside|internal|otaq|room|внутр|\bic\b|ic ortam"
 OUTDOOR = r"xarici|outdoor|outside|ambient|наруж|\bdis\b|hava temp|weather"
 OTHER = r"co2|co₂|ppm|rutubet|humid|nem\b|radiasiya|radiation|irradi|solar|gunes|w/m|vt/m|\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|daxili|indoor|inside|internal"
+FLAGBAN = r"hvac|rejim|mode|isiq|light|vent|status|qeyd|note|comment|alarm|режим"
+
+
+def _unit_factor(key):
+    """Ada görə vahid: Vt·saat → /1000, MVt·saat → ×1000, qalan hallarda kVt·saat."""
+    if re.search(r"mwh|mvt|мвт", key):
+        return 1000.0
+    if re.search(r"(?<![kк])(\bwh\b|vt[·.\s]?saat|вт[·.\s]?ч)", key) and not re.search(r"kwh|kvt|квт", key):
+        return 0.001
+    return 1.0
+
+
 BAN = {"kwh": r"\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|co2|co₂|ppm|radiasiya|radiation|солнеч|газ|вода",
        "temp": INDOOR, "occ": r"co2|co₂|ppm"}
 
@@ -332,6 +344,8 @@ def assign_roles(df):
                 and not (role in BAN and re.search(BAN[role], p["key"])) and ok(role, p)]
         if role == "temp":   # xarici temperatur birinci
             hits = [c for c in hits if re.search(OUTDOOR, prof[c]["key"])] + [c for c in hits if not re.search(OUTDOOR, prof[c]["key"])]
+        if role == "kwh" and len(hits) > 1:   # ümumi sayğac alt sayğaclardan böyükdür
+            hits.sort(key=lambda c: -prof[c].get("mean", 0) * _unit_factor(prof[c]["key"]))
         if hits:
             roles[role], why[role] = hits[0], "ad"
             used.add(hits[0])
@@ -354,7 +368,7 @@ def _flag_roles(df, ts, roles, why, prof, used):
         return
     dkey = ts.dt.strftime("%Y-%m-%d")
     for c, p in prof.items():
-        if c in used or not (2 <= p["distinct"] <= 4) or p["n"] < 0.5 * len(df):
+        if c in used or not (2 <= p["distinct"] <= 4) or p["n"] < 0.5 * len(df) or re.search(FLAGBAN, p["key"]):
             continue
         s = df[c].astype(str)
         const = (s.groupby(dkey).nunique() <= 1).mean()
@@ -606,8 +620,11 @@ def spike_check(out):
 def load_any(path, start="2025-01-01"):
     tables = _read_tables(path)
     best = None
+    info_by_sheet = {}
     for sheet, raw in tables:
+        raw0 = raw
         raw, unt = untangle(raw)
+        info_by_sheet[sheet] = dict(raw_num=int(raw0.map(lambda v: _is_numish(v) and not isinstance(v, bool)).values.sum()), unt=unt)
         raw = raw.dropna(how="all").dropna(axis=1, how="all").reset_index(drop=True)
         if len(raw) < 48:
             continue
@@ -621,6 +638,7 @@ def load_any(path, start="2025-01-01"):
         body = body.dropna(how="all").reset_index(drop=True)
         if best is None or len(body) > len(best[1]):
             best = (sheet, body)
+            info_by_sheet[sheet]["table_num"] = int(body.map(lambda v: _is_numish(v) and not isinstance(v, bool)).values.sum())
     if best is None:
         raise ValueError("Faylda saatlıq cədvəl tapılmadı (ən az 48 sətir lazımdır).")
     sheet, df = best
@@ -653,6 +671,10 @@ def load_any(path, start="2025-01-01"):
         notes.append(f"Tarix sütunu tapılmadı → sətirlər {start} 00:00-dan ardıcıl saatlar kimi götürüldü")
 
     kwh = _to_num(df[roles["kwh"]])
+    uf = _unit_factor(prof[roles["kwh"]]["key"])
+    if uf != 1.0:
+        kwh = kwh * uf
+        notes.append("Enerji " + ("Vt·saat" if uf < 1 else "MVt·saat") + " ilə verilib → kVt·saata çevrildi")
     if prof[roles["kwh"]].get("mono", 0) > 0.99 and prof[roles["kwh"]]["max"] > 50 * max(1e-9, np.nanmedian(np.abs(np.diff(kwh.dropna().values)))):
         kwh = kwh.diff().clip(lower=0)
         notes.append("Enerji sütunu sayğacın yığılan göstəricisidir → saatlıq fərqə çevrildi")
@@ -662,6 +684,7 @@ def load_any(path, start="2025-01-01"):
     x["work"] = _flag_values(df[roles["day"]], kwh) if "day" in roles else None
     x["whour"] = _flag_values(df[roles["whour"]], kwh) if "whour" in roles else None
     x = x.dropna(subset=["ts", "kwh"])
+    x = x[(x["ts"] >= pd.Timestamp("1990-01-01")) & (x["ts"] < pd.Timestamp("2100-01-01"))]   # rəqəmli başlıq və s. data deyil
 
     n_raw = len(x)
     # --- saatlıq addıma gətirmək (15 dəqiqəlik və s. → saatlıq cəm; təkrar saatlar → orta)
@@ -734,6 +757,15 @@ def load_any(path, start="2025-01-01"):
     src["Temperatur"] = f"\"{roles['temp']}\" ({why['temp']})" if has_temp else "yoxdur → mövsüm rejimi: əkiz saatlar yaxın tarixlərdən"
     src["İnsan sayı"] = f"\"{roles['occ']}\" ({why['occ']})" if has_occ else "yoxdur → gecə və qeyri-iş günü boş, qalan saatlar dolu sayılır"
     src["Tarix"] = f"\"{roles['time']}\" ({why['time']})" if "time" in roles else notes[-1] if notes else "—"
-    out.attrs.update(cleaning=clean_rep, has_temp=has_temp, has_occ=has_occ, roles=roles, source=src, notes=notes, sheet=sheet,
+    inf = info_by_sheet.get(sheet, {})
+    kname = [c for c, p in prof.items() if c != roles["kwh"] and re.search(NAME["kwh"], p["key"]) and not re.search(BAN["kwh"], p["key"])
+             and p.get("num", 0) > 0.8]
+    check_info = dict(kwh_col=str(roles["kwh"]), kwh_why=why["kwh"], kwh_key=prof[roles["kwh"]]["key"],
+                      kwh_named_other=[str(c) for c in kname],
+                      kwh_named_other_bigger=[str(c) for c in kname if prof[c].get("mean", 0) * _unit_factor(prof[c]["key"]) > prof[roles["kwh"]].get("mean", 0) * uf],
+                      temp_col=str(roles.get("temp", "")), raw_num=inf.get("raw_num", 0), table_num=inf.get("table_num", 0),
+                      untangled=bool(inf.get("unt")),
+                      unused_numeric_cols=int(sum(1 for c, p in prof.items() if c not in roles.values() and p.get("n", 0) >= 24)), rows_per_day=float(x.groupby(x["ts"].dt.normalize()).size().median()) if len(x) else 0.0)
+    out.attrs.update(check_info=check_info, cleaning=clean_rep, has_temp=has_temp, has_occ=has_occ, roles=roles, source=src, notes=notes, sheet=sheet,
                      work_hours=[int(h) for h in np.where(wh)[0]])
     return out, roles

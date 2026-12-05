@@ -293,6 +293,21 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .fl-io em{font-style:normal;color:var(--c);font-weight:700}
 .fl-mine{display:inline-block;font:700 10.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:6px 0 10px}
 @media (max-width:700px){.fl-hero{flex-direction:column}}
+
+.scb{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:var(--r2);border:1px solid var(--line);background:#fff;font-size:13px}
+.scb>i{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--ui);font-style:normal;color:#fff}
+.scb.ok{padding:6px 12px;align-items:center;width:max-content;max-width:100%;background:rgba(46,158,107,.08);border-color:rgba(46,158,107,.3);color:var(--ink2)}
+.scb.ok>i{flex-basis:20px;height:20px;font-size:12px;background:var(--ok)}
+.scb.warn{background:rgba(242,183,5,.12);border-color:rgba(242,183,5,.55)}.scb.warn>i{background:#C98F00}
+.scb.err{background:rgba(228,87,46,.1);border-color:rgba(228,87,46,.55)}.scb.err>i{background:var(--waste)}
+.scb>div{flex:1;min-width:0}.scb b{display:block;margin-bottom:4px;font-size:14px}
+.scb ul{margin:0;padding-left:18px;color:var(--ink2);line-height:1.5}.scb li.err{color:#B8401F;font-weight:600}
+.scb .btn{flex:0 0 auto}
+.scl{border:0;background:none;color:var(--petrol2);font:600 12px var(--ui);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
+.scall{list-style:none;margin:10px 0 0;padding:0}
+.scall li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.scall li i{flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--ui);font-style:normal;color:#fff;background:var(--ink3);margin-top:1px}
+.scall li.ok i{background:var(--ok)}.scall li.warn i{background:#C98F00}.scall li.err i{background:var(--waste)}.scall li.info i{background:var(--petrol2)}
 </style></head>
 <body><div id="app" class="hide"></div><button id="fab" class="hide" aria-label="chat"><span class="pulse"></span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></button>
 <script>/* ===================== I18N: AZ / EN / RU ===================== */
@@ -794,6 +809,10 @@ const Detect = (() => {
   const INDOOR = /daxili|indoor|inside|internal|otaq|room|внутр|\bic\b|ic ortam/;
   const OUTDOOR = /xarici|outdoor|outside|ambient|наруж|\bdis\b|hava temp|weather/;
   const OTHER = /co2|co₂|ppm|rutubet|humid|nem\b|radiasiya|radiation|irradi|solar|gunes|w\/m|vt\/m|\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|daxili|indoor|inside|internal/;
+  const TMIN = Date.UTC(1990, 0, 1), TMAX = Date.UTC(2100, 0, 1);
+  const FLAGBAN = /hvac|rejim|mode|isiq|light|vent|status|qeyd|note|comment|alarm|режим/;
+  /* ada görə vahid: Vt·saat → /1000, MVt·saat → ×1000 */
+  const unitFactor = (key) => (/mwh|mvt|мвт/.test(key) ? 1000 : /(\bwh\b|vt[·.\s]?saat|вт[·.\s]?ч)/.test(key) && !/kwh|kvt|квт/.test(key) ? 0.001 : 1);
   const BAN = {
     kwh: /\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|co2|co₂|ppm|radiasiya|radiation|солнеч|газ|вода/,
     temp: INDOOR,
@@ -963,6 +982,7 @@ const Detect = (() => {
     const set = (k, s, w) => { m[k] = s.c; why[k] = w; used.add(s.c); };
     for (const k of ["time", "kwh", "whour", "day", "temp", "occ", "hour"]) {
       const hits = S.filter((s) => !used.has(s.c) && NAME[k].test(s.key) && !(BAN[k] && BAN[k].test(s.key)) && OK[k](s));
+      if (k === "kwh" && hits.length > 1) hits.sort((a, b) => b.mean * unitFactor(b.key) - a.mean * unitFactor(a.key));   // ümumi sayğac alt sayğaclardan böyükdür
       if (hits.length) set(k, k === "temp" ? (hits.find((s) => OUTDOOR.test(s.key)) || hits[0]) : hits[0], "name");
     }
     if (m.time < 0) { const s = S.find((s) => !used.has(s.c) && s.datF > 0.8); if (s) set("time", s, "content"); }
@@ -974,7 +994,7 @@ const Detect = (() => {
     // bayraqlar: 2–4 dəyər; gün ərzində dəyişmirsə gün tipi, dəyişirsə saat tipi
     if (hasTs && (m.day < 0 || m.whour < 0)) {
       for (const s of S) {
-        if (used.has(s.c) || s.distinct < 2 || s.distinct > 4 || s.n < 0.5 * an.body.length) continue;
+        if (used.has(s.c) || s.distinct < 2 || s.distinct > 4 || s.n < 0.5 * an.body.length || FLAGBAN.test(s.key)) continue;
         const per = new Map();
         an.body.forEach((r, j) => { if (ts[j] === null) return; const k = Math.floor(ts[j] / 864e5); if (!per.has(k)) per.set(k, new Set()); const v = r[s.c]; if (!empty(v)) per.get(k).add(String(v)); });
         let c1 = 0; for (const v of per.values()) if (v.size <= 1) c1++;
@@ -1016,7 +1036,7 @@ const Detect = (() => {
   }
   /* pick timeseries sheet + equipment sheet across all loaded sheets */
   function fromSheets(allSheets) {
-    const an = allSheets.map(untangle).map(analyseSheet);
+    const an = allSheets.map(untangle).map((sh) => { const a = analyseSheet(sh); a.untangled = sh.untangled || null; return a; });
     const ts = an.filter((a) => a.body.length >= 48).sort((a, b) => b.body.length - a.body.length)[0];
     const eq = an.find((a) => a !== ts && a.body.length >= 2 && a.body.length <= 60 && a.stats.some((s) => s.str >= a.body.length * 0.6) && a.stats.some((s) => s.num >= a.body.length * 0.6));
     if (ts) ts.meta = metaFrom(allSheets.find((s) => s.name === ts.name));
@@ -1035,7 +1055,9 @@ const Detect = (() => {
     const body = ts.body, notes = [];
     const ax = timeAxis(ts, map); notes.push(...ax.notes);
     if (map.kwh < 0) return Object.assign([], { notes: ["nokwh"] });
-    let kwh = body.map((r) => toNum(r[map.kwh]));
+    const uf = unitFactor(ts.stats[map.kwh].key);
+    let kwh = body.map((r) => toNum(r[map.kwh]) * uf);
+    if (uf !== 1) notes.push(uf < 1 ? "unitWh" : "unitMWh");
     const ks = ts.stats[map.kwh], dif = []; for (let j = 1; j < kwh.length; j++) if (isFinite(kwh[j]) && isFinite(kwh[j - 1])) dif.push(Math.abs(kwh[j] - kwh[j - 1]));
     dif.sort((a, b) => a - b);
     const md = dif.length ? (dif.length % 2 ? dif[(dif.length - 1) / 2] : 0.5 * (dif[dif.length / 2 - 1] + dif[dif.length / 2])) : 0;
@@ -1043,7 +1065,7 @@ const Detect = (() => {
     const fDay = map.day >= 0 ? flagMap(body, map.day, kwh) : null, fHr = map.whour >= 0 ? flagMap(body, map.whour, kwh) : null;
     let rows = [];
     body.forEach((r, j) => {
-      if (ax.ts[j] === null || !isFinite(kwh[j])) return;
+      if (ax.ts[j] === null || !isFinite(kwh[j]) || ax.ts[j] < TMIN || ax.ts[j] > TMAX) return;   // 1990–2100 xaricindəki "tarix" data deyil (məs. rəqəmli başlıq)
       const temp = map.temp >= 0 ? toNum(r[map.temp]) : NaN, occ = map.occ >= 0 ? toNum(r[map.occ]) : NaN;
       rows.push({ ts: ax.ts[j], kwh: kwh[j], temp: isFinite(temp) ? temp : null, occ: isFinite(occ) ? occ : null, work: fDay ? fDay(r[map.day]) : null, whour: fHr ? fHr(r[map.whour]) : null });
     });
@@ -1064,6 +1086,16 @@ const Detect = (() => {
     }
     rows.sort((a, b) => a.ts - b.ts);
     rows.notes = notes;
+    { // özünü yoxlama üçün: sütun seçimi haqqında məlumat
+      const st = ts.stats, k = st[map.kwh], used = new Set(Object.values(map).filter((c) => c >= 0));
+      const other = st.filter((x) => x.c !== map.kwh && NAME.kwh.test(x.key) && !BAN.kwh.test(x.key) && x.numF > 0.8);
+      const days = new Map(); for (const r of rows) { const d = Math.floor(r.ts / 864e5); days.set(d, (days.get(d) || 0) + 1); }
+      const cnt = [...days.values()].sort((a, b) => a - b), rpd = cnt.length ? (cnt.length % 2 ? cnt[(cnt.length - 1) / 2] : 0.5 * (cnt[cnt.length / 2 - 1] + cnt[cnt.length / 2])) : 0;
+      rows.checkInfo = { kwhCol: k.name, kwhWhy: ts.why ? ts.why.kwh : "name", kwhKey: k.key, kwhNamedOther: other.map((x) => x.name),
+        kwhNamedOtherBigger: other.filter((x) => x.mean * unitFactor(x.key) > k.mean * uf).map((x) => x.name),
+        tempCol: map.temp >= 0 ? st[map.temp].name : "", untangled: !!ts.untangled, rowsPerDay: rpd,
+        unusedCols: st.filter((x) => !used.has(x.c) && x.n >= 24).length };
+    }
     rows.dup = step < 36e5 ? 0 : nBefore - rows.length;   // təkrar saatlar (15 dəqiqəlik datada sayılmır)
     return rows;
   }
@@ -1729,6 +1761,101 @@ function loadDemo() {
   const g = Demo.generate(); S.isDemo = true; S.srcName = "demo";
   ingest(g.sheets);
 }
+/* Vatora — özünü yoxlama (Python selfcheck.py ilə eyni qaydalar və hədlər).
+   Nəticə göstərilməzdən əvvəl sütun seçimini və nəticənin ağlabatanlığını yoxlayır:
+   səhv olanda bu SƏSSİZ qalmasın. Səviyyələr: ok | info | warn | err. */
+const Check = (() => {
+  const LIM = { rowsPerDay: 20, tempSpread: 8, indoorLo: 14, indoorHi: 30, unusedCols: 10, tempDays: 120, cvHour: 0.3, nmbe: 0.1,
+    wasteHi: 0.35, wasteLo: 0.002, workLo: 0.45, workHi: 0.85, dayNight: 1.05, kwhHi: 50000, kwhLo: 0.05 };
+  const OTHER = /co2|co₂|ppm|rutubet|humid|nem\b|radiasiya|radiation|irradi|solar|gunes|w\/m|vt\/m|\bqaz\b|\bgas\b|m³|m3\b|\bsu\b|water|daxili|indoor|inside|internal/;
+  const MAPK = ["kwh_name", "temp_range", "ignored_cols", "kwh_other_named", "units", "day_night"];
+  const pct = (q, a) => { const s = a.slice().sort((x, y) => x - y), p = q * (s.length - 1), i = Math.floor(p); return i + 1 < s.length ? s[i] + (p - i) * (s[i + 1] - s[i]) : s[i]; };
+  const med = (a) => pct(0.5, a);
+  const nf = (x, d = 1) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/,/g, " ");
+  const r0 = (x) => { const v = Math.round(x); return String(v === 0 ? 0 : v); };
+  const P = (x, d = 0) => (100 * x).toFixed(d) + "%";
+
+  function run(R, info, lang) {
+    const az = lang === "az", T = (a, e) => (az ? a : e), out = [], add = (k, lv, t) => out.push({ k, lv, t });
+    const ci = info || {}, rows = R.rows || [];
+    // 1. saatlıq
+    const rpd = ci.rowsPerDay ?? 24;
+    if (rpd < LIM.rowsPerDay) add("hourly", "err", T(`Data saatlıq deyil: gündə orta hesabla ${rpd.toFixed(0)} sətir var. Qayda saatlıq data tələb edir.`, `Data is not hourly: about ${rpd.toFixed(0)} rows per day. The rule needs hourly data.`));
+    else add("hourly", "ok", T(`Data saatlıqdır (${rows.length} saat).`, `Data is hourly (${rows.length} hours).`));
+    // 2. enerji
+    if (OTHER.test(ci.kwhKey || "")) add("kwh_other", "err", T(`Enerji kimi «${ci.kwhCol}» götürülüb — bu, enerji sütununa oxşamır (CO₂ / qaz / temperatur …).`, `«${ci.kwhCol}» was taken as energy — it does not look like an energy column (CO₂ / gas / temperature …).`));
+    if (ci.kwhWhy && ci.kwhWhy !== "name") add("kwh_name", "warn", T(`Enerji sütunu adına görə yox, məzmununa görə seçildi: «${ci.kwhCol}». Sütun xəritəsini yoxlayın.`, `The energy column was chosen by content, not by name: «${ci.kwhCol}». Check the column map.`));
+    else add("kwh_name", "ok", T(`Enerji: «${ci.kwhCol}» (adına görə).`, `Energy: «${ci.kwhCol}» (by name).`));
+    if ((ci.kwhNamedOtherBigger || []).length) add("kwh_other_named", "warn", T("Adında enerji olan və daha böyük olan başqa sütun var: ", "Another, larger energy-named column exists: ") + ci.kwhNamedOtherBigger.map((c) => `«${c}»`).join(", ") + ".");
+    else if ((ci.kwhNamedOther || []).length) add("kwh_other_named", "info", T("Başqa enerji sütunları da var (alt sayğaclar ola bilər): ", "Other energy columns exist (possibly sub-meters): ") + ci.kwhNamedOther.slice(0, 4).map((c) => `«${c}»`).join(", ") + T(". Ən böyüyü — ümumi sayğac götürüldü.", ". The largest — the main meter — was used."));
+    const kv = rows.map((r) => r.kwh).filter(Number.isFinite), mk = kv.length ? med(kv) : 0;
+    if (mk > LIM.kwhHi) add("units", "warn", T(`Saatlıq orta enerji çox böyükdür (${nf(mk, 0)}). Vahid Vt·saat ola bilər.`, `Hourly energy is very large (${nf(mk, 0)}). The unit may be Wh.`));
+    else if (mk > 0 && mk < LIM.kwhLo) add("units", "warn", T(`Saatlıq orta enerji çox kiçikdir (${mk.toFixed(3)}). Vahid MVt·saat ola bilər.`, `Hourly energy is very small (${mk.toFixed(3)}). The unit may be MWh.`));
+    // 3. temperatur
+    if (R.hasT) {
+      const by = new Map(); for (const r of rows) if (Number.isFinite(r.temp)) { const a = by.get(r.day) || [0, 0]; a[0] += r.temp; a[1]++; by.set(r.day, a); }
+      const dm = [...by.values()].map((a) => a[0] / a[1]);
+      if (dm.length >= LIM.tempDays) {
+        const lo = pct(0.05, dm), hi = pct(0.95, dm);
+        if (hi - lo < LIM.tempSpread || (lo >= LIM.indoorLo && hi <= LIM.indoorHi)) add("temp_range", "warn", T(`«${ci.tempCol}» il ərzində ${r0(lo)}…${r0(hi)} °C aralığında qalır — bu, xarici yox, daxili temperatura oxşayır.`, `«${ci.tempCol}» stays within ${r0(lo)}…${r0(hi)} °C all year — it looks like indoor, not outdoor, temperature.`));
+        else add("temp_range", "ok", T(`Xarici temperatur: «${ci.tempCol}», gündəlik orta ${r0(lo)}…${r0(hi)} °C.`, `Outdoor temperature: «${ci.tempCol}», daily mean ${r0(lo)}…${r0(hi)} °C.`));
+      }
+    } else add("temp_range", "warn", T("Xarici temperatur tapılmadı → mövsüm rejimi (əkizlər yaxın tarixlərdən). Bu rejimdə nəticə temperaturlu hesabdan ±35 %-ə qədər fərqlənə bilər.", "No outdoor temperature found → season mode (twins from nearby dates). In this mode the result can differ by up to ±35 % from a temperature-based run."));
+    // 4. quruluş
+    if ((ci.unusedCols || 0) > LIM.unusedCols) add("ignored_cols", "warn", T(`Cədvəldə ${ci.unusedCols} sütun istifadə olunmayıb — vərəqin quruluşu tanınmamış ola bilər (məs. tarixlər sütunlarda).`, `${ci.unusedCols} columns of the table were not used — the sheet layout may not have been recognised (e.g. dates across columns).`));
+    if (ci.untangled) add("ignored", "info", T("Vərəqin sağındakı tarix başlıqlı bloklar (saatlıq / gündəlik) cədvələ birləşdirildi.", "Date-header blocks to the right of the table (hourly / daily) were merged into the table."));
+    // 5. iş günləri, gündüz / gecə
+    const dw = new Map(); for (const r of rows) if (!dw.has(r.day)) dw.set(r.day, !!r.isWork);
+    const ws = dw.size ? [...dw.values()].filter(Boolean).length / dw.size : 0;
+    if (ws < LIM.workLo || ws > LIM.workHi) add("workdays", "warn", T(`Günlərin ${P(ws)}-i iş günü sayılıb — adi ofis üçün qeyri-adidir.`, `${P(ws)} of days were treated as work days — unusual for an office.`));
+    const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
+    const day = mean(rows.filter((r) => r.part === "work").map((r) => r.kwh)), night = mean(rows.filter((r) => r.isWork && r.h <= 4).map((r) => r.kwh));
+    if (Number.isFinite(day) && Number.isFinite(night) && night > 0 && day / night < LIM.dayNight) add("day_night", "warn", T(`İş saatlarında enerji gecədən çox deyil (${nf(day)} / ${nf(night)}). Enerji sütunu və ya iş saatları səhv ola bilər.`, `Energy in work hours is not above night (${nf(day)} / ${nf(night)}). The energy column or work hours may be wrong.`));
+    // 6. norma və nəticə
+    const g = R.g14;
+    if (g) {
+      if (g.cvH > LIM.cvHour || Math.abs(g.nmbeH) > LIM.nmbe) add("g14", "warn", T(`Norma binanı zəif izah edir: CV(RMSE) ${P(g.cvH)}, NMBE ${(g.nmbeH >= 0 ? "+" : "") + P(g.nmbeH, 1)} (ASHRAE G14: ≤30 %, ±10 %).`, `The norm explains the building poorly: CV(RMSE) ${P(g.cvH)}, NMBE ${(g.nmbeH >= 0 ? "+" : "") + P(g.nmbeH, 1)} (ASHRAE G14: ≤30 %, ±10 %).`));
+      else add("g14", "ok", T(`Norma ASHRAE G14 həddindədir: CV(RMSE) ${P(g.cvH, 1)}, NMBE ${(g.nmbeH >= 0 ? "+" : "") + P(g.nmbeH, 1)}.`, `The norm meets ASHRAE G14: CV(RMSE) ${P(g.cvH, 1)}, NMBE ${(g.nmbeH >= 0 ? "+" : "") + P(g.nmbeH, 1)}.`));
+    }
+    const sh = R.total > 0 ? R.waste / R.total : 0;
+    if (sh > LIM.wasteHi) add("waste_share", "warn", T(`İsraf istehlakın ${P(sh)}-i — çox böyükdür, sütunları yoxlayın.`, `Waste is ${P(sh)} of consumption — very large, check the columns.`));
+    else if (sh < LIM.wasteLo) add("waste_share", "info", T(`İsraf demək olar yoxdur (${P(sh, 2)}). Bu nadirdir — sütun xəritəsinə bir baxın.`, `Almost no waste (${P(sh, 2)}). That is rare — take a look at the column map.`));
+    const mapw = out.filter((x) => (MAPK.includes(x.k) && x.lv === "warn") || x.k === "waste_share");
+    if (mapw.length >= 2) out.unshift({ k: "mapping", lv: "err", t: T(`${mapw.length} ayrı yoxlama sütun seçimini şübhəli göstərir — sütun xəritəsi çox güman səhvdir. Nəticəyə etibar etməzdən əvvəl Data səhifəsində sütunları yoxlayın.`, `${mapw.length} separate checks find the column choice suspicious — the column map is probably wrong. Check the columns on the Data page before trusting the result.`) });
+    const level = out.some((x) => x.lv === "err") ? "err" : out.some((x) => x.lv === "warn") ? "warn" : "ok";
+    return { level, checks: out };
+  }
+  return { run, LIM };
+})();
+
+
+/* ---------- özünü yoxlama: zolaq və siyahı ---------- */
+let SC_CACHE = { R: null, lang: null, v: null };
+function selfCheck() {
+  if (!S.R) return null;
+  if (SC_CACHE.R !== S.R || SC_CACHE.lang !== S.lang) SC_CACHE = { R: S.R, lang: S.lang, v: Check.run(S.R, S.R.checkInfo || {}, S.lang === "az" ? "az" : "en") };
+  return SC_CACHE.v;
+}
+const SC_T = {
+  az: { ok: "Özünü yoxlama: sütun seçimi və nəticə ağlabatandır", warn: "Özünü yoxlama: nəticəni yoxlayın", err: "Özünü yoxlama: bu nəticəyə hələ etibar etməyin", cols: "Sütunlara bax", all: "Bütün yoxlamalar", title: "Özünü yoxlama", sub: "Nəticə göstərilməzdən əvvəl Vatora öz sütun seçimini və nəticənin ağlabatanlığını yoxlayır. Səhv olanda bu səssiz qalmır." },
+  en: { ok: "Self-check: column choice and result look plausible", warn: "Self-check: please verify the result", err: "Self-check: do not trust this result yet", cols: "Check columns", all: "All checks", title: "Self-check", sub: "Before showing a result Vatora checks its own column choice and whether the result is plausible, so a mistake is never silent." },
+};
+const scT = () => SC_T[S.lang === "az" ? "az" : "en"];
+const SC_IC = { ok: "✓", info: "i", warn: "!", err: "×" };
+function scBanner() {
+  const v = selfCheck(); if (!v) return "";
+  const t = scT();
+  if (v.level === "ok") return `<div class="scb ok"><i>${SC_IC.ok}</i><span>${t.ok}</span><button class="scl" data-sc="all">${t.all}</button></div>`;
+  const bad = v.checks.filter((c) => c.lv === "err" || c.lv === "warn");
+  return `<div class="scb ${v.level}"><i>${SC_IC[v.level]}</i><div><b>${t[v.level]}</b><ul>${bad.map((c) => `<li class="${c.lv}">${c.t}</li>`).join("")}</ul></div><button class="btn" data-sc="cols">${t.cols}</button></div>`;
+}
+function scList() {
+  const v = selfCheck(); if (!v) return "";
+  const t = scT();
+  return `<div class="card" style="margin-top:16px"><h3>${t.title}</h3><div class="sub">${t.sub}</div><ul class="scall">${v.checks.map((c) => `<li class="${c.lv}"><i>${SC_IC[c.lv]}</i>${c.t}</li>`).join("")}</ul></div>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sc]"); if (!b) return; S.page = "data"; S.sub = 1; render(); setTimeout(() => { const el = document.querySelector(".scall"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); });
+
 function ingest(sheets, mapOverride) {
   const det = Detect.fromSheets(sheets);
   if (!det.ts) { alert(L().up_err); return false; }
@@ -1740,6 +1867,7 @@ function ingest(sheets, mapOverride) {
   S.cmpR = null; S.clOpen = null; S.clUnit = null;
   S.R = Engine.analyze(rows, Detect.equipment(det.eq), S.cfg);
   S.R.notes = rows.notes || [];
+  S.R.checkInfo = rows.checkInfo || {};
   S.zoom = null; render(); return true;
 }
 
@@ -1776,7 +1904,7 @@ function render() {
       <div class="tl" title="${t["st_" + { g: "green", y: "yellow", r: "red" }[st]]}"><span class="lamp"><i class="r ${st === "r" ? "on" : ""}"></i><i class="y ${st === "y" ? "on" : ""}"></i><i class="g ${st === "g" ? "on" : ""}"></i></span><b class="small">${t["st_" + { g: "green", y: "yellow", r: "red" }[st]]}</b></div>
       <div class="lang">${["az", "en", "ru"].map((l) => `<button data-l="${l}" class="${S.lang === l ? "on" : ""}">${l.toUpperCase()}</button>`).join("")}</div></div>
       <div class="notice"><span class="pill"><span class="d" style="${S.isDemo ? "background:var(--volt);box-shadow:0 0 0 3px rgba(242,183,5,.2)" : ""}"></span>${S.isDemo ? t.demo_note : t.real_note(S.srcName)}</span><span class="pill">${t.offline_badge}</span></div>
-      <div id="page" class="fade"></div></main>`;
+      ${scBanner()}<div id="page" class="fade"></div></main>`;
   app.querySelectorAll(".navb").forEach((b) => (b.onclick = () => { S.page = b.dataset.p; S.sub = 0; S.zoom = null; render(); $("main").scrollTop = 0; }));
   app.querySelectorAll(".subs button").forEach((b) => (b.onclick = () => { S.sub = +b.dataset.s; S.zoom = null; render(); }));
   app.querySelectorAll(".top .lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; LS.set("lang", S.lang); render(); if ($("#chat")) openChat(true); }));
@@ -2179,17 +2307,17 @@ const SRC_TXT = {
     by: { name: "sütun adına görə", content: "məzmuna görə tanındı" }, noT: "yoxdur → mövsüm rejimi: əkiz saatlar ±10 gün yaxın tarixlərdən", noO: "yoxdur → gecə və qeyri-iş günü boş, qalan saatlar dolu sayılır",
     wd: { flag: "fayldakı gün tipi sütunundan", occ: "insan sayından", load: "enerjinin gündüz/gecə nisbətindən (bayramlar özü tapıldı)", weekday: "həftənin günündən" },
     wh: { flag: "fayldakı iş saatı sütunundan", occ: "insan sayının iş günü profilindən", load: "enerjinin iş günü profilindən", default: "standart" },
-    notes: { notime: () => "Tarix sütunu yoxdur → sətirlər 2025-01-01 00:00-dan ardıcıl saatlar sayıldı", h24: () => "Saat 1–24 kimi verilib → 0–23-ə çevrildi", order: () => "Saat sütunu yoxdur → gün içində sətir sırası saat sayıldı", cumulative: () => "Enerji sayğacın yığılan göstəricisidir → saatlıq fərqə çevrildi", sub: (m) => `Data ${m} dəqiqəlikdir → saatlıq cəmə çevrildi` } },
+    notes: { unitWh: () => "Enerji Vt·saat ilə verilib → kVt·saata çevrildi", unitMWh: () => "Enerji MVt·saat ilə verilib → kVt·saata çevrildi", notime: () => "Tarix sütunu yoxdur → sətirlər 2025-01-01 00:00-dan ardıcıl saatlar sayıldı", h24: () => "Saat 1–24 kimi verilib → 0–23-ə çevrildi", order: () => "Saat sütunu yoxdur → gün içində sətir sırası saat sayıldı", cumulative: () => "Enerji sayğacın yığılan göstəricisidir → saatlıq fərqə çevrildi", sub: (m) => `Data ${m} dəqiqəlikdir → saatlıq cəmə çevrildi` } },
   en: { title: "How the file was read", sub: "If column names differ or some columns are missing, roles are recognised from content and the missing parts are derived from the data itself.", kwh: "Energy", temp: "Temperature", occ: "Occupancy", days: "Work days", hours: "Work hours", note: "Note",
     by: { name: "by column name", content: "recognised from content" }, noT: "missing → season mode: twin hours from dates within ±10 days", noO: "missing → nights and non-work days empty, other hours full",
     wd: { flag: "from the day-type column", occ: "from occupancy", load: "from the day/night energy ratio (holidays found automatically)", weekday: "from the weekday" },
     wh: { flag: "from the work-hour column", occ: "from the work-day occupancy profile", load: "from the work-day energy profile", default: "default" },
-    notes: { notime: () => "No date column → rows taken as consecutive hours from 2025-01-01 00:00", h24: () => "Hours given as 1–24 → shifted to 0–23", order: () => "No hour column → row order within a day used as the hour", cumulative: () => "Energy is a cumulative meter reading → converted to hourly differences", sub: (m) => `${m}-minute data → summed to hours` } },
+    notes: { unitWh: () => "Energy given in Wh → converted to kWh", unitMWh: () => "Energy given in MWh → converted to kWh", notime: () => "No date column → rows taken as consecutive hours from 2025-01-01 00:00", h24: () => "Hours given as 1–24 → shifted to 0–23", order: () => "No hour column → row order within a day used as the hour", cumulative: () => "Energy is a cumulative meter reading → converted to hourly differences", sub: (m) => `${m}-minute data → summed to hours` } },
   ru: { title: "Как прочитан файл", sub: "Если названия столбцов другие или части столбцов нет, роли распознаются по содержимому, недостающее выводится из самих данных.", kwh: "Энергия", temp: "Температура", occ: "Число людей", days: "Рабочие дни", hours: "Рабочие часы", note: "Примечание",
     by: { name: "по названию столбца", content: "распознан по содержимому" }, noT: "нет → сезонный режим: часы-двойники из дат в пределах ±10 дней", noO: "нет → ночи и нерабочие дни пустые, остальные часы заполнены",
     wd: { flag: "из столбца типа дня", occ: "по числу людей", load: "по отношению день/ночь энергии (праздники найдены автоматически)", weekday: "по дню недели" },
     wh: { flag: "из столбца рабочего часа", occ: "по профилю людей в рабочий день", load: "по профилю энергии в рабочий день", default: "по умолчанию" },
-    notes: { notime: () => "Нет столбца даты → строки взяты как часы подряд с 2025-01-01 00:00", h24: () => "Часы 1–24 → сдвинуты в 0–23", order: () => "Нет столбца часа → порядок строк внутри дня взят как час", cumulative: () => "Энергия — накопительные показания счётчика → переведены в почасовую разницу", sub: (m) => `Данные ${m}-минутные → суммированы по часам` } },
+    notes: { unitWh: () => "Энергия в Вт·ч → переведена в кВт·ч", unitMWh: () => "Энергия в МВт·ч → переведена в кВт·ч", notime: () => "Нет столбца даты → строки взяты как часы подряд с 2025-01-01 00:00", h24: () => "Часы 1–24 → сдвинуты в 0–23", order: () => "Нет столбца часа → порядок строк внутри дня взят как час", cumulative: () => "Энергия — накопительные показания счётчика → переведены в почасовую разницу", sub: (m) => `Данные ${m}-минутные → суммированы по часам` } },
 };
 /* ---------- Təmizləmə səhifəsi: sayğac yoxlaması, qaydanın özünü təmizləməsi, ASHRAE G14 ---------- */
 const CL_TXT = {
@@ -2617,6 +2745,7 @@ function pData(P) {
   if (S.sub === 1) {
     const ts = S.det.ts, keys = ["time", "hour", "kwh", "temp", "occ", "day", "whour"];
     P.innerHTML = `<div class="card"><h3>${t.col_title}</h3><div class="sub">${t.col_sub} · ${ts.name} · ${nf(ts.body.length)} ${t.q_rows.toLowerCase()}</div><table class="t"><tbody>${keys.map((k) => `<tr><td style="width:240px"><b>${t["c_" + k]}</b></td><td><select data-k="${k}"><option value="-1">${t.col_none}</option>${ts.stats.map((s) => `<option value="${s.c}" ${S.map[k] === s.c ? "selected" : ""}>${s.name}</option>`).join("")}</select></td><td class="small muted">${S.map[k] >= 0 ? ts.body.slice(0, 3).map((r) => { const v = r[S.map[k]]; return v instanceof Date ? v.toISOString().slice(0, 16).replace("T", " ") : v; }).join(" · ") : ""}</td></tr>`).join("")}</tbody></table><button class="btn pri" style="margin-top:16px" id="recalc">${t.col_recalc}</button></div>${srcCard()}`;
+    P.insertAdjacentHTML("beforeend", scList());
     $("#recalc").onclick = () => { const m = { ...S.map }; P.querySelectorAll("select").forEach((s) => (m[s.dataset.k] = +s.value)); if (ingest(S.sheets, m)) saveUpload(); };
     return;
   }

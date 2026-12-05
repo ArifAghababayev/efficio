@@ -9,16 +9,22 @@
 <script src="io.js"></script>
 <script src="detect_robust.js"></script>
 <script src="engine_core.js"></script>
+<script src="selfcheck.js"></script>
 <script>
-document.getElementById("f").onchange = async (e) => {
+document.getElementById("f").onchange = async (e) => { try {
   const sheets = [];
   for (const file of e.target.files) sheets.push(...(await IO.readFile(file)));   // [{ name, rows: [[...], ...] }]
   const det = Detect.fromSheets(sheets);              // sütunların rolları (ad, yoxsa məzmun)
-  const rows = Detect.build(det.ts, det.map);         // saatlıq sətirlər: { ts, day, h, kwh, temp, occ, work, whour, ... }
+  if (!det.ts || !det.map) throw new Error("Saatlıq cədvəl tapılmadı");
+  const rows = Detect.build(det.ts, det.map);
+  if (!rows.length || (rows.notes||[]).includes("nokwh")) throw new Error("Enerji sütunu tapılmadı");         // saatlıq sətirlər: { ts, day, h, kwh, temp, occ, work, whour, ... }
   const R = Engine.analyze(rows, Detect.equipment(det.eq), { tariff: 0.125, cop: 3, boilerEff: 0.9 });
-  window.R = R;
+  window.R = R; window.SC = Check.run(R, rows.checkInfo, "az");
   const lines = [`Saat: ${rows.length} · Ümumi: ${Math.round(R.total)} kWh · İsraf: ${R.waste.toFixed(2)} kWh · Dövr: ${R.findings.length}`];
   for (const f of R.findings) lines.push(`${f.id}  ${f.recurring ? "il boyu" : f.start + " – " + f.end}  ${f.part}  ${f.type}  ${f.excess.toFixed(1)} kWh`);
+  lines.push("", "Özünü yoxlama: " + SC.level.toUpperCase());
+  for (const c of SC.checks) lines.push(`  [${c.lv}] ${c.k}: ${c.t}`);
   document.getElementById("out").textContent = lines.join("\n");
+  } catch (err) { window.ERR = String(err && err.message || err); document.getElementById("out").textContent = "XƏTA: " + window.ERR; }
 };
 </script></body></html>

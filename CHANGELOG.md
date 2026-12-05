@@ -1,5 +1,10 @@
 # Dəyişikliklər (30 noyabr → 5 dekabr 2026)
 
+- **Özünü yoxlama** (`engine/js/selfcheck.js`, `engine/python/selfcheck.py`, eyni qaydalar): data saatlıqdırmı, enerji sütunu adla seçilibmi və enerjiyə oxşayırmı (CO₂/qaz deyil), daha böyük enerji sütunu qalıbmı, vahid (Vt·saat/MVt·saat), temperatur daxili temperatura oxşayırmı, istifadə olunmayan sütun/blok, iş günü payı, iş saatı > gecə, ASHRAE G14, israf payı. ≥2 sütun şübhəsi → qırmızı "etibar etməyin". Dashboardda səhifənin başında zolaq, Data → Sütunlar-da tam siyahı.
+- **Oxuyucu:** Vt·saat / MVt·saat avtomatik kVt·saata çevrilir; bir neçə enerji sütunu varsa ümumi sayğac (ən böyüyü) seçilir; HVAC/işıq/ventilyasiya rejimi iş saatı bayrağı sayılmır; 1990–2100 xaricindəki "tarixlər" (rəqəmli başlıq) atılır.
+- **Düşmən test paketi** (`tests/`): 22 çətin quruluşlu fayl, Python + JS. Nəticə: səssiz səhv 0; köhnə faylların nəticəsi dəyişmədi.
+- **Hakaton günü yoxlama siyahısı:** `docs/HAKATON_YOXLAMA.md`.
+
 - **Qarışıq format (TEST v4 faylı).** Solda adi cədvəl, sağda "tarix başlıqları sütunlar üzrə" bloklar (xarici temperatur, iş saatı, günəş radiasiyası, ventilyasiya — saatlıq; iş günü, həftə günü, qaz — gündəlik) artıq tanınır və tarix+saat üzrə əsas cədvələ birləşdirilir (`Detect.untangle`, `vatora_io.untangle`).
 - **Səhv sütun seçiminin qarşısı:** daxili temperatur xarici temperatur kimi, CO₂ / qaz / su / radiasiya enerji və ya adam sayı kimi götürülmür; bir neçə temperatur olanda xarici seçilir.
 - **Sıçrayış təmizləməsi:** yalnız ≤2 ardıcıl saatlıq sıçrayış sayğac xətası sayılır; uzun artım real hadisədir və qaydaya verilir (əvvəl TEST v4-də gecə israfının 233 saatı səhvən silinirdi). Köhnə faylların nəticəsi dəyişmədi.
