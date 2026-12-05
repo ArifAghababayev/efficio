@@ -2431,6 +2431,13 @@ function pClean(P) {
   P.querySelectorAll(".clc").forEach((el) => (el.onclick = () => { S.clOpen = S.clOpen === el.dataset.k ? null : el.dataset.k; render(); }));
   const b = $("#cmpb"); if (b) b.onclick = () => { S.cmpR = Engine.analyze(cloneRaw(), Detect.equipment(S.det.eq), { ...S.cfg, noClean: true }); $("#cmp").innerHTML = cmpTable(); };
 }
+/* yeni saxta dövr yoxdursa da, xətalar mövcud dövrlərin içinə düşüb israfı şişirdə bilər */
+function cmpShift(A, B) {
+  const d = B.waste - A.waste, p = d / Math.max(1, A.waste);
+  return S.lang === "az" ? `Yeni saxta dövr yoxdur, amma təmizləməsiz israf ${nf(Math.abs(d))} kVt·saat (${(100 * Math.abs(p)).toFixed(1)}%) ${d > 0 ? "çox" : "az"} çıxardı: sayğac xətaları mövcud dövrlərin içinə düşür.`
+    : S.lang === "ru" ? `Новых ложных периодов нет, но без очистки потери были бы на ${nf(Math.abs(d))} кВт·ч (${(100 * Math.abs(p)).toFixed(1)}%) ${d > 0 ? "больше" : "меньше"}: ошибки счётчика попадают внутрь существующих периодов.`
+    : `No new false periods, but without cleaning the waste would be ${nf(Math.abs(d))} kWh (${(100 * Math.abs(p)).toFixed(1)}%) ${d > 0 ? "higher" : "lower"}: meter errors fall inside existing periods.`;
+}
 function cmpTable() {
   const c = clT(), A = S.R, B = S.cmpR;
   const ov = (f, g) => f.part === g.part && f.start <= g.end && f.end >= g.start;
@@ -2438,7 +2445,7 @@ function cmpTable() {
   return `<table class="t"><thead><tr><th></th><th>${c.cmp_with}</th><th>${c.cmp_without}</th></tr></thead><tbody>
     <tr><td>${c.cmp_f}</td><td class="num">${A.findings.length}</td><td class="num">${B.findings.length}</td></tr>
     <tr><td>${c.cmp_k}</td><td class="num">${nf(A.waste)}</td><td class="num">${nf(B.waste)}</td></tr></tbody></table>
-    <div class="small" style="margin-top:12px"><b>${extra.length ? c.cmp_extra : c.cmp_none}</b></div>
+    <div class="small" style="margin-top:12px"><b>${extra.length ? c.cmp_extra : Math.abs(B.waste - A.waste) > 0.005 * Math.max(1, A.waste) ? cmpShift(A, B) : c.cmp_none}</b></div>
     ${extra.length ? `<table class="t" style="margin-top:6px"><tbody>${extra.map((f) => `<tr><td>${c.parts[f.part] || f.part}</td><td class="num">${dfmt(f.start)} – ${dfmt(f.end)}</td><td class="num">${kwh(f.excess)}</td></tr>`).join("")}</tbody></table>` : ""}`;
 }
 function yearStrip(C) {
