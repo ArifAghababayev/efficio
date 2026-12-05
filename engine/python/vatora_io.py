@@ -497,7 +497,7 @@ def infer_workhours(out, has_occ):
 # ---------------------------------------------------------------------------- data təmizləmə
 # ASHRAE Great Energy Predictor III qaliblərinin əsas dərsi: model yox, datanın təmizlənməsi qərar verir.
 # Sayğac xətası israf deyil: onu israf kimi saymaq da, normaya qatmaq da nəticəni korlayır.
-CLEAN = {"stuck_hours": 6, "spike_x": 3.0, "spike_run": 2, "spike_days": 14, "temp_lo": -40.0, "temp_hi": 55.0,
+CLEAN = {"stuck_hours": 6, "spike_x": 3.0, "spike_run": 2, "spike_calm": 1.5, "spike_days": 14, "temp_lo": -40.0, "temp_hi": 55.0,
          "temp_jump": 8.0, "occ_x": 3.0, "scale_x": 8.0}
 
 
@@ -602,6 +602,8 @@ def spike_check(out):
     m = np.isfinite(ref) & (k > CLEAN["spike_x"] * ref)
     # yalnız qısa sıçrayış (≤ spike_run ardıcıl saat) sayğac xətasıdır; uzun artım real hadisədir
     tsv = pd.to_datetime(out["ts"]).values.astype("datetime64[h]").astype(np.int64)
+    with np.errstate(all="ignore"):
+        ratio = np.where(np.isfinite(ref) & (ref > 0), k / ref, 1.0)
     i = 0
     while i < len(m):
         if not m[i]:
@@ -609,7 +611,9 @@ def spike_check(out):
         j = i
         while j + 1 < len(m) and m[j + 1] and tsv[j + 1] - tsv[j] == 1:
             j += 1
-        if j - i + 1 > CLEAN["spike_run"]:
+        # qonşu saatlar normal olmalıdır: bütün gün yüksəkdirsə, bu sayğac xətası yox, real hadisədir
+        calm = lambda q, nb: nb < 0 or nb >= len(m) or tsv[nb] - tsv[q] not in (1, -1) or not (ratio[nb] > CLEAN["spike_calm"])
+        if j - i + 1 > CLEAN["spike_run"] or not calm(i, i - 1) or not calm(j, j + 1):
             m[i:j + 1] = False
         i = j + 1
     ts = out["ts"].values

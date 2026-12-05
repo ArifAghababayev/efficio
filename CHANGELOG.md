@@ -1,5 +1,8 @@
 # Dəyişikliklər (30 noyabr → 5 dekabr 2026)
 
+- **Sıçrayış = sayğac xətası yalnız qonşu saatlar normal olanda** (≤1,5 × norma). TEST v4-də bütün günü 3 dəfə yüksək olan həftəsonları (8–9 fevral, 15–16 və 22–23 mart, 17–18 may, 22 noyabr və s.) əvvəl 32 "sıçrayış" saatı kimi silinirdi — bunlar real israfdır. TEST v4: 120 107,69 → 123 287,23 kWh. Köhnə faylların nəticəsi dəyişmədi; xətalı test faylında 3 əsl sıçrayış yenə tapılır.
+- Təmizləmə səhifəsində "Sınaq" düyməsi: cari dataya 25 süni sayğac xətası əlavə edir (fayla toxunmur).
+
 - **Özünü yoxlama** (`engine/js/selfcheck.js`, `engine/python/selfcheck.py`, eyni qaydalar): data saatlıqdırmı, enerji sütunu adla seçilibmi və enerjiyə oxşayırmı (CO₂/qaz deyil), daha böyük enerji sütunu qalıbmı, vahid (Vt·saat/MVt·saat), temperatur daxili temperatura oxşayırmı, istifadə olunmayan sütun/blok, iş günü payı, iş saatı > gecə, ASHRAE G14, israf payı. ≥2 sütun şübhəsi → qırmızı "etibar etməyin". Dashboardda səhifənin başında zolaq, Data → Sütunlar-da tam siyahı.
 - **Oxuyucu:** Vt·saat / MVt·saat avtomatik kVt·saata çevrilir; bir neçə enerji sütunu varsa ümumi sayğac (ən böyüyü) seçilir; HVAC/işıq/ventilyasiya rejimi iş saatı bayrağı sayılmır; 1990–2100 xaricindəki "tarixlər" (rəqəmli başlıq) atılır.
 - **Düşmən test paketi** (`tests/`): 22 çətin quruluşlu fayl, Python + JS. Nəticə: səssiz səhv 0; köhnə faylların nəticəsi dəyişmədi.
@@ -8,7 +11,7 @@
 - **Qarışıq format (TEST v4 faylı).** Solda adi cədvəl, sağda "tarix başlıqları sütunlar üzrə" bloklar (xarici temperatur, iş saatı, günəş radiasiyası, ventilyasiya — saatlıq; iş günü, həftə günü, qaz — gündəlik) artıq tanınır və tarix+saat üzrə əsas cədvələ birləşdirilir (`Detect.untangle`, `vatora_io.untangle`).
 - **Səhv sütun seçiminin qarşısı:** daxili temperatur xarici temperatur kimi, CO₂ / qaz / su / radiasiya enerji və ya adam sayı kimi götürülmür; bir neçə temperatur olanda xarici seçilir.
 - **Sıçrayış təmizləməsi:** yalnız ≤2 ardıcıl saatlıq sıçrayış sayğac xətası sayılır; uzun artım real hadisədir və qaydaya verilir (əvvəl TEST v4-də gecə israfının 233 saatı səhvən silinirdi). Köhnə faylların nəticəsi dəyişmədi.
-- TEST v4 nəticəsi (Python = JS): 120 107,69 kWh, 22 dövr.
+- TEST v4 nəticəsi (Python = JS): 123 287,23 kWh, 22 dövr (sıçrayış qaydası dəqiqləşdirildikdən sonra).
 
 - **Mühərrik dəyişdi.** Reqressiya modeli əvəzinə "eyni şərait → eyni enerji" qaydası: əkiz saatlar, median norma, σ, CUSUM, 5 dövr özünü təmizləmə, qəbul şərtləri. Python və JS sentə qədər eyni nəticə verir (2025: 95 164,36 kWh, 7 dövr).
 - **Sütun adından asılı olmayan oxuyucu.** Sütunlar ada görə (az/en/ru/tr), tapılmasa məzmuna görə tanınır; iş günləri, iş saatları, temperatur və doluluq yoxdursa datanın öz davranışından çıxarılır; 15 dəqiqəlik data, kumulyativ sayğac, 1–24 saatlar, Excel seriya tarixləri.
