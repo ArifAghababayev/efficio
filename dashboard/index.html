@@ -304,6 +304,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .scb ul{margin:0;padding-left:18px;color:var(--ink2);line-height:1.5}.scb li.err{color:#B8401F;font-weight:600}
 .scb .btn{flex:0 0 auto}
 .scl{border:0;background:none;color:var(--petrol2);font:600 12px var(--ui);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
+.simc{display:flex;gap:18px;align-items:center;border:1.5px dashed var(--line)}.simc.on{border-color:var(--volt);background:rgba(242,183,5,.08)}.simc>div{flex:1}.simc p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
 .scall{list-style:none;margin:10px 0 0;padding:0}
 .scall li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
 .scall li i{flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--ui);font-style:normal;color:#fff;background:var(--ink3);margin-top:1px}
@@ -1868,6 +1869,7 @@ function ingest(sheets, mapOverride) {
   S.R = Engine.analyze(rows, Detect.equipment(det.eq), S.cfg);
   S.R.notes = rows.notes || [];
   S.R.checkInfo = rows.checkInfo || {};
+  S.simBack = null;
   S.zoom = null; render(); return true;
 }
 
@@ -2408,6 +2410,39 @@ const CL_TXT = {
 };
 function clT() { return CL_TXT[S.lang] || CL_TXT.az; }
 function cloneRaw() { const r = S.raw.map((x) => ({ ...x })); r.dup = S.raw.dup; r.notes = S.raw.notes; return r; }
+/* ---- sınaq: cari dataya süni sayğac xətaları əlavə edib təmizləmənin nə etdiyini göstərmək (fayla yazılmır) ---- */
+const SIM_T = {
+  az: { t: "Sınaq: təmizləməni öz gözünlə gör", s: "Cari dataya 25 süni sayğac xətası əlavə olunur: 2 mənfi, 6 sıfır, 10 saat donmuş sayğac, 4 tək saatlıq sıçrayış, 2 temperatur və 1 adam sayı xətası. Yüklənmiş fayla toxunulmur.", on: "Sınaq rejimi: dataya 25 süni sayğac xətası əlavə olunub. Aşağıdakı kartlar onları tapır; “Təmizləməsiz nə olardı” düyməsi fərqi göstərir.", b1: "Xətaları əlavə et", b2: "Orijinal dataya qayıt" },
+  en: { t: "Try it: see cleaning at work", s: "Adds 25 artificial meter errors to the current data: 2 negative, 6 zero, a 10-hour frozen meter, 4 one-hour spikes, 2 temperature and 1 headcount glitch. The uploaded file is not touched.", on: "Test mode: 25 artificial meter errors were added. The cards below find them; “What if we did not clean” shows the difference.", b1: "Add errors", b2: "Back to original data" },
+};
+function simCard() {
+  const t = SIM_T[S.lang === "az" ? "az" : "en"];
+  return S.simBack ? `<div class="card simc on" style="margin-top:16px"><div><b>${t.t}</b><p>${t.on}</p></div><button class="btn" id="simb">${t.b2}</button></div>`
+    : `<div class="card simc" style="margin-top:16px"><div><b>${t.t}</b><p>${t.s}</p></div><button class="btn pri" id="simb">${t.b1}</button></div>`;
+}
+function simDirty(raw) {
+  const x = raw.map((r) => ({ ...r })), n = x.length;
+  const at = (f, h) => { let i = Math.floor(f * n); while (i < n - 12 && new Date(x[i].ts).getUTCHours() !== h) i++; return i; };
+  const spike = (i) => { x[i].kwh = Math.max(8 * x[i].kwh, 400); };
+  x[at(0.30, 14)].kwh = -30; x[at(0.31, 15)].kwh = -25;                                  // mənfi
+  { const i = at(0.45, 10); for (let k = 0; k < 6; k++) x[i + k].kwh = 0; }              // sıfır
+  { const i = at(0.60, 9), v = x[i].kwh; for (let k = 0; k < 10; k++) x[i + k].kwh = v; } // donmuş
+  [at(0.20, 11), at(0.52, 11), at(0.72, 11), at(0.88, 11)].forEach(spike);                 // tək saatlıq sıçrayış
+  { const i = at(0.40, 13); if (x[i].temp !== null) { x[i].temp = 99; x[i + 30].temp = -70; } }
+  { const i = at(0.66, 11); if (x[i].occ !== null) x[i].occ = 99999; }
+  x.dup = raw.dup || 0; x.notes = raw.notes || [];
+  return x;
+}
+function simToggle() {
+  if (S.simBack) { S.raw = S.simBack.raw; S.R = S.simBack.R; S.simBack = null; }
+  else {
+    S.simBack = { raw: S.raw, R: S.R };
+    S.raw = simDirty(S.raw);
+    const ci = S.R.checkInfo, nt = S.R.notes;
+    S.R = Engine.analyze(cloneRaw(), Detect.equipment(S.det.eq), S.cfg); S.R.checkInfo = ci; S.R.notes = nt;
+  }
+  S.cmpR = null; S.clOpen = null; render();
+}
 function pClean(P) {
   if (S.sub === 1) return pCleanSelf(P);
   if (S.sub === 2) return pCleanG14(P);
@@ -2424,11 +2459,13 @@ function pClean(P) {
   const open = S.clOpen && by[S.clOpen] && by[S.clOpen].n ? by[S.clOpen] : null;
   const tbl = open ? `<div class="card" style="margin-top:16px"><h3>${c.items_t}: ${c.checks[open.key][0]}</h3><table class="t"><thead><tr><th>${c.col_from}</th><th>${c.col_to}</th><th>${c.col_n}</th><th>${c.col_v}</th><th>${c.col_ref}</th></tr></thead><tbody>${open.items.map((i) => `<tr><td class="num">${i[0].replace("T", " ")}</td><td class="num">${i[1].replace("T", " ")}</td><td class="num">${nf(i[2])}</td><td class="num">${nf(i[3], 1)}</td><td class="num">${i[4] == null ? "—" : nf(i[4], 1)}</td></tr>`).join("")}</tbody></table></div>` : "";
   P.innerHTML = `<div class="card lesson"><div class="tiny">${c.lesson_t}</div><p>${c.lesson}</p></div>
+    ${simCard()}
     <div class="grid qgrid" style="margin-top:16px">${kp.map(([a, b]) => `<div class="card"><div class="tiny">${a}</div><div class="v">${b}</div></div>`).join("")}</div>
     <div class="grid clgrid" style="margin-top:16px">${order.map(card).join("")}</div>${tbl}
     <div class="card" style="margin-top:16px"><h3>${c.strip_t}</h3><div class="sub">${c.strip_s}</div>${yearStrip(C)}</div>
     <div class="card" style="margin-top:16px"><h3>${c.cmp_t}</h3><div class="sub">${c.cmp_s}</div><div id="cmp">${S.cmpR ? cmpTable() : `<button class="btn pri" id="cmpb">${c.cmp_btn}</button>`}</div></div>`;
   P.querySelectorAll(".clc").forEach((el) => (el.onclick = () => { S.clOpen = S.clOpen === el.dataset.k ? null : el.dataset.k; render(); }));
+  const sb = $("#simb"); if (sb) sb.onclick = () => simToggle();
   const b = $("#cmpb"); if (b) b.onclick = () => { S.cmpR = Engine.analyze(cloneRaw(), Detect.equipment(S.det.eq), { ...S.cfg, noClean: true }); $("#cmp").innerHTML = cmpTable(); };
 }
 /* yeni saxta dövr yoxdursa da, xətalar mövcud dövrlərin içinə düşüb israfı şişirdə bilər */

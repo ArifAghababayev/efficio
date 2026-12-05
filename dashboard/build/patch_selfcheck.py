@@ -45,7 +45,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest && e.targ
 '''
 
 rep("function ingest(sheets, mapOverride) {", CHECK + "\n" + UI + "\nfunction ingest(sheets, mapOverride) {")
-rep("  S.R.notes = rows.notes || [];\n", "  S.R.notes = rows.notes || [];\n  S.R.checkInfo = rows.checkInfo || {};\n")
+rep("  S.R.notes = rows.notes || [];\n", "  S.R.notes = rows.notes || [];\n  S.R.checkInfo = rows.checkInfo || {};\n  S.simBack = null;\n")
 rep('''<div id="page" class="fade"></div></main>`;''', '''${scBanner()}<div id="page" class="fade"></div></main>`;''')
 # Data → Sütunlar: siyahı
 rep('''    $("#recalc").onclick = () => {''', '''    P.insertAdjacentHTML("beforeend", scList());
@@ -66,6 +66,7 @@ CSS = '''
 .scb ul{margin:0;padding-left:18px;color:var(--ink2);line-height:1.5}.scb li.err{color:#B8401F;font-weight:600}
 .scb .btn{flex:0 0 auto}
 .scl{border:0;background:none;color:var(--petrol2);font:600 12px var(--ui);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
+.simc{display:flex;gap:18px;align-items:center;border:1.5px dashed var(--line)}.simc.on{border-color:var(--volt);background:rgba(242,183,5,.08)}.simc>div{flex:1}.simc p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
 .scall{list-style:none;margin:10px 0 0;padding:0}
 .scall li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
 .scall li i{flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--ui);font-style:normal;color:#fff;background:var(--ink3);margin-top:1px}
