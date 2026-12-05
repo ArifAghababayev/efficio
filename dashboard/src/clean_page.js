@@ -13,7 +13,7 @@ const CL_TXT = {
       spike: ["Tək saatlıq sıçrayış", "Eyni saat, eyni gün tipi, ±14 günün medianından ≥3 dəfə çox. Yoxsa bir saat bütöv günü israflı göstərir.", "çıxarıldı"],
       temp: ["Temperatur xətası", "−40…55 °C-dən kənar və ya qonşu saatlardan ≥8 °C sıçrayış. Qonşu saatlardan bərpa olunur.", "bərpa"],
       occ: ["İnsan sayı xətası", "Mənfi və ya pikin 3 qatından çox. Qonşu saatlardan bərpa olunur.", "bərpa"],
-      scale: ["Vahid sıçrayışı", "Günlük cəm əvvəlki 7 günün medianından ≥8 dəfə fərqli (Wh / kVt·saat qarışması).", "hesabat"],
+      scale: ["Vahid sıçrayışı", "Günlük cəm əvvəlki 7 günün medianından ≥8 dəfə fərqli. ~1000 dəfədirsə Vt·saat / MVt·saat qarışmasıdır → o gün kVt·saata çevrilir; başqa böyük sıçrayış → gün çıxarılır.", "düzəldildi"],
     },
     clean_ok: "təmiz", hours: "saat", days: "gün", strip_t: "İlin xəritəsi", strip_s: "Hər sütun bir gün, hər sətir bir saat. Rəngli xanalar: tapılan xətalar.",
     leg_rem: "çıxarıldı", leg_fix: "bərpa olundu", leg_gap: "boş saat", items_t: "Tapılan hallar", col_from: "Başlanğıc", col_to: "Son", col_n: "Saat", col_v: "Dəyər", col_ref: "Gözlənilən",
@@ -41,7 +41,7 @@ const CL_TXT = {
       spike: ["One-hour spike", "≥3× the median of the same hour, same day type, ±14 days. Otherwise one hour makes the whole day look wasteful.", "removed"],
       temp: ["Temperature error", "Outside −40…55 °C or a ≥8 °C jump from neighbouring hours. Restored from neighbours.", "restored"],
       occ: ["Occupancy error", "Negative or more than 3× the peak. Restored from neighbours.", "restored"],
-      scale: ["Unit jump", "Daily total ≥8× different from the median of the previous 7 days (Wh / kWh mix-up).", "report"],
+      scale: ["Unit jump", "Daily total ≥8× different from the median of the previous 7 days. If ~1000× it is a Wh / MWh mix-up → that day is converted to kWh; any other large jump → the day is removed.", "fixed"],
     },
     clean_ok: "clean", hours: "h", days: "days", strip_t: "Year map", strip_s: "Each column is a day, each row an hour. Coloured cells: errors found.",
     leg_rem: "removed", leg_fix: "restored", leg_gap: "missing hour", items_t: "Cases found", col_from: "Start", col_to: "End", col_n: "Hours", col_v: "Value", col_ref: "Expected",
@@ -69,7 +69,7 @@ const CL_TXT = {
       spike: ["Скачок за один час", "≥3× медианы того же часа, того же типа дня, ±14 дней. Иначе один час делает весь день «потерей».", "исключено"],
       temp: ["Ошибка температуры", "Вне −40…55 °C или скачок ≥8 °C от соседних часов. Восстановлено по соседним.", "восстановлено"],
       occ: ["Ошибка числа людей", "Отрицательное или больше 3× пика. Восстановлено по соседним.", "восстановлено"],
-      scale: ["Скачок единиц", "Суточная сумма отличается ≥8× от медианы 7 предыдущих дней (путаница Wh / кВт·ч).", "отчёт"],
+      scale: ["Скачок единиц", "Суточная сумма отличается ≥8× от медианы 7 предыдущих дней. Если ~1000× — путаница Вт·ч / МВт·ч → день переводится в кВт·ч; иной большой скачок → день исключается.", "исправлено"],
     },
     clean_ok: "чисто", hours: "ч", days: "дн.", strip_t: "Карта года", strip_s: "Каждый столбец — день, каждая строка — час. Цветные клетки: найденные ошибки.",
     leg_rem: "исключено", leg_fix: "восстановлено", leg_gap: "пропуск", items_t: "Найденные случаи", col_from: "Начало", col_to: "Конец", col_n: "Часов", col_v: "Значение", col_ref: "Ожидалось",
@@ -165,7 +165,7 @@ function cmpTable() {
 function yearStrip(C) {
   const R = S.R, c = clT(), d0 = Date.parse(R.period.from), nd = Math.round((Date.parse(R.period.to) - d0) / 864e5) + 1;
   const cw = Math.max(1.5, Math.min(4, 1100 / nd)), ch = 4, W = nd * cw, H = 24 * ch;
-  const cells = [], col = { removed: "var(--waste)", interpolated: "var(--volt)", report: "var(--ink3)" };
+  const cells = [], col = { removed: "var(--waste)", interpolated: "var(--volt)", fixed: "var(--volt)", report: "var(--ink3)" };
   for (const k of C.checks) {
     if (!k.n || k.key === "dup" || k.key === "scale") continue;
     for (const it of k.items) {

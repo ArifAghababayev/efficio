@@ -1,5 +1,8 @@
 # Dəyişikliklər (30 noyabr → 5 dekabr 2026)
 
+- **Vahid sıçrayışı artıq düzəldilir:** günlük cəm ~1000 dəfə fərqlidirsə (Vt·saat / MVt·saat qarışması) o gün kVt·saata çevrilir, başqa böyük sıçrayışda gün çıxarılır. Əvvəl yalnız hesabat verilirdi və bir Vt·saat günü israfı 2,5 milyon kVt·saata qaldırırdı.
+- `tests/juri/`: təşkilatçıların TEST v4 quruluşunda 9 növ sayğac xətası olan sınaq faylı yaradan skript və cavab açarı (fayl özü public repoya qoyulmayıb). Vatora 9/9 növü tapır; israf 122 808 kVt·saat (xətasız orijinal 123 287).
+
 - **Sıçrayış = sayğac xətası yalnız qonşu saatlar normal olanda** (≤1,5 × norma). TEST v4-də bütün günü 3 dəfə yüksək olan həftəsonları (8–9 fevral, 15–16 və 22–23 mart, 17–18 may, 22 noyabr və s.) əvvəl 32 "sıçrayış" saatı kimi silinirdi — bunlar real israfdır. TEST v4: 120 107,69 → 123 287,23 kWh. Köhnə faylların nəticəsi dəyişmədi; xətalı test faylında 3 əsl sıçrayış yenə tapılır.
 - Təmizləmə səhifəsində "Sınaq" düyməsi: cari dataya 25 süni sayğac xətası əlavə edir (fayla toxunmur).
 

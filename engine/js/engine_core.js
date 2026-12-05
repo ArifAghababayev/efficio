@@ -173,8 +173,15 @@ const Engine = (() => {
     const dsum = new Map(); for (const r of rows) { const d = new Date(r.ts).toISOString().slice(0, 10); dsum.set(d, (dsum.get(d) || 0) + r.kwh); }
     const dk = [...dsum.keys()].sort(), v = dk.map((d) => dsum.get(d)), sc = [];
     for (let i = 0; i < v.length; i++) { const prev = v.slice(Math.max(0, i - 7), i); if (prev.length >= 3) { const m = median(prev.slice()); if (m > 0 && (v[i] >= CLEAN.scaleX * m || v[i] <= m / CLEAN.scaleX)) sc.push([dk[i], dk[i], 24, v[i], m]); } }
-    checks.push({ key: "scale", n: sc.length, kwh: 0, action: "report", items: sc.slice(0, 50) });
-    return { rows, checks, rowsIn: n };
+    // düzəliş: ~1000 dəfə fərq → vahid qarışmasıdır (Vt·saat / MVt·saat), o günü çeviririk; başqa böyük sıçrayış → günü çıxarırıq
+    const fix = new Map(); let rowsOut = rows;
+    for (const it of sc) { const q = it[3] / it[4]; fix.set(it[0], q >= 300 && q <= 3000 ? 0.001 : q <= 1 / 300 && q >= 1 / 3000 ? 1000 : q >= CLEAN.scaleX ? 0 : 1); }
+    if (fix.size) {
+      rowsOut = [];
+      for (const r of rows) { const f = fix.get(new Date(r.ts).toISOString().slice(0, 10)); if (f === undefined || f === 1) rowsOut.push(r); else if (f > 0) { r.kwh *= f; rowsOut.push(r); } }
+    }
+    checks.push({ key: "scale", n: sc.length, kwh: 0, action: [...fix.values()].some((f) => f !== 1) ? "fixed" : "report", items: sc.slice(0, 50) });
+    return { rows: rowsOut, checks, rowsIn: n };
   }
   /* Tək saatlıq sıçrayış: eyni saat, eyni gün tipi, ±14 günün medianından ≥3 dəfə çox → analizdən çıxarılır, siyahıda qalır */
   function spikeCheck(rows) {

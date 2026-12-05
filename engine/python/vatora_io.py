@@ -575,7 +575,16 @@ def clean_meter(x, n_raw=None):
             m = np.median(prev)
             if m > 0 and (v[i] >= CLEAN["scale_x"] * m or v[i] <= m / CLEAN["scale_x"]):
                 sc.append([day.index[i], day.index[i], 24, float(v[i]), float(m)])
-    checks.append(dict(key="scale", n=len(sc), kwh=0.0, action="report", items=sc[:50]))
+    # düzəliş: ~1000 dəfə fərq → vahid qarışması (Vt·saat / MVt·saat), günü çeviririk; başqa böyük sıçrayış → günü çıxarırıq
+    fix = {}
+    for it in sc:
+        q = it[3] / it[4]
+        fix[it[0]] = 0.001 if 300 <= q <= 3000 else 1000.0 if 1 / 3000 <= q <= 1 / 300 else 0.0 if q >= CLEAN["scale_x"] else 1.0
+    if fix:
+        f = dk.map(fix).fillna(1.0).values
+        x = x.copy(); x["kwh"] = x["kwh"].values * np.where(f > 0, f, 1.0)
+        x = x[f != 0].reset_index(drop=True)
+    checks.append(dict(key="scale", n=len(sc), kwh=0.0, action="fixed" if any(v != 1.0 for v in fix.values()) else "report", items=sc[:50]))
     return x, dict(checks=checks, rows_in=int(n_raw or n), rows_used=int(len(x)))
 
 
