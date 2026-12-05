@@ -18,6 +18,8 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 | `docs/ESAS_QAYDA.md`, `docs/Vatora_tam_izah.pdf` | Metodun izahı |
 | `tests/` | "Düşmən" test paketi: `python tests/make_trap_pack.py && python tests/run_trap_pack.py` |
 | `docs/HAKATON_YOXLAMA.md` | Hakaton günü nəticəyə inanmazdan əvvəl 5 dəqiqəlik yoxlama |
+| `docs/AUDIT.md` | İsraf qaydasının tam auditi (blok-blok, davam edir) |
+| `docs/JURNAL.html` | Komandanın jurnalı: tapşırıqlar, fikirlər, mənbələr (brauzerdə açın) |
 | `CHANGELOG.md` | 30 noyabrdan bəri dəyişikliklər |
 
 ## Yoxlama rəqəmləri
@@ -27,6 +29,8 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 | `data/sintetik_test_bina.xlsx` | 35 270,09 kWh | 8 |
 | `data/sintetik_xetali.xlsx` | 35 291,37 kWh | 8 |
 | 2025 faylı (repoda yoxdur) | 95 164,36 kWh | 7 |
+| TEST v4 faylı (repoda yoxdur) | 123 287,23 kWh | 22 |
+| TEST v4 + 9 növ sayğac xətası (`tests/juri/`, repoda yoxdur) | 122 807,65 kWh | 22 |
 
 Python: `pip install -r engine/python/requirements.txt && python engine/python/core_rule.py FAYL.xlsx`
 Brauzer: `engine/js/demo.html`-i açıb fayl seçin.

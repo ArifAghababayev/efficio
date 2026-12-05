@@ -88,3 +88,16 @@ Sınaq (sinaq_ferqli_fayllar.csv, sinaq_30_bina_sutunsuz.csv): ad, dil, sıra, f
 yoxdursa nəticə tam eynidir (2025: 95 164 kVt·saat, 7/7). İnsan sayı yoxdursa 30 binada tapılan 92,9% → 90,8%.
 Temperatur yoxdursa tapılan 67%-ə düşür, yalançı israf 1,5%-ə qalxır: hava olmadan yavaş mövsümi artımı israfdan
 ayırmaq çətindir. Python və dashboard (detect_robust.js + engine_core.js) bütün variantlarda eyni nəticə verir.
+
+
+## 5 dekabr 2026 əlavələri
+
+**Qarışıq format.** Solda adi cədvəl, sağda "tarix başlıqları sütunlar üzrə" bloklar (TEST v4: xarici temperatur, iş saatı, radiasiya, ventilyasiya — saatlıq; iş günü, həftə günü, qaz — gündəlik) tanınır və tarix+saat üzrə əsas cədvələ birləşdirilir.
+
+**Sütun seçimi.** Daxili temperatur xarici kimi, CO₂ / qaz / su / radiasiya enerji və ya adam sayı kimi götürülmür; bir neçə temperatur varsa xarici seçilir; bir neçə enerji sütunu varsa ən böyüyü (ümumi sayğac). Vt·saat və MVt·saat ada görə kVt·saata çevrilir. HVAC / işıq / ventilyasiya rejimi iş saatı bayrağı sayılmır. 1990–2100 xaricindəki "tarixlər" atılır.
+
+**Təmizləmə.** Sıçrayış (≥3 × eyni saatın, eyni gün tipinin ±14 gün medianı) yalnız ≤2 ardıcıl saat olanda **və** qonşu saatlar normal olanda (≤1,5 × norma) sayğac xətası sayılır; bütün gün yüksəkdirsə, bu real hadisədir və qaydaya verilir. Gündəlik cəm əvvəlki 7 günün medianından ~1000 dəfə fərqlidirsə (Vt·saat / MVt·saat qarışması) o gün kVt·saata çevrilir; başqa ≥8 dəfəlik sıçrayışda gün çıxarılır.
+
+**Özünü yoxlama** (`selfcheck.py` / `selfcheck.js`): data saatlıqdırmı; enerji adla seçilibmi və CO₂/qaz deyilmi; daha böyük enerji sütunu qalıbmı; vahid; temperatur daxili temperatura oxşayırmı (gündəlik orta 5–95 % aralığı < 8 °C və ya 14…30 °C içində); temperatur yoxdursa xəbərdarlıq (±35 %); istifadə olunmayan sütun > 10; iş günü payı 45–85 %; iş saatı / gecə ≥ 1,05; ASHRAE G14; israf payı 0,2–35 %. İki və daha çox sütun şübhəsi (və ya məzmunla seçilmiş enerji + sıfıra yaxın israf) → "etibar etməyin".
+
+**Sınaq.** 22 "düşmən" fayl (`tests/`): 20 düz, 2 xəbərdarlıqla, səssiz səhv 0 (Python və JS). TEST v4: 123 287,23 kVt·saat, 22 dövr; ona 9 növ sayğac xətası əlavə olunmuş fayl: 9/9 tapılır, 122 807,65 kVt·saat.
