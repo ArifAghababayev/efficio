@@ -67,13 +67,16 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px}
 <main id="main"></main>
 <footer>Hər yeni fikir və tapşırıqdan sonra yenilənir · Efficio</footer>
 <script>
-const UPDATED = "6 dekabr 2026, 21:55";
+const UPDATED = "6 dekabr 2026, 22:30";
 const ST = { ok: ["Edildi", "s-ok", "var(--ok)"], wait: ["Qərar gözləyir", "s-wait", "var(--wait)"], todo: ["Başlanmayıb", "s-todo", "var(--todo)"],
   urgent: ["Ən təcili", "s-urgent", "var(--q)"], idea: ["Fikir", "s-idea", "var(--idea)"], q: ["Açıq sual", "s-q", "var(--q)"], rule: ["Qayda", "s-todo", "var(--todo)"] };
 const L = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
 const GROUPS = [
  { id: "done", title: "Edilənlər", st: "ok", items: [
+  [19, "Etibarlılıq göstəricisi", "Hər qəbzdə: yüksək / orta / aşağı (10 bal, 6 dəlil: siqnal/σ, nisbi böyüklük, gün sayı, sabitlik, əkiz dəstəyi, həcm). Silva + sintetik: real tapıntıların 29/30-u yüksək; 3 yalançıdan 2-si aşağı. Hədlər öz datamızla yoxlanılıb.", "Hüseyn"],
+  [67, "İş tapşırığı (№54-ün izah hissəsi)", "Qəbz kartında və Kumbarada \"İş tapşırığı\": kimə, harada/nə vaxt, sayğac nə göstərir, ən ehtimallı səbəb + alternativlər, əvvəl nəyi yoxlamaq, nəyi ölçmək, həll, qənaət, bağlanma şərti, imza; çap olunur. LLM əvəzinə qaydadan yaranır — internetsiz işləyir.", "Hüseyn"],
+  [66, "Vatora Düyünü — proqram tərəfi", "ESP32 proşivkası (3 cərəyan sıxacı, temperatur, PIR, rele, istəyə görə ΔP və vibrasiya), cihazda işləyən qaydalar (15 dəq histerezis, ağ siyahı, əlaqə itəndə qızdırıcı sönür), JSON formatı, kompüterdə 9 testi keçir. Aparat yığılmayıb, proşivka cihazda yoxlanmayıb; Vatora tərəfində qəbul nöqtəsi hələ yoxdur. docs/VATORA_DUYUNU.md", "Hüseyn"],
   [54, "Diaqnoz və kök səbəb (№54-ün 1-ci və 2-ci hissəsi)", "Qurulub: Diaqnoz səhifəsi, mənbəli nasazlıq bazası (26 nasazlıq, 16-sı sayğacda görünür), hər qəbz üçün ən ehtimallı 3 səbəb, eyni kökdən gələn qəbzlərin birləşməsi (2025: W-04 + W-05 = bir toqquşma, 22 381 kVt·saat), naməlum anomaliya + operator qeydi. Qurulmayıb: LLM ilə izah/iş tapşırığı.", "Hüseyn"],
   [1, "Proqramın adı: Vatora", "Efficio komandanın adı olaraq qaldı.", "Hüseyn"],
   [2, "25 noyabr brifinqi bərpa olundu", "Zəif səs yazısından mətn bərpa edildi, əsas nəticələr layihə sənədində.", "Brifinq"],
@@ -128,8 +131,6 @@ const GROUPS = [
   [23, "“Təmizləmə” bölməsi qalsın, yoxsa çıxarılsın", "Qərar sizindir.", "Dashboard"],
  ]},
  { id: "todo", title: "Başlanmayanlar və fikirlər", st: "todo", items: [
-  [66, "Vatora Düyünü — fiziki cihaz (№54-ün 3-cü hissəsi)", "ESP32 + cərəyan sıxacları + temperatur/CO₂/hərəkət sensoru + rele: hansı xəttin israf etdiyini göstərir, boş binada söndürə bilər. Qurulmayıb; bazada \"yalnız sensorla\" görünən 10 nasazlıq onun işidir.", "Hüseyn"],
-  [19, "“Etibarlılıq” göstəricisi", "Hər tapıntıya yüksək/orta/aşağı: yem sınağı, hədd sabitliyi, σ gücü, fiziki uyğunluq, ikinci metod.", "Zəmanət sualı — qurulmayıb"],
   [45, "Əlavə sütunlardan sübut", "TEST v4-də HVAC rejimi, işıqlandırma rejimi, ventilyasiya rejimi, daxili temperatur, CO₂, günəş radiasiyası, qaz və “Qeyd” (planlı tədbir / texniki xidmət) var. Səbəbi bunlarla təsdiqləmək (məs. boş binada işıq “Aktiv”) və qeydli saatları israfdan çıxarmaq. Qərar gözləyir.", "Hüseyn"],
   [24, "Slaydlar", "Təşkilatçılar tələb edir: nə işlənib, üsul niyə işləyir.", "Təşkilatçılar", "urgent"],
   [25, "Müstəqil sayt / GitHub versiyası", "Excel və PDF yükləmə işləsin, AI xidmətindən asılı olmasın.", "Hüseyn"],
@@ -191,6 +192,7 @@ const SRC = [
 ];
 
 const LOG = [
+ ["06.12", "№19 etibarlılıq, №67 iş tapşırığı, №66 Vatora Düyünü proqram tərəfi quruldu; Kumbarada Söndür düyməsi."],
  ["06.12", "Jurnal düzəldildi: №54 bölündü (diaqnoz — edilib, fiziki cihaz — başlanmayıb), №19 başlanmayanlara keçdi."],
  ["06.12", "Silva təşkilatçı formasında (Dataset + Avadanlıq faylı): 10/11, 9-u ±30%, yalançı 0. Simulyasiya (proqnoz) səhifəsi Hüseynin istəyi ilə dashboarddan çıxarıldı; kod GitHub-da qalır."],
  ["06.12", "Silva sınaq faylı: 9/11 → 11/11; 3 qayda düzəlişi; Kumbara; İsraf təqvimi; simulyasiya qrafiki və sürgü düzəldildi (№63–65)."],
