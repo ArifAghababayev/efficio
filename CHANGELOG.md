@@ -1,5 +1,12 @@
 # Dəyişikliklər (30 noyabr → 6 dekabr 2026)
 
+## 6 dekabr 2026 — Etibarlılıq, İş tapşırığı, Vatora Düyünü
+
+- **Etibarlılıq** (`engine/js/reliability.js`): siqnal/σ, nisbi böyüklük, gün sayı, təmizləmədə sabitlik, əkiz dəstəyi, həcm → 10 bal; ekstrapolyasiya + qeyri-sabitlik + qısa/kiçik → aşağı. Silva və sintetikdə: 30 real tapıntıdan 29 yüksək, 1 orta; 3 yalançıdan 2 aşağı, 1 yüksək. Qəbz kartlarında və Kumbarada.
+- **İş tapşırığı** (`dashboard/src/workorder.js`): qəbz kartında və Kumbarada düymə; çap olunur.
+- **Vatora Düyünü** (`device/`, `docs/VATORA_DUYUNU.md`): ESP32 proşivkası, cihazda işləyən qaydalar (histerezis, ağ siyahı, əlaqə itəndə) + kompüter testi. Aparatda yoxlanmayıb.
+- Kumbara: "Söndür" (pauza) düyməsi; oynadanda səhifə yerində qalır. Simulyasiya səhifəsi dashboarddan çıxarıldı.
+
 ## 6 dekabr 2026 — Silva, Kumbara
 
 - **Silva** (`tests/silva/`, `docs/SILVA.md`): hakaton səviyyəli çətin sınaq faylı + cavab açarı + jüri qaydası ilə bal + bütün dashboard səhifələrinin avtomatik yoxlaması. Əvvəl 9/11, indi 11/11 israf, hamısı ±30% daxilində; yalançı 6 → 2.

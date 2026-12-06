@@ -334,7 +334,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bk-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:12.5px var(--ui);cursor:pointer}.bk-chip b{font-family:var(--mono)}.bk-chip.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
 .bk-main{grid-template-columns:minmax(260px,330px) minmax(0,1fr);align-items:start}
 .bk-jar{width:190px;display:block;margin:0 auto}.bk-glass{fill:rgba(230,240,244,.35);stroke:#9AB3BE;stroke-width:3}.bk-lid{fill:#9AB3BE}.bk-fill{fill:rgba(210,69,46,.22);transition:y .4s}.bk-coin{fill:#E3B341;stroke:#B98A1E;stroke-width:1}.bk-pct{font:700 15px var(--ui);fill:#22313A}
-.bk-sum{text-align:center;margin-top:6px}.bk-sum .disp{font-size:30px}.bk-ctl{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.bk-sum{text-align:center;margin-top:6px}.bk-sum .disp{font-size:30px}.bk-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.bk-ctl .btn:disabled{opacity:.45;cursor:default}
 .bk-proof{font-size:12.5px;padding:8px 10px;border-radius:10px;text-align:center}.bk-proof.ok{background:#E3F2EA;color:#1C7A4E}.bk-proof.bad{background:#FBE4DF;color:#B33A23}
 .bk-per{font-size:12.5px;line-height:1.6;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--ink2)}
 .bk-dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px;font-size:15px}.bk-tag{color:#fff;font:600 11.5px var(--ui);padding:3px 10px;border-radius:999px;margin-left:auto}
@@ -344,6 +344,15 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .bk-t th:nth-child(-n+2),.bk-t td:nth-child(-n+2){text-align:left}.bk-t td{padding:5px 8px;text-align:right;border-bottom:1px solid #F1EEE8;font-variant-numeric:tabular-nums}.bk-r{cursor:pointer}.bk-r.dim{color:var(--ink3)}.bk-r.cur{background:#FDF3D6}.bk-t td.neg{color:var(--ok)}
 .bk-tot td{font-weight:700;border-top:2px solid var(--ink);background:#FBFAF7}.bk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 @media (max-width:1000px){.bk-main{grid-template-columns:1fr}}
+
+.rel-b{display:inline-block;font:600 11px var(--ui);padding:2px 9px;border-radius:999px;margin-top:5px;cursor:help;white-space:nowrap}.rel-b.big{font-size:12.5px;padding:4px 12px;margin-top:8px}
+.wo-bg{position:fixed;inset:0;background:rgba(19,33,46,.45);z-index:100;display:grid;place-items:start center;overflow:auto;padding:30px 12px}
+.wo{background:#fff;border-radius:16px;max-width:860px;width:100%;padding:26px 30px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-size:13.5px;line-height:1.55}
+.wo-h{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:8px}.wo-h h2{margin:4px 0;font-family:var(--disp);font-size:22px}
+.wo-k{font:700 12px var(--mono);letter-spacing:.08em;color:var(--waste)}.wo-p{text-align:right;font-size:12px;color:var(--ink3)}.wo-p b{display:block;font-size:20px;color:var(--ink)}
+.wo-t{width:100%;border-collapse:collapse}.wo-t td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.wo-t td:first-child{width:180px;color:var(--ink3);font-weight:600}.wo-t ol{margin:0;padding-left:18px}
+.wo-sig{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:18px 0 6px;font-size:13px}.wo-btn{display:flex;gap:10px;margin:16px 0 8px}
+@media print{body.wo-printing>*:not(#wo){display:none!important}body.wo-printing #wo{position:static;background:none;padding:0}body.wo-printing .wo{box-shadow:none;max-width:none}body.wo-printing .wo-btn{display:none}}
 </style></head>
 <body><div id="app" class="hide"></div><button id="fab" class="hide" aria-label="chat"><span class="pulse"></span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></button>
 <script>/* ===================== I18N: AZ / EN / RU ===================== */
@@ -2244,10 +2253,10 @@ function receiptCard(f) {
   const daysOpen = Math.max(0, Math.round((Date.parse(end) - Date.parse(f.detectDay)) / 864e5));
   const ev = f.twin ? (() => { const mx = Math.max(f.peak.kwh, f.twin.kwh); return `<div class="ev"><b>${t.r_evidence}</b><div class="bars"><div><span>${dfmt(f.peak.day)}</span><i style="width:${(f.peak.kwh / mx) * 70}%;background:var(--waste)"></i><b class="num">${nf(f.peak.kwh)}</b></div><div><span>${dfmt(f.twin.day)}</span><i style="width:${(f.twin.kwh / mx) * 70}%;background:var(--norm)"></i><b class="num">${nf(f.twin.kwh)}</b></div></div><div class="small muted" style="margin-top:6px">${tC(f.peak.t)} / ${tC(f.twin.t)} · ${nf(f.peak.occ)} / ${nf(f.twin.occ)} 👤</div></div>`; })()
     : `<div class="ev"><b>${t.r_evidence}</b><div class="small" style="margin-top:6px">${U().kw}: +${nf(f.avgKw, 1)} · ~${nf(f.occ)} 👤 · ${t.nonwork_days}: ${f.days}</div></div>`;
-  return `<div class="receipt fade" id="r-${f.id}"><div class="rh"><div><div class="rid">${t.r_receipt.toUpperCase()} · ${f.id}</div><div class="rt">${T.t}</div></div><div class="amt"><b class="num">${nf(f.excess * S.cfg.tariff)}</b><span>AZN · ${kwh(f.excess)}</span></div></div>
+  return `<div class="receipt fade" id="r-${f.id}"><div class="rh"><div><div class="rid">${t.r_receipt.toUpperCase()} · ${f.id}</div><div class="rt">${T.t}</div>${relBadge(f)}</div><div class="amt"><b class="num">${nf(f.excess * S.cfg.tariff)}</b><span>AZN · ${kwh(f.excess)}</span></div></div>
     <dl><dt>${t.r_period}</dt><dd>${f.kind === "nonwork" ? f.days + " " + t.nonwork_days + " (" + dfmt(f.start) + " – " + dfmt(f.end) + ")" : dfmt(f.start) + " – " + dfmt(f.end) + " · " + f.workdays + " " + t.workdays}</dd>
     <dt>${t.r_cause}</dt><dd>${T.c(f)}</dd><dt>${t.r_owner}</dt><dd><b>${T.o}</b></dd><dt>${t.r_action}</dt><dd>${T.a}</dd><dt>${t.r_detect}</dt><dd>${dfmt(f.detectDay)} · +${pct(f.pct)}</dd></dl>${ev}
-    <div class="foot"><span class="status ${open ? "o" : "c"}">${open ? t.r_open + " · " + daysOpen + " " + t.r_days_open : t.r_closed}</span><button class="btn ghost sm" style="margin-left:auto" data-pdf="${f.id}">${t.r_print}</button><button class="btn ${open ? "pri" : "ghost"} sm" data-tog="${f.id}">${open ? t.r_close : t.r_reopen}</button></div>${open ? "" : `<div class="stamp">${t.r_closed.toUpperCase()}</div>`}</div>`;
+    <div class="foot"><span class="status ${open ? "o" : "c"}">${open ? t.r_open + " · " + daysOpen + " " + t.r_days_open : t.r_closed}</span><button class="btn ghost sm" style="margin-left:auto" data-wo="${f.id}">${S.lang === "az" ? "İş tapşırığı" : S.lang === "ru" ? "Наряд" : "Work order"}</button><button class="btn ghost sm" data-pdf="${f.id}">${t.r_print}</button><button class="btn ${open ? "pri" : "ghost"} sm" data-tog="${f.id}">${open ? t.r_close : t.r_reopen}</button></div>${open ? "" : `<div class="stamp">${t.r_closed.toUpperCase()}</div>`}</div>`;
 }
 function pReceipts(P) {
   const t = L(), R = S.R;
@@ -2264,6 +2273,7 @@ function pReceipts(P) {
     (S.R.gas.m3 > 0 ? `<div class="small muted" style="margin-top:14px">${t.gas_line(nf(S.R.gas.m3))}</div>` : "");
   P.querySelectorAll("[data-tog]").forEach((b) => (b.onclick = () => { const f = R.findings.find((x) => x.id === b.dataset.tog); const k = f.id + f.start; S.status[k] = isOpen(f) ? "closed" : "open"; LS.set("status", S.status); render(); }));
   P.querySelectorAll("[data-pdf]").forEach((b) => (b.onclick = () => Export.receipts([R.findings.find((x) => x.id === b.dataset.pdf)])));
+  P.querySelectorAll("[data-wo]").forEach((b) => (b.onclick = () => workOrder(R.findings.find((x) => x.id === b.dataset.wo))));
 }
 
 /* ---------- equipment ---------- */
@@ -3013,9 +3023,9 @@ function pBank(P) {
   <div class="grid bk-main" style="margin-top:16px">
     <div class="card bk-left">${jar(D[ix] ? D[ix].total : 0)}
       <div class="bk-sum"><div class="tiny">${X("In the jar", "Kumbarada")}</div><div class="disp num" id="bktot">${kw(D[ix] ? D[ix].total : 0, 2)}</div><div class="small muted">${X("receipt", "qəbz")} ${f.id}: ${kw(LG.excess, 2)} ${U().kwh} ≈ ${kw(LG.excess * tf)} AZN</div></div>
-      <div class="bk-ctl"><button class="btn" id="bkprev">◀</button><button class="btn volt" id="bkplay">▶ ${X("Play", "Oynat")}</button><button class="btn" id="bknext">▶|</button><button class="btn" id="bkstart">⟲</button></div>
+      <div class="bk-ctl"><button class="btn" id="bkprev">◀</button><button class="btn volt" id="bkplay">▶ ${X("Play", "Oynat")}</button><button class="btn" id="bkpause" disabled title="${X("Pause — like the campaign: switch off", "Kampaniyanın adı ilə: söndür və qazan")}">⏸ ${X("Switch off", "Söndür")}</button><button class="btn" id="bknext">▶|</button><button class="btn" id="bkstart">⟲</button></div>
       <div class="bk-proof ${Math.abs(LG.diff) < 0.005 ? "ok" : "bad"}">${X("Σ coins", "Σ qəpiklər")} = ${kw(LG.coins, 2)} · ${X("receipt", "qəbz")} = ${kw(LG.excess, 2)} · ${X("difference", "fərq")} = ${kw(Math.abs(LG.diff), 2)} ${Math.abs(LG.diff) < 0.005 ? "✓" : "✗"}</div>
-      <div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>
+      <div style="text-align:center">${relBadge(f, true)}</div><details class="dx-more"><summary>${X("Why this reliability?", "Etibarlılıq niyə belədir?")}</summary>${relTable(f)}</details><div style="text-align:center;margin-top:8px"><button class="btn" id="bkwo">${X("Work order", "İş tapşırığı")}</button></div><div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>
         <div>⑫ ${X("Acceptance tests", "Qəbul şərtləri")}: ${chk.length ? chk.slice(0, 3).map((c) => `${fmtD(c.start)}–${fmtD(c.end)}: ${X("share", "pay")} ${ok(c.okShare)} · ≥8% ${ok(c.okRel)} · ≥2σ ${ok(c.okSigma)}`).join("<br>") : "—"}</div>
         ${LG.trim ? `<div>⑬ ${X("Trimmed", "Kəsildi")}: ${LG.trim.removedStart.length + LG.trim.removedEnd.length} ${X("edge day(s)", "kənar gün")} (${X("cut-off", "hədd")} ${kw(LG.trim.cut * 100)}% ${X("of the norm", "norma")})</div>` : ""}
         ${LG.recurring ? `<div>⑬ ${X("Recurring all year", "İl boyu təkrarlanan")}</div>` : ""}
@@ -3029,16 +3039,22 @@ function pBank(P) {
   /* ---------- hadisələr ---------- */
   const go = (j) => { BANK.i = Math.max(0, Math.min(D.length - 1, j)); const L0 = P.querySelector(".bk-left svg"); if (L0) L0.outerHTML = jar(D[BANK.i].total);
     $("#bkday").innerHTML = dayCard(BANK.i); $("#bktot").textContent = kw(D[BANK.i].total, 2);
-    P.querySelectorAll(".bk-r").forEach((r) => r.classList.toggle("cur", +r.dataset.j === BANK.i)); const cur = P.querySelector(".bk-r.cur"); if (cur && BANK.timer) cur.scrollIntoView({ block: "nearest" }); };
+    P.querySelectorAll(".bk-r").forEach((r) => r.classList.toggle("cur", +r.dataset.j === BANK.i)); const cur = P.querySelector(".bk-r.cur"), box = P.querySelector(".bk-tw");
+    // səhifə yerindən tərpənmir: yalnız cədvəlin öz qutusu daxilində sürüşdürülür
+    if (cur && box && BANK.timer) { const top = cur.offsetTop - box.clientHeight / 2; box.scrollTop = Math.max(0, top); } };
   P.querySelectorAll(".bk-chip").forEach((b) => (b.onclick = () => { BANK.id = b.dataset.id; BANK.i = null; pBank(P); }));
-  P.querySelectorAll(".bk-r").forEach((r) => (r.onclick = () => { if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; } go(+r.dataset.j); }));
+  P.querySelectorAll(".bk-r").forEach((r) => (r.onclick = () => { stop(); go(+r.dataset.j); }));
   $("#bkprev").onclick = () => go((BANK.i === null ? D.length - 1 : BANK.i) - 1);
   $("#bknext").onclick = () => go((BANK.i === null ? D.length - 1 : BANK.i) + 1);
-  $("#bkstart").onclick = () => { if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; } go(0); };
+  $("#bkstart").onclick = () => { stop(); go(0); };
+  const stop = () => { if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; } const pb = $("#bkpause"), pl = $("#bkplay"); if (pb) pb.disabled = true; if (pl) pl.disabled = false; };
+  $("#bkpause").onclick = stop;
+  $("#bkwo").onclick = () => workOrder(f);
   $("#bkplay").onclick = () => {
-    if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; return; }
+    if (BANK.timer) return;
+    $("#bkpause").disabled = false; $("#bkplay").disabled = true;
     let j = BANK.i === null || BANK.i >= D.length - 1 ? 0 : BANK.i; go(j);
-    BANK.timer = setInterval(() => { if (!document.body.contains(P) || S.page !== "flow") { clearInterval(BANK.timer); BANK.timer = null; return; } j++; if (j >= D.length) { clearInterval(BANK.timer); BANK.timer = null; return; } go(j); }, D.length > 60 ? 350 : 900);
+    BANK.timer = setInterval(() => { if (!document.body.contains(P) || S.page !== "flow") { stop(); return; } j++; if (j >= D.length) { stop(); return; } go(j); }, D.length > 60 ? 350 : 900);
   };
 }
 
@@ -3506,6 +3522,93 @@ function pDiag(P) {
 function t_part(p) { const az = { work: "iş saatları", nonwork: "qeyri-iş günü", night: "gecə", early: "səhər tezdən", evening: "axşam", all: "bütün gün" }, en = { work: "work hours", nonwork: "non-work day", night: "night", early: "early morning", evening: "evening", all: "all day" }; return (S.lang === "az" ? az : en)[p] || p; }
 
 try { Store.get("dxmemo").then((v) => { if (Array.isArray(v)) DX_MEMO = v; }); } catch (e) {}
+/* ===================== Reliability: hər tapıntıya etibarlılıq (yüksək / orta / aşağı) =====================
+   DOM-suz. Giriş: Engine.analyze nəticəsi R və tapıntı f. Bal 6 dəlildən yığılır, hər biri izahı ilə:
+     1. Siqnal gücü     — günlük orta artıq / normal gündəlik tərəddüd (σ)
+     2. Nisbi böyüklük  — artıq / norma
+     3. Davamlılıq      — israflı gün sayı
+     4. Sabitlik        — 5 təmizləmə dövrünün son üçündə kVt·saat nə qədər dəyişir
+     5. Əkiz dəstəyi    — normanı verən əkiz saatlar kifayətdirmi, temperatur ekstrapolyasiyası varmı
+     6. Həcm            — illik istehlakdakı payı
+   Ən çox 10 bal: ≥7 yüksək, 4–6 orta, ≤3 aşağı; norma ekstrapolyasiyadırsa, nəticə sabit deyilsə və tapıntı qısa və ya kiçikdirsə — aşağı. Hədlər tests/reliability/calibrate.js ilə Silva + sintetik
+   həqiqətə görə yoxlanılıb (yalançı tapıntılar aşağı, real olanlar orta və ya yüksək çıxmalıdır). */
+const Reliability = (() => {
+  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+  function rate(R, f) {
+    const rows = R.rows, byDay = new Map();
+    for (const i of f.idx) { const d = rows[i].day; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(rows[i].res); }
+    const dayMean = mean([...byDay.values()].map(mean)), sig = f.sigma || (f.trace && f.trace.checks[0] && f.trace.checks[0].s) || 0;
+    const z = sig > 0 ? dayMean / sig : 0, rel = f.pct || 0, days = byDay.size;
+    const it = (f.trace && f.trace.iters) || [], last = it.slice(-3), stab = last.length >= 2 && Math.abs(last[last.length - 1]) > 0 ? (Math.max(...last) - Math.min(...last)) / Math.abs(last[last.length - 1]) : 0;
+    const ex = f.trace && f.trace.example, w0 = R.win ? R.win.w0 : 0.75, twinsOk = ex ? ex.n >= R.rule.minTwins && ex.w <= 2 * w0 : true, extrap = ex ? ex.w > 4 * w0 : false;
+    const share = f.excess / Math.max(1, R.total);
+    const E = [
+      ["z", z >= 4 ? 2 : z >= 2.5 ? 1 : 0, 2, z],
+      ["rel", rel >= 0.15 ? 2 : rel >= 0.08 ? 1 : 0, 2, rel],
+      ["days", days >= 10 ? 2 : days >= 4 ? 1 : 0, 2, days],
+      ["stab", stab <= 0.05 ? 1 : 0, 1, stab],
+      ["twins", twinsOk ? 2 : extrap ? 0 : 1, 2, ex ? ex.n : null],
+      ["share", share >= 0.005 ? 1 : 0, 1, share],
+    ];
+    const score = E.reduce((a, e) => a + e[1], 0);
+    // iki qırmızı bayraq birlikdə: norma ekstrapolyasiyadır VƏ nəticə təmizləmə dövrlərində sabit deyil → aşağı
+    const flag = E[4][1] === 0 && E[3][1] === 0 && (days < 10 || share < 0.005);
+    return { score, max: 10, level: flag ? "low" : score >= 7 ? "high" : score >= 4 ? "mid" : "low", flag, ev: E.map(([k, p, m, v]) => ({ k, p, m, v })), extrap };
+  }
+  return { rate };
+})();
+if (typeof module !== "undefined") module.exports = Reliability;
+
+/* ===================== Etibarlılıq nişanı və İş tapşırığı =====================
+   Etibarlılıq: engine/js/reliability.js. İş tapşırığı qaydadan yaranır (LLM lazım deyil, oflayn işləyir):
+   qəbz + diaqnoz (ən ehtimallı səbəb, yoxlama, birbaşa ölçmə, həll) + kumbara (gündəlik itki) + etibarlılıq. */
+const REL_L = { high: ["High", "Yüksək", "#1C7A4E", "#E3F2EA"], mid: ["Medium", "Orta", "#8A6400", "#FDF3D6"], low: ["Low", "Aşağı", "#B33A23", "#FBE4DF"] };
+const REL_EV = { z: ["Signal vs normal noise", "Siqnal / normal tərəddüd (σ)"], rel: ["Size vs norm", "Normaya nisbətən böyüklük"], days: ["Wasteful days", "İsraflı gün sayı"],
+  stab: ["Stable across self-cleaning", "Təmizləmə dövrlərində sabitlik"], twins: ["Enough twin hours (no extrapolation)", "Kifayət qədər əkiz saat (ekstrapolyasiya yox)"], share: ["Share of annual use", "İllik istehlakdakı payı"] };
+function relOf(f) { if (!f._rel || f._relR !== S.R) { f._rel = Reliability.rate(S.R, f); f._relR = S.R; } return f._rel; }
+function relBadge(f, big) {
+  const r = relOf(f), l = REL_L[r.level], X = (en, az) => (S.lang === "az" ? az : en);
+  const tip = r.ev.map((e) => `${e.p}/${e.m} · ${X(...REL_EV[e.k])}`).join("\n") + (r.flag ? "\n" + X("Extrapolated norm and unstable result", "Norma ekstrapolyasiyadır və nəticə sabit deyil") : "");
+  return `<span class="rel-b${big ? " big" : ""}" style="color:${l[2]};background:${l[3]}" title="${tip}">${X("Reliability", "Etibarlılıq")}: ${X(l[0], l[1])} · ${r.score}/${r.max}</span>`;
+}
+function relTable(f) {
+  const r = relOf(f), X = (en, az) => (S.lang === "az" ? az : en);
+  const val = (e) => (e.v === null || e.v === undefined ? "—" : e.k === "rel" || e.k === "share" || e.k === "stab" ? nf(e.v * 100, 1) + "%" : e.k === "z" ? nf(e.v, 1) + "σ" : nf(e.v));
+  return `<table class="dx-t">${r.ev.map((e) => `<tr><td>${X(...REL_EV[e.k])}</td><td>${val(e)}</td><td><b>${e.p}/${e.m}</b></td></tr>`).join("")}</table>`;
+}
+function workOrder(f) {
+  const R = S.R, t = L(), X = (en, az) => (S.lang === "az" ? az : en), L2 = (p) => (S.lang === "az" ? p[1] : p[0]), tf = S.cfg.tariff || 0.125, T = t.T[f.type] || { t: f.type, a: "", o: "" };
+  const sc = typeof dxScore === "function" ? dxScore(dxFeat(f, R)) : null, m = sc ? sc.top[0].m : null, LG = Ledger.build(R, f), r = relOf(f);
+  const inDays = LG.days.filter((d) => d.hours), perDay = inDays.length ? LG.excess / inDays.length : 0;
+  const PN = { work: X("work hours", "iş saatları"), night: X("night", "gecə"), early: X("early morning", "səhər tezdən"), evening: X("evening", "axşam"), nonwork: X("non-work days", "qeyri-iş günləri"), all: X("all day", "bütün gün") };
+  const hrs = [...new Set(inDays.flatMap((d) => d.hoursList))].sort((a, b) => a - b);
+  const prio = perDay * tf >= 100 || (r.level === "high" && LG.excess >= 5000) ? X("High", "Yüksək") : perDay * tf >= 25 ? X("Medium", "Orta") : X("Low", "Aşağı");
+  const fmtD = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4), today = new Date().toISOString().slice(0, 10);
+  const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  const html = `<div class="wo-bg" id="wo"><div class="wo">
+    <div class="wo-h"><div><div class="wo-k">${X("WORK ORDER", "İŞ TAPŞIRIĞI")} № WO-${f.id}</div><h2>${T.t}</h2><div class="muted">${S.det && S.det.name ? S.det.name + " · " : ""}${X("issued", "verilib")} ${fmtD(today)} · Vatora</div></div><div class="wo-p">${X("Priority", "Prioritet")}<b>${prio}</b>${relBadge(f, true)}</div></div>
+    <table class="wo-t">
+      ${row(X("To", "Kimə"), `<b>${T.o}</b>`)}
+      ${row(X("Where / when", "Harada / nə vaxt"), `${PN[f.part] || f.part}${hrs.length ? ` (${String(hrs[0]).padStart(2, "0")}:00–${String(hrs[hrs.length - 1]).padStart(2, "0")}:59)` : ""} · ${fmtD(f.start)} – ${fmtD(f.end)} · ${inDays.length} ${X("days", "gün")}`)}
+      ${row(X("What the meter shows", "Sayğac nə göstərir"), `${T.c ? T.c(f) : ""} ${X("Total", "Cəmi")} <b>${nf(f.excess)} ${U().kwh}</b> ≈ <b>${nf(f.excess * tf)} AZN</b>; ${X("on average", "orta hesabla")} ${nf(perDay)} ${U().kwh} ≈ ${nf(perDay * tf)} AZN ${X("per day", "gündə")}.`)}
+      ${m ? row(X("Most likely cause", "Ən ehtimallı səbəb"), `<b>${L2(m.n)}</b> (${Math.round(100 * sc.top[0].p)}%)${sc.top.length > 1 ? `; ${X("alternatives", "alternativlər")}: ${sc.top.slice(1).map((x) => `${L2(x.m.n)} (${Math.round(100 * x.p)}%)`).join(", ")}` : ""}`) : ""}
+      ${m ? row(X("Check first", "Əvvəl yoxlayın"), `<ol>${(m.chk || []).map((c) => `<li>${L2(c)}</li>`).join("")}</ol>`) : ""}
+      ${m ? row(X("Confirm with", "Təsdiq üçün ölçün"), `${L2(m.ind)}${m.proof ? `<div class="muted">${L2(m.proof)}</div>` : ""}`) : ""}
+      ${row(X("Fix", "Həll"), m ? L2(m.fix) : T.a)}
+      ${row(X("Saving if fixed", "Düzəldilsə qənaət"), `${X("about", "təxminən")} ${nf(perDay)} ${U().kwh} ${X("per affected day", "hər təsirli gündə")}; ${X("in this file", "bu faylda")} ${nf(f.avoidable)} ${U().kwh} ≈ ${nf(f.avoidable * tf)} AZN ${X("could have been avoided (caught on day 2)", "qarşısı alına bilərdi (2-ci gündə tutulsaydı)")}`)}
+      ${row(X("Closing", "Bağlanma"), X("Vatora closes the receipt automatically after 3 consecutive normal days. If it stays open after the fix, the cause was different — check the alternatives.", "Vatora qəbzi 3 ardıcıl normal gündən sonra avtomatik bağlayır. Düzəlişdən sonra da açıq qalırsa, səbəb başqadır — alternativləri yoxlayın."))}
+      ${row(X("Evidence", "Sübut"), `${X("Kumbara: day-by-day sum", "Kumbara: gün-gün cəm")} ${nf(LG.coins, 2)} = ${X("receipt", "qəbz")} ${nf(LG.excess, 2)} ✓ · ${X("reliability", "etibarlılıq")} ${r.score}/${r.max}`)}
+    </table>
+    <div class="wo-sig"><div>${X("Accepted by", "Qəbul etdi")}: ____________________</div><div>${X("Done on", "İcra tarixi")}: ____________</div><div>${X("Finding on site", "Yerində tapılan")}: ____________________________</div></div>
+    <div class="wo-btn"><button class="btn volt" id="woprint">${X("Print", "Çap et")}</button><button class="btn" id="woclose">${X("Close", "Bağla")}</button></div>
+    <div class="small muted">${X("Generated by Vatora's rules — no AI service and no internet needed.", "Vatora-nın qaydalarından yaranıb — süni intellekt xidməti və internet lazım deyil.")}</div></div></div>`;
+  document.body.insertAdjacentHTML("beforeend", html);
+  const el = document.getElementById("wo");
+  el.querySelector("#woclose").onclick = () => el.remove();
+  el.onclick = (e) => { if (e.target === el) el.remove(); };
+  el.querySelector("#woprint").onclick = () => { document.body.classList.add("wo-printing"); window.print(); setTimeout(() => document.body.classList.remove("wo-printing"), 500); };
+}
+
 function pData(P) {
   const t = L();
   if (S.sub === 2) { P.innerHTML = `<div class="grid qgrid">${qualityCards()}</div>`; return; }

@@ -36,6 +36,8 @@ async def main():
         ids = [f["id"] for f in info["findings"]]
         for fid in ids:   # Kumbara: hər qəbz
             await visit(f"bank/{fid}", f"S.page='flow'; S.sub=1; BANK.id='{fid}'; BANK.i=null; render()", 300)
+        for fid in ids:   # iş tapşırığı
+            await visit(f"wo/{fid}", f"S.page='receipts'; S.sub=0; render(); workOrder(S.R.findings.find(x=>x.id==='{fid}')); document.getElementById('wo') ? 0 : (()=>{{throw new Error('wo yoxdur')}})(); document.getElementById('wo').remove()", 200)
         await visit("unknown-page", "S.page='sim'; S.sub=0; render()", 300)
         for fid in ids:
             await visit(f"receipt/{fid}", f"S.page='receipts'; S.sub=0; S.zoom='{fid}'; render()", 400)

@@ -50,7 +50,7 @@ function pBank(P) {
   <div class="grid bk-main" style="margin-top:16px">
     <div class="card bk-left">${jar(D[ix] ? D[ix].total : 0)}
       <div class="bk-sum"><div class="tiny">${X("In the jar", "Kumbarada")}</div><div class="disp num" id="bktot">${kw(D[ix] ? D[ix].total : 0, 2)}</div><div class="small muted">${X("receipt", "qəbz")} ${f.id}: ${kw(LG.excess, 2)} ${U().kwh} ≈ ${kw(LG.excess * tf)} AZN</div></div>
-      <div class="bk-ctl"><button class="btn" id="bkprev">◀</button><button class="btn volt" id="bkplay">▶ ${X("Play", "Oynat")}</button><button class="btn" id="bknext">▶|</button><button class="btn" id="bkstart">⟲</button></div>
+      <div class="bk-ctl"><button class="btn" id="bkprev">◀</button><button class="btn volt" id="bkplay">▶ ${X("Play", "Oynat")}</button><button class="btn" id="bkpause" disabled title="${X("Pause — like the campaign: switch off", "Kampaniyanın adı ilə: söndür və qazan")}">⏸ ${X("Switch off", "Söndür")}</button><button class="btn" id="bknext">▶|</button><button class="btn" id="bkstart">⟲</button></div>
       <div class="bk-proof ${Math.abs(LG.diff) < 0.005 ? "ok" : "bad"}">${X("Σ coins", "Σ qəpiklər")} = ${kw(LG.coins, 2)} · ${X("receipt", "qəbz")} = ${kw(LG.excess, 2)} · ${X("difference", "fərq")} = ${kw(Math.abs(LG.diff), 2)} ${Math.abs(LG.diff) < 0.005 ? "✓" : "✗"}</div>
       <div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>
         <div>⑫ ${X("Acceptance tests", "Qəbul şərtləri")}: ${chk.length ? chk.slice(0, 3).map((c) => `${fmtD(c.start)}–${fmtD(c.end)}: ${X("share", "pay")} ${ok(c.okShare)} · ≥8% ${ok(c.okRel)} · ≥2σ ${ok(c.okSigma)}`).join("<br>") : "—"}</div>
@@ -66,15 +66,20 @@ function pBank(P) {
   /* ---------- hadisələr ---------- */
   const go = (j) => { BANK.i = Math.max(0, Math.min(D.length - 1, j)); const L0 = P.querySelector(".bk-left svg"); if (L0) L0.outerHTML = jar(D[BANK.i].total);
     $("#bkday").innerHTML = dayCard(BANK.i); $("#bktot").textContent = kw(D[BANK.i].total, 2);
-    P.querySelectorAll(".bk-r").forEach((r) => r.classList.toggle("cur", +r.dataset.j === BANK.i)); const cur = P.querySelector(".bk-r.cur"); if (cur && BANK.timer) cur.scrollIntoView({ block: "nearest" }); };
+    P.querySelectorAll(".bk-r").forEach((r) => r.classList.toggle("cur", +r.dataset.j === BANK.i)); const cur = P.querySelector(".bk-r.cur"), box = P.querySelector(".bk-tw");
+    // səhifə yerindən tərpənmir: yalnız cədvəlin öz qutusu daxilində sürüşdürülür
+    if (cur && box && BANK.timer) { const top = cur.offsetTop - box.clientHeight / 2; box.scrollTop = Math.max(0, top); } };
   P.querySelectorAll(".bk-chip").forEach((b) => (b.onclick = () => { BANK.id = b.dataset.id; BANK.i = null; pBank(P); }));
-  P.querySelectorAll(".bk-r").forEach((r) => (r.onclick = () => { if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; } go(+r.dataset.j); }));
+  P.querySelectorAll(".bk-r").forEach((r) => (r.onclick = () => { stop(); go(+r.dataset.j); }));
   $("#bkprev").onclick = () => go((BANK.i === null ? D.length - 1 : BANK.i) - 1);
   $("#bknext").onclick = () => go((BANK.i === null ? D.length - 1 : BANK.i) + 1);
-  $("#bkstart").onclick = () => { if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; } go(0); };
+  $("#bkstart").onclick = () => { stop(); go(0); };
+  const stop = () => { if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; } const pb = $("#bkpause"), pl = $("#bkplay"); if (pb) pb.disabled = true; if (pl) pl.disabled = false; };
+  $("#bkpause").onclick = stop;
   $("#bkplay").onclick = () => {
-    if (BANK.timer) { clearInterval(BANK.timer); BANK.timer = null; return; }
+    if (BANK.timer) return;
+    $("#bkpause").disabled = false; $("#bkplay").disabled = true;
     let j = BANK.i === null || BANK.i >= D.length - 1 ? 0 : BANK.i; go(j);
-    BANK.timer = setInterval(() => { if (!document.body.contains(P) || S.page !== "flow") { clearInterval(BANK.timer); BANK.timer = null; return; } j++; if (j >= D.length) { clearInterval(BANK.timer); BANK.timer = null; return; } go(j); }, D.length > 60 ? 350 : 900);
+    BANK.timer = setInterval(() => { if (!document.body.contains(P) || S.page !== "flow") { stop(); return; } j++; if (j >= D.length) { stop(); return; } go(j); }, D.length > 60 ? 350 : 900);
   };
 }
