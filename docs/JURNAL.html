@@ -67,7 +67,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px}
 <main id="main"></main>
 <footer>Hər yeni fikir və tapşırıqdan sonra yenilənir · Efficio</footer>
 <script>
-const UPDATED = "5 dekabr 2026, 13:00";
+const UPDATED = "6 dekabr 2026, 11:05";
 const ST = { ok: ["Edildi", "s-ok", "var(--ok)"], wait: ["Qərar gözləyir", "s-wait", "var(--wait)"], todo: ["Başlanmayıb", "s-todo", "var(--todo)"],
   urgent: ["Ən təcili", "s-urgent", "var(--q)"], idea: ["Fikir", "s-idea", "var(--idea)"], q: ["Açıq sual", "s-q", "var(--q)"], rule: ["Qayda", "s-todo", "var(--todo)"] };
 const L = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -106,10 +106,13 @@ const GROUPS = [
   [51, "Sıçrayış qaydası düzəldildi", "TEST v4-də “Tək saatlıq sıçrayış” kartındakı 32 saat əslində sayğac xətası deyildi: 8–9 fevral, 15–16 və 22–23 mart, 17–18 may, 22 noyabr və s. həftəsonları bina bütün gün adi səviyyədən ~3 dəfə çox işlədib (qış isitməsi boş binada); saatlar 3× həddi ətrafında yellənirdi və parça-parça “sıçrayış” sayılıb silinirdi. İndi sıçrayış yalnız qonşu saatlar normal olanda (≤1,5 × norma) xəta sayılır. TEST v4: 120 107,69 → 123 287,23 kVt·saat, 22 dövr, təmizləmə kartları hamısı yaşıl. Təşkilatçıların 2025 faylı, sintetik fayllar, 9 variant və 22 düşmən fayl dəyişmədi; səssiz səhv 0.", "Hüseyn"],
   [52, "Jüri formatında sayğac xətalı sınaq faylı", "TEST v4 ilə eyni quruluşda 9 növ xəta: 3 mənfi, 6 sıfır, 12 saat donmuş, 4 sıçrayış, 1 gün Vt·saat, 2 temperatur, 1 adam sayı, 24 saat boş gün, 3 təkrar saat. Vatora 9/9 tapdı. Fayl yeni səhv üzə çıxardı: Vt·saat günü yalnız “hesabat” edilirdi və israfı 2,5 mln kVt·saata qaldırırdı — indi o gün avtomatik kVt·saata çevrilir. Nəticə: 122 808 kVt·saat (xətasız orijinal 123 287, −0,4%); təmizləməsiz 2 527 779. Köhnə nəticələr, 22 düşmən fayl, 9 variant dəyişmədi.", "Hüseyn"],
   [53, "Tam audit (israf mövzusunu bağlamazdan əvvəl)", "Hüseynin istəyi: innovativ həllərə keçməzdən əvvəl 16 addımı başdan sona, bütün xırdalıqları ilə yoxlamaq. 6 blok: A oxuma (1–2), B təmizləmə (3), C norma (4–9), D dövrlər (10–13), E nəticə və səbəb (14–16), F heç vaxt yoxlanmayanlar. Ən böyük açıq risk: bütün dəqiqlik rəqəmləri öz sintetik generatorumuzdan gəlir (dairəvi yoxlama) → kənar, etiketli data ilə sınaq lazımdır (məs. LEAD). Blok A başladı.", "Hüseyn"],
+  [56, "Nasazlıq bazası mənbələrə bağlandı", "Köhnə 16-lıq kitabxana komandanın özü tərəfindən yazılmışdı. İndi 21 nasazlıq var, hər birində avadanlıq, əsas sayğacda imza, sayğacın məhdudiyyəti, birbaşa ölçmə (sensor), fiziki sübut, enerji təsiri və mənbə göstərilir. 16-sı sayğacda görünür, 5-i yalnız sensorla aşkarlanır: filtr (ΔP), podşipnik (vibrasiya), nasos mexanikası, kanal sızması və sensor sürüşməsi. Mənbələr: Roth 2004, PNNL re-tuning, NIST APAR, LBNL (Crowe 2023, Williams, Webber), ASHRAE TC9.9, ISO 13373-5. Mənbəsiz split çıxarıldı, çillerin çirklənməsi və freon xətası əlavə olundu. Şərt çəkiləri hələ komandanın seçimidir. FDD-ON-un 469 nasazlıq rəqəmi təsdiqlənmədi. Fayl: docs/FAULT_DB.md.", "Hüseyn"],
+  [55, "Diaqnoz səhifəsi (Vatora-ya tətbiq olundu)", "16 nasazlıqlıq kitabxana, 5 səviyyə (cədvəl → istehsal → nasoslar → AHU → zona). Hər qəbz üçün imza və ən ehtimallı 3 səbəb; eyni nasazlıq + oxşar güc → bir kök səbəb; NIST iyerarxiyası: yuxarı səbəb eyni vaxtdakı aşağı səviyyəli qəbzi “əlamət” kimi altına alır (silinmir, kVt·saat bir dəfə). Uyğunsuz → “naməlum anomaliya” + operator qeydi. 2025: 7 qəbz → 6 kök səbəb; TEST v4: 22 → 11 (cədvəl xətası N-01, W-04, W-06-nı əlamət kimi birləşdirir, 70 113 kVt·saat). Ehtimallar 25–64% — tək sayğacla fərziyyədir; cihaz təsdiq edər.", "Hüseyn"],
   [35, "Sürüşdürmə zolaqları sürüşdürülür", "Zonalar səhifəsindəki 3 zolaq (saat, növbətçi zonalar, HVAC payı) artıq barmaq/siçanla sürüşdürülür, sürüşdürdükcə bina canlı dəyişir; əvvəl yalnız basmaq işləyirdi. Başqa heç nə dəyişmədi.", "Hüseyn"],
   [34, "“İsraf necə tapıldı” xəritəsi (dashboard)", "Mərkəzdə ümumi israf, ətrafında 16 addım; hər addımda hər dövr üçün açılan izah (əkiz saatlar, CUSUM qrafiki, qəbul şərtləri, kəsilən günlər…). Yeni fayl yüklənəndə özü yenidən qurulur.", "Hüseyn (lövhə sxemi)"],
  ]},
  { id: "wait", title: "Qərar gözləyənlər", st: "wait", items: [
+  [54, "İnnovativ həll: Diaqnoz kitabxanası + AI beyni + Vatora Düyünü", "1) Avadanlıq → nasazlıq növü → datadakı imza → yoxlama → həll (bilik bazası). 2) Hər dövrün imzasını kitabxana ilə tutuşdurub ən ehtimallı 3 səbəb, eyni kökdən gələn dövrləri qruplaşdırmaq (2025: W-04 və W-05 eyni isitmə-soyutma toqquşması, 55–59 kVt → bir düzəliş ≈ 22 382 kVt·saat), uyğun gəlməyəni “naməlum” kimi göstərib operatordan soruşmaq və kitabxanaya əlavə etmək; LLM yalnız izah və iş tapşırığı yazır, diaqnoz qaydadan gəlir. 3) Fiziki cihaz: ESP32 + cərəyan sıxacları (CT) + temperatur/CO₂/hərəkət sensoru + rele — hansı xəttin israf etdiyini göstərir və boş binada avtomatik söndürə bilər. Qərar gözləyir.", "Hüseyn"],
   [16, "Minimum artım həddi 8% → 7%", "Sınaqda 7% bir az daha yaxşı balans; №32-dən asılıdır.", "Həssaslıq"],
   [17, "Proqnozu dashboarda qoşmaq", "İndi yalnız Excel-dədir.", "Proqnoz"],
   [18, "Araşdırmadan 10 təklif", "İki açarlı qəbul · precision ağırlıqlı hədd · gecə/həftəsonu ayrı rejim · yük forması · 5P modeli · Δ168 · PNNL 30% · CalTRACK · matrix profile · sintetik sınaq.", "Araşdırma"],
@@ -181,6 +184,9 @@ const SRC = [
 ];
 
 const LOG = [
+ ["06.12", "Diaqnoz bazası mənbələrə bağlandı: 21 nasazlıq, ölçmə üsulu və məhdudiyyət, sensorla aşkarlananlar ayrıca (№56)."],
+ ["06.12", "Diaqnoz səhifəsi Vatora-ya əlavə olundu: kitabxana, kök səbəb, NIST iyerarxiyası, naməlum anomaliya (№55)."],
+ ["05.12", "İnnovativ həll təklifi: diaqnoz kitabxanası, səbəb qruplaşdırma, naməlum anomaliya, Vatora Düyünü cihazı (№54, qərar gözləyir)."],
  ["05.12", "Tam audit başladı: Blok A (faylın oxunması, çatışmayanın doldurulması) (№53)."],
  ["05.12", "Jüri formatında sayğac xətalı sınaq faylı və cavab açarı hazırlandı; vahid sıçrayışı düzəlişi (№52)."],
  ["05.12", "Hüseynin sualı ilə TEST v4-də sıçrayış qaydasının real israfı silməsi tapıldı və düzəldildi: 123 287 kVt·saat (№51)."],
