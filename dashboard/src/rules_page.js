@@ -45,6 +45,6 @@ function pRules(P) {
     ${ZR.map((r) => `<div class="zr"><div class="zr-h"><b>${L2(r.n)}</b><span class="zr-b ${ST[r.st][1]}">${ST[r.st][0]}</span></div>
       <div class="muted">${L2(r.d)}</div>
       <div class="small zr-w">${L2(r.w)}</div>
-      ${r.f.length ? `<div class="small">${X("Linked fault", "Bağlı nasazlıq")}: ${r.f.map((id) => `<a href="#" class="zr-l" onclick="document.querySelector('.navb[data-p=diag]').click();return false">${fName(id)}</a>`).join(", ")}</div>` : ""}
+      ${r.f.length ? `<div class="small">${X("Linked fault", "Bağlı nasazlıq")}: ${r.f.map((id) => `<b>${fName(id)}</b>`).join(", ")}</div>` : ""}
       <div class="small">${X("Source", "Mənbə")}: ${r.s.length ? r.s.map((k) => `<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].t.split(" — ")[0].split(",")[0]}</a>`).join("; ") : `<span class="muted">${X("none — team design rule", "yoxdur — komandanın dizayn qaydası")}</span>`}</div></div>`).join("")}</div>`;
 }

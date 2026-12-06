@@ -17,7 +17,11 @@ function relTable(f) {
 }
 function workOrder(f) {
   const R = S.R, t = L(), X = (en, az) => (S.lang === "az" ? az : en), L2 = (p) => (S.lang === "az" ? p[1] : p[0]), tf = S.cfg.tariff || 0.125, T = t.T[f.type] || { t: f.type, a: "", o: "" };
-  const sc = typeof dxScore === "function" ? dxScore(dxFeat(f, R)) : null, m = sc ? sc.top[0].m : null, LG = Ledger.build(R, f), r = relOf(f);
+  const feat = typeof dxFeat === "function" ? dxFeat(f, R) : null, sc = feat ? dxScore(feat) : null, m = sc ? sc.top[0].m : null, LG = Ledger.build(R, f), r = relOf(f);
+  // kök səbəb: eyni nasazlıqdan gələn və ya bu qəbzi "əlamət" kimi altına alan qəbzlər (NIST iyerarxiyası)
+  const DG = typeof diagnose === "function" ? diagnose(R) : null;
+  const root = DG ? DG.roots.find((g) => g.items.some((x) => x.f === f) || g.symptoms.some((sg) => sg.items.some((x) => x.f === f))) : null;
+  const asSym = root && !root.items.some((x) => x.f === f), mates = root ? root.items.map((x) => x.f).filter((x) => x !== f) : [], syms = root ? root.symptoms.flatMap((sg) => sg.items.map((x) => x.f)).filter((x) => x !== f) : [];
   const inDays = LG.days.filter((d) => d.hours), perDay = inDays.length ? LG.excess / inDays.length : 0;
   const PN = { work: X("work hours", "iş saatları"), night: X("night", "gecə"), early: X("early morning", "səhər tezdən"), evening: X("evening", "axşam"), nonwork: X("non-work days", "qeyri-iş günləri"), all: X("all day", "bütün gün") };
   const hrs = [...new Set(inDays.flatMap((d) => d.hoursList))].sort((a, b) => a - b);
@@ -31,6 +35,8 @@ function workOrder(f) {
       ${row(X("Where / when", "Harada / nə vaxt"), `${PN[f.part] || f.part}${hrs.length ? ` (${String(hrs[0]).padStart(2, "0")}:00–${String(hrs[hrs.length - 1]).padStart(2, "0")}:59)` : ""} · ${fmtD(f.start)} – ${fmtD(f.end)} · ${inDays.length} ${X("days", "gün")}`)}
       ${row(X("What the meter shows", "Sayğac nə göstərir"), `${T.c ? T.c(f) : ""} ${X("Total", "Cəmi")} <b>${nf(f.excess)} ${U().kwh}</b> ≈ <b>${nf(f.excess * tf)} AZN</b>; ${X("on average", "orta hesabla")} ${nf(perDay)} ${U().kwh} ≈ ${nf(perDay * tf)} AZN ${X("per day", "gündə")}.`)}
       ${m ? row(X("Most likely cause", "Ən ehtimallı səbəb"), `<b>${L2(m.n)}</b> (${Math.round(100 * sc.top[0].p)}%)${sc.top.length > 1 ? `; ${X("alternatives", "alternativlər")}: ${sc.top.slice(1).map((x) => `${L2(x.m.n)} (${Math.round(100 * x.p)}%)`).join(", ")}` : ""}`) : ""}
+      ${root && root.m && (mates.length || syms.length || asSym) ? row(X("Root cause", "Kök səbəb"), asSym ? X(`This receipt is a symptom of <b>${root.items.map((x) => x.f.id).join(" + ")}</b> (${L2(root.m.n)}); fixing that also removes this one. The kWh is counted once.`, `Bu qəbz <b>${root.items.map((x) => x.f.id).join(" + ")}</b> qəbzinin əlamətidir (${L2(root.m.n)}); onu düzəltmək bunu da aradan qaldırır. kVt·saat bir dəfə sayılır.`)
+        : X(`Same fault as <b>${[...mates, ...syms].map((x) => x.id).join(", ")}</b> — one fix removes all of them (total ${nf(root.kwh)} ${U().kwh}).`, `<b>${[...mates, ...syms].map((x) => x.id).join(", ")}</b> ilə eyni nasazlıqdır — bir düzəliş hamısını aradan qaldırır (cəmi ${nf(root.kwh)} ${U().kwh}).`)) : ""}
       ${m ? row(X("Check first", "Əvvəl yoxlayın"), `<ol>${(m.chk || []).map((c) => `<li>${L2(c)}</li>`).join("")}</ol>`) : ""}
       ${m ? row(X("Confirm with", "Təsdiq üçün ölçün"), `${L2(m.ind)}${m.proof ? `<div class="muted">${L2(m.proof)}</div>` : ""}`) : ""}
       ${row(X("Fix", "Həll"), m ? L2(m.fix) : T.a)}
@@ -38,6 +44,23 @@ function workOrder(f) {
       ${row(X("Closing", "Bağlanma"), X("Vatora closes the receipt automatically after 3 consecutive normal days. If it stays open after the fix, the cause was different — check the alternatives.", "Vatora qəbzi 3 ardıcıl normal gündən sonra avtomatik bağlayır. Düzəlişdən sonra da açıq qalırsa, səbəb başqadır — alternativləri yoxlayın."))}
       ${row(X("Evidence", "Sübut"), `${X("Day-by-day proof: sum", "Gün-gün sübut: cəm")} ${nf(LG.coins, 2)} = ${X("receipt", "qəbz")} ${nf(LG.excess, 2)} ✓ · ${X("reliability", "etibarlılıq")} ${r.score}/${r.max}`)}
     </table>
+    ${feat && sc ? `<details class="wo-d"><summary>${X("Why this cause? Signature and alternatives", "Niyə bu səbəb? İmza və alternativlər")}</summary>
+      <table class="dx-t">${[
+        [X("Part of day", "Günün hissəsi"), PN[f.part] || f.part],
+        [X("Outdoor temperature", "Xarici temperatur"), R.hasT ? `${feat.num.T.toFixed(1)} °C · ${feat.F.hotT ? X("hot", "isti") : feat.F.coldT ? X("cold", "soyuq") : X("neutral", "neytral")}` : "—"],
+        [X("Reacts to temperature", "Temperatura həssaslıq"), `r = ${feat.num.tc.toFixed(2)}`],
+        [X("Extra power", "Əlavə güc"), `${nf(feat.num.kw)} kVt · ${(100 * feat.num.rel).toFixed(0)}% ${X("of work-hour load", "iş saatı yükünün")}`],
+        [X("Shape", "Forma"), `${feat.F.flat ? X("flat (constant load)", "düz (sabit yük)") : X("varies by hour", "saat-saat dəyişir")}${feat.F.abrupt ? " · " + X("sudden start", "birdən başlayır") : feat.F.ramp ? " · " + X("grows gradually", "yavaş artır") : ""}`],
+        [X("Duration", "Müddət"), f.recurring ? X("all year", "il boyu") : `${f.days} ${X("days", "gün")}`]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>
+      <div style="margin-top:8px">${sc.top.map((x) => `<div class="dx-h"><span>${L2(x.m.n)}</span><i style="--w:${Math.round(100 * x.p)}%"></i><b>${Math.round(100 * x.p)}%</b></div>`).join("")}</div>
+      <div class="small muted">${X("The receipt's signature is compared with each fault in the database; the share of matching evidence gives the probability.", "Qəbzin imzası bazadakı hər nasazlıqla tutuşdurulur; uyğun gələn sübutların payı ehtimalı verir.")}</div></details>` : ""}
+    ${m ? `<details class="wo-d"><summary>${X("Fault database entry and sources", "Nasazlıq bazası və mənbələr")}</summary>
+      <table class="dx-db">${[[X("Equipment", "Avadanlıq"), L2(m.eq)], [X("Seen on the main meter as", "Əsas sayğacda imzası"), m.sym ? L2(m.sym) : "—"], [X("Limit of the main meter", "Əsas sayğacın məhdudiyyəti"), m.lim ? L2(m.lim) : "—"],
+        [X("Direct measurement (sensor)", "Birbaşa ölçmə (sensor)"), `<b>${L2(m.ind)}</b>`], [X("Physical proof", "Fiziki sübut"), m.proof ? L2(m.proof) : "—"], [X("Energy impact (source)", "Enerji təsiri (mənbə)"), m.impact ? L2(m.impact) : "—"],
+        [X("Sources", "Mənbələr"), (m.src || []).map((k) => SRC[k] ? `<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].t}</a>` : k).join("<br>")]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></details>` : ""}
+    <details class="wo-d"><summary>${X("Why this reliability?", "Etibarlılıq niyə belədir?")}</summary>${relTable(f)}</details>
+    ${typeof DX_LIB !== "undefined" ? `<details class="wo-d"><summary>${X("Faults the main meter cannot see — Vatora Node", "Sayğacın görmədiyi nasazlıqlar — Vatora Düyünü")}</summary>
+      <table class="dx-db wide"><tr><th>${X("Equipment", "Avadanlıq")}</th><th>${X("Fault", "Nasazlıq")}</th><th>${X("Measure with", "Nə ilə ölçülür")}</th></tr>${DX_LIB.filter((q) => !q.meter).map((q) => `<tr><td>${L2(q.eq)}</td><td>${L2(q.n)}</td><td>${L2(q.ind)}</td></tr>`).join("")}</table></details>` : ""}
     <div class="wo-sig"><div>${X("Accepted by", "Qəbul etdi")}: ____________________</div><div>${X("Done on", "İcra tarixi")}: ____________</div><div>${X("Finding on site", "Yerində tapılan")}: ____________________________</div></div>
     <div class="wo-btn"><button class="btn volt" id="woprint">${X("Print", "Çap et")}</button><button class="btn" id="woclose">${X("Close", "Bağla")}</button></div>
     <div class="small muted">${X("Generated by Vatora's rules — no AI service and no internet needed.", "Vatora-nın qaydalarından yaranıb — süni intellekt xidməti və internet lazım deyil.")}</div></div></div>`;

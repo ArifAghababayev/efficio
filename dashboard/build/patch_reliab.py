@@ -11,7 +11,8 @@ CSS = """
 .wo-k{font:700 12px var(--mono);letter-spacing:.08em;color:var(--waste)}.wo-p{text-align:right;font-size:12px;color:var(--ink3)}.wo-p b{display:block;font-size:20px;color:var(--ink)}
 .wo-t{width:100%;border-collapse:collapse}.wo-t td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.wo-t td:first-child{width:180px;color:var(--ink3);font-weight:600}.wo-t ol{margin:0;padding-left:18px}
 .wo-sig{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:18px 0 6px;font-size:13px}.wo-btn{display:flex;gap:10px;margin:16px 0 8px}
-@media print{body.wo-printing>*:not(#wo){display:none!important}body.wo-printing #wo{position:static;background:none;padding:0}body.wo-printing .wo{box-shadow:none;max-width:none}body.wo-printing .wo-btn{display:none}}
+.wo-d{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#FCFBF8}.wo-d>summary{cursor:pointer;font-weight:600;color:var(--petrol2);font-size:13px}.wo-d[open]>summary{margin-bottom:8px}
+@media print{body.wo-printing .wo-d{border:0;padding:0}body.wo-printing .wo-d>summary{color:#000}body.wo-printing>*:not(#wo){display:none!important}body.wo-printing #wo{position:static;background:none;padding:0}body.wo-printing .wo{box-shadow:none;max-width:none}body.wo-printing .wo-btn{display:none}}
 """
 def rep(s, a, b, c=1):
     assert s.count(a) == c, (s.count(a), a[:70]); return s.replace(a, b)
@@ -28,6 +29,8 @@ for p in sys.argv[1:]:
             '<div style="text-align:center">${relBadge(f, true)}</div><details class="dx-more"><summary>${X("Why this reliability?", "Etibarlılıq niyə belədir?")}</summary>${relTable(f)}</details><div style="text-align:center;margin-top:8px"><button class="btn" id="bkwo">${X("Work order", "İş tapşırığı")}</button></div><div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>')
     s = rep(s, '  $("#bkpause").onclick = stop;', '  $("#bkpause").onclick = stop;\n  $("#bkwo").onclick = () => workOrder(f);')
     s = rep(s, "function pData(P) {", JS + "\nfunction pData(P) {")
+    # Diaqnoz səhifəsi menyudan çıxarılır — onun məzmunu iş tapşırığındadır (kök səbəb, imza, alternativlər, baza, mənbələr)
+    s = rep(s, '  ["diag", []],\n', "")
     k = s.index("</style>"); s = s[:k] + CSS + s[k:]
     open(p, "w", encoding="utf-8").write(s)
 print("ok")
