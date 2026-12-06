@@ -21,6 +21,10 @@ CSS = """
 .fx-c{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.5}.fx-c:first-of-type{border-top:0}
 .fx-s{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:var(--c);color:#fff;font:700 14px Georgia,serif;font-style:italic;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .fx-eq{font:15px Georgia,serif;margin:6px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.fx-eq .fx-s{min-width:28px;height:28px;font-size:13px}.fx-eq.num{font:600 13px var(--mono);color:var(--ink2)}
+.fx-p{margin:0 0 8px;font-size:13.5px;line-height:1.55}.fx-st{padding:8px 0;border-top:1px dashed var(--line);font-size:13px;line-height:1.55}
+.fx-m{font:600 15px var(--mono);margin:6px 0 2px;padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;display:inline-block}
+.fx-tb{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.fx-tb th{text-align:left;font:600 11px var(--ui);color:var(--ink3);padding:5px 6px;border-bottom:1px solid var(--line)}.fx-tb td{padding:5px 6px;border-bottom:1px solid #F1EEE8}.fx-tb tr.fx-now{background:#FDF3D6}
+.fx-end{font-size:14px}
 @media (max-width:1000px){.bk-main{grid-template-columns:1fr}}
 """
 def rep(s, a, b):
