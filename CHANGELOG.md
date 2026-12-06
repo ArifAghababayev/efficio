@@ -1,5 +1,15 @@
 # Dəyişikliklər (30 noyabr → 6 dekabr 2026)
 
+## 6 dekabr 2026 — Simulyasiya
+
+- `engine/js/simulate.js`: öyrən → iki ssenarili proqnoz ("həll olunsa / olunmasa") → canlı CUSUM xəbərdarlığı. Əsas qaydanın eyni hədləri və qəbul testləri; bir problem — bir mesaj; öyrənilməmiş şəraitdə xəbərdarlıq yoxdur; proqnoz dövründə model ~30 gündən bir yenidən öyrənir.
+- `engine_core.js`: `cfg.trainEnd` — qayda yalnız o tarixdən əvvəli öyrənir; verilməsə nəticə dəyişmir.
+- Dashboard → Simulyasiya səhifəsi (`dashboard/src/sim_page.js`, `build/patch_sim.py`): bölgü sürgüsü, üç açarlı qrafik, "Canlı oynat", xəbərdarlıq lenti, real problemlərlə tutuşdurma.
+- Testlər: `tests/sim/test_sim.js` (sızma testi, reqressiya, sintetik həqiqət 5/5, yalançı 0). Ətraflı: `docs/SIMULATION.md`.
+- Diaqnoz: mənbəli nasazlıq bazası (`dashboard/src/fault_db.js`, `docs/FAULT_DB.md`); Zonalar → Qaydalar statuslarla.
+
+## Əvvəlki dəyişikliklər
+
 - **Diaqnoz səhifəsi** (`dashboard/src/diag_page.js`): 5 sistem səviyyəsi üzrə 16 nasazlıqlıq kitabxana (cədvəl, keçid, setback, çiller, qazan, nasoslar, AHU, işıq, rozetka, server, split); hər qəbzin imzası (günün hissəsi, temperatur zonası və həssaslığı, kVt ölçüsü, profil forması, başlanğıc, müddət) → ən ehtimallı 3 səbəb faizlə; eyni nasazlıq + oxşar kVt → bir kök səbəb; NIST iyerarxiyası (Schein & Bushby 2006): yuxarı səviyyəli səbəb eyni vaxtdakı aşağı səviyyəli qəbzi "əlamət" kimi altına alır, kVt·saat bir dəfə sayılır; uyğunsuz imza → "naməlum anomaliya" + operator qeydi (yadda qalır). 2025: 7 qəbz → 6 kök səbəb (W-04 + W-05 = isitmə-soyutma toqquşması, 22 381 kVt·saat). TEST v4: 22 qəbz → 11 kök səbəb. Diaqnoz fərziyyədir, israf rəqəmi dəyişmir.
 
 - **Vahid sıçrayışı artıq düzəldilir:** günlük cəm ~1000 dəfə fərqlidirsə (Vt·saat / MVt·saat qarışması) o gün kVt·saata çevrilir, başqa böyük sıçrayışda gün çıxarılır. Əvvəl yalnız hesabat verilirdi və bir Vt·saat günü israfı 2,5 milyon kVt·saata qaldırırdı.
@@ -26,11 +36,3 @@
 - **Yüklənən fayl yadda qalır** (IndexedDB): səhifə yenilənəndə nəticə demo dataya qayıtmır.
 - Sürüşdürmə zolaqları dartılır; vizual cilalama (enerji şəbəkəsi fonu, şarj zolağı, sxem simvolları).
 - Proqnoz (walk-forward, yalnız keçmiş datadan) Python-da: `engine/python/forecast.py`.
-
-## 6 dekabr 2026 — Simulyasiya
-
-- `engine/js/simulate.js`: öyrən → iki ssenarili proqnoz ("həll olunsa / olunmasa") → canlı CUSUM xəbərdarlığı. Əsas qaydanın eyni hədləri və qəbul testləri; bir problem — bir mesaj; öyrənilməmiş şəraitdə xəbərdarlıq yoxdur; proqnoz dövründə model ~30 gündən bir yenidən öyrənir.
-- `engine_core.js`: `cfg.trainEnd` — qayda yalnız o tarixdən əvvəli öyrənir; verilməsə nəticə dəyişmir.
-- Dashboard → Simulyasiya səhifəsi (`dashboard/src/sim_page.js`, `build/patch_sim.py`): bölgü sürgüsü, üç açarlı qrafik, "Canlı oynat", xəbərdarlıq lenti, real problemlərlə tutuşdurma.
-- Testlər: `tests/sim/test_sim.js` (sızma testi, reqressiya, sintetik həqiqət 5/5, yalançı 0). Ətraflı: `docs/SIMULATION.md`.
-- Diaqnoz: mənbəli nasazlıq bazası (`dashboard/src/fault_db.js`, `docs/FAULT_DB.md`); Zonalar → Qaydalar statuslarla.
