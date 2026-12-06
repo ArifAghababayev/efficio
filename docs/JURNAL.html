@@ -67,7 +67,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px}
 <main id="main"></main>
 <footer>Hər yeni fikir və tapşırıqdan sonra yenilənir · Efficio</footer>
 <script>
-const UPDATED = "6 dekabr 2026, 12:10";
+const UPDATED = "6 dekabr 2026, 12:20";
 const ST = { ok: ["Edildi", "s-ok", "var(--ok)"], wait: ["Qərar gözləyir", "s-wait", "var(--wait)"], todo: ["Başlanmayıb", "s-todo", "var(--todo)"],
   urgent: ["Ən təcili", "s-urgent", "var(--q)"], idea: ["Fikir", "s-idea", "var(--idea)"], q: ["Açıq sual", "s-q", "var(--q)"], rule: ["Qayda", "s-todo", "var(--todo)"] };
 const L = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -113,6 +113,7 @@ const GROUPS = [
   [34, "“İsraf necə tapıldı” xəritəsi (dashboard)", "Mərkəzdə ümumi israf, ətrafında 16 addım; hər addımda hər dövr üçün açılan izah (əkiz saatlar, CUSUM qrafiki, qəbul şərtləri, kəsilən günlər…). Yeni fayl yüklənəndə özü yenidən qurulur.", "Hüseyn (lövhə sxemi)"],
  ]},
  { id: "wait", title: "Qərar gözləyənlər", st: "wait", items: [
+  [58, "Növbəti ölçmə: AI hansı sensoru istəməlidir", "Bazaya iki sahə əlavə olunur. Birincisi \"nəyi ayırır\": hər ölçmənin bir-birindən ayırdığı namizəd nasazlıqlar. İkincisi \"xərc\": BMS trendi (pulsuz), portativ cihaz (ucuz) və ya daimi sensor. Vatora hər kök səbəb kartında ilk 3 namizədi götürür, onları ən yaxşı ayıran ən ucuz ölçməni seçir və \"Növbəti ölçmə\" kimi göstərir. Operator nəticəni daxil edəndə namizədlər daralır. Haystack/Brick teqləri sonraya saxlanılır. Düzəliş: podşipnik aşınması enerjidə görünmür; filtr çeviricili sistemdə yükü artırır, çeviricisizdə azalda bilər. Qərar gözləyir.", "Hüseyn"],
   [54, "İnnovativ həll: Diaqnoz kitabxanası + AI beyni + Vatora Düyünü", "1) Avadanlıq → nasazlıq növü → datadakı imza → yoxlama → həll (bilik bazası). 2) Hər dövrün imzasını kitabxana ilə tutuşdurub ən ehtimallı 3 səbəb, eyni kökdən gələn dövrləri qruplaşdırmaq (2025: W-04 və W-05 eyni isitmə-soyutma toqquşması, 55–59 kVt → bir düzəliş ≈ 22 382 kVt·saat), uyğun gəlməyəni “naməlum” kimi göstərib operatordan soruşmaq və kitabxanaya əlavə etmək; LLM yalnız izah və iş tapşırığı yazır, diaqnoz qaydadan gəlir. 3) Fiziki cihaz: ESP32 + cərəyan sıxacları (CT) + temperatur/CO₂/hərəkət sensoru + rele — hansı xəttin israf etdiyini göstərir və boş binada avtomatik söndürə bilər. Qərar gözləyir.", "Hüseyn"],
   [16, "Minimum artım həddi 8% → 7%", "Sınaqda 7% bir az daha yaxşı balans; №32-dən asılıdır.", "Həssaslıq"],
   [17, "Proqnozu dashboarda qoşmaq", "İndi yalnız Excel-dədir.", "Proqnoz"],
@@ -185,6 +186,7 @@ const SRC = [
 ];
 
 const LOG = [
+ ["06.12", "Təklif: Diaqnoz kartlarında \"Növbəti ölçmə\" — AI ən ucuz ayırıcı sensoru istəsin (№58, qərar gözləyir)."],
  ["06.12", "Səhifənin yuxarısındakı sarı scroll xətti götürüldü."],
  ["06.12", "Komandanın nasazlıq faylı yoxlanıldı: 5 nasazlıq əlavə olundu, 3 fərziyyə ayrıca saxlanıldı (№57)."],
  ["06.12", "Diaqnoz bazası mənbələrə bağlandı: 21 nasazlıq, ölçmə üsulu və məhdudiyyət, sensorla aşkarlananlar ayrıca (№56)."],
