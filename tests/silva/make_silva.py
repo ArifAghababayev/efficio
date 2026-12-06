@@ -1,175 +1,143 @@
 # -*- coding: utf-8 -*-
 """
-"Silva" — hakaton səviyyəsində, qəsdən çətin sınaq faylı (təşkilatçıların quruluşunda).
+"Silva" — təşkilatçıların verdiyi iki faylın EYNİ formasında, amma məzmunca çətin sınaq cütü.
 
-Bina fiziki modeldən yaradılır (heç bir detektordan asılı deyil), sonra ona israf, sayğac xətaları və
-format tələləri gizlədilir. Cavab açarı ayrıca fayllardadır — Vatora onları görmür.
+    python tests/silva/make_silva.py DATASET_TEMPLATE.xlsx AVADANLIQ_TEMPLATE.xlsx OUT_DIR [seed]
 
-    python tests/silva/make_silva.py OUT_DIR [seed]
+Şablon kimi təşkilatçıların faylları götürülür (pasport sətirləri, başlıq üslubu, sütun enləri, 2025 iş təqvimi,
+iş saatı sütunu eynidir). Bina isə fiziki modeldən yaradılır — heç bir detektordan asılı deyil. Çıxış:
+  Dataset_2025_SILVA.xlsx              — saatlıq data (8 760 sətir, təşkilatçı faylı ilə eyni quruluş)
+  Avadanliqlar_Uzre_Illik_Istehlak_2025_SILVA.xlsx — 6 qrup üzrə illik istehlak (cəmi saatlıq cəmlə üst-üstə düşür)
+  silva_heqiqet.csv, silva_acar.json   — gizli cavab açarı (Vatora görmür)
 
-Çıxış: Silva_2026.xlsx, silva_heqiqet.csv (jüri formatı), silva_acar.json (hər şeyin izahı).
-
-Zorlanan limitlər
-  İsraf:  temperaturla yavaş artan çiller (başlanğıcı bulanıq); keçid mövsümündə toqquşma (yalnız 12–20 °C);
-          eyni dövrdə müstəqil ikinci israf (axşam işıqları); faylın ilk günündən başlayan israf; faylın son
-          gününə qədər davam edən israf; 3 günlük qısa israf; il boyu həftəsonu israfı; Novruz bayramında
-          binanın iş günü kimi işləməsi; bütün gün (24 saat) israfı; isitmədən soyutmaya keçən dövrdə AHU.
-  Tələ (israf YOX):  isti dalğası (+6 °C), şaxta (−8 °C), uzaqdan iş həftəsi (az adam, az enerji),
-          körpü gün (iş günü kimi işarələnib, bina doludur).
-  Sayğac: mənfi, sıfır, donmuş, tək saatlıq sıçrayış, Vt·saat günü, itmiş gün, təkrar saatlar,
-          temperatur sensoru kəsintisi (boş xanalar) və donması, adam sayı xətası.
-  Format: 2026-cı il (2025 deyil), tarix bəzən mətn, bəzən Excel tarixi; saat "8:00" / "08:00" / vaxt;
-          bəzi rəqəmlər vergüllə mətn ("245,7"); "Qeyd" sütununda yazılar; data arasında boş sətir;
-          sonda "CƏMİ" sətri.
+Çətinlik formada yox, məzmundadır:
+  İsraf (11): temperaturla yavaş artan çiller; yalnız 12–20 °C-də toqquşma; eyni vaxtda müstəqil axşam israfı;
+  ilin ilk həftələrində qızdırıcılar; ilin sonuna qədər erkən start; 3 günlük qısa israf; il boyu həftəsonu israfı;
+  Novruz bayramında bina iş günü kimi işləyir; 24 saat ("bütün gün") server kondisioneri; mövsüm keçidində AHU;
+  gecə nasosları.
+  Tələ (israf YOX): isti dalğası (+6 °C), şaxta (−8 °C), az adamlı iş həftəsi, IT yükünün il boyu yavaş artması.
 """
-import sys, os, json, datetime as dt
+import sys, os, json, shutil, datetime as dt
 import numpy as np, openpyxl
-from openpyxl.styles import Font
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "."
-SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+TPL_D, TPL_E, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 7
 rng = np.random.default_rng(SEED)
-Y = 2026
-D0 = dt.date(Y, 1, 1)
-days = [D0 + dt.timedelta(d) for d in range(365)]
-HOL = {dt.date(Y, m, d) for m, d in [(1, 1), (1, 2), (1, 20), (3, 9), (3, 20), (3, 23), (3, 24), (3, 25), (3, 26), (3, 27),
-                                     (5, 11), (5, 28), (5, 27), (6, 15), (6, 26), (11, 9), (11, 10), (12, 31)]}
-BRIDGE = dt.date(Y, 5, 29)   # körpü gün: iş günü kimi işarələnib, bina doludur (tələ)
-work = {d: d.weekday() < 5 and d not in HOL for d in days}
-N = 365 * 24
-ts = [dt.datetime(Y, 1, 1) + dt.timedelta(hours=i) for i in range(N)]
-dI = np.array([i // 24 for i in range(N)]); hI = np.array([t.hour for t in ts])
-isW = np.array([work[days[k]] for k in dI])
-whour = isW & (hI >= 8) & (hI <= 17)
+os.makedirs(OUT, exist_ok=True)
 
-# ---------------- hava (Bakı tipli) ----------------
+# ---------------- təqvim şablondan (2025, Azərbaycan bayramları) ----------------
+src = openpyxl.load_workbook(TPL_D).active
+H0 = next(r for r in range(1, 40) if src.cell(r, 1).value == "Tarix") + 1
+rows_t = [[src.cell(r, c).value for c in range(1, 9)] for r in range(H0, H0 + 8760)]
+assert len(rows_t) == 8760 and rows_t[0][0] == "2025-01-01"
+Y, D0 = 2025, dt.date(2025, 1, 1)
+days = [D0 + dt.timedelta(d) for d in range(365)]
+N = 8760
+dI = np.repeat(np.arange(365), 24); hI = np.tile(np.arange(24), 365)
+isW = np.array([r[3] == "İş günü" for r in rows_t]); whour = np.array([r[4] == "İş saatı" for r in rows_t])
+HOL = sorted({days[dI[i]] for i in range(N) if not isW[i] and days[dI[i]].weekday() < 5})
+
+# ---------------- hava (Bakı tipli, şablondan müstəqil) ----------------
 doy = np.arange(365)
-season = 15.5 - 12.0 * np.cos(2 * np.pi * (doy - 15) / 365)
 ar = np.zeros(365)
 for k in range(1, 365): ar[k] = 0.75 * ar[k - 1] + rng.normal(0, 1.6)
-dayT = season + ar
-heat_wave = [d for d in range(365) if dt.date(Y, 7, 18) <= days[d] <= dt.date(Y, 7, 31)]
-cold_snap = [d for d in range(365) if dt.date(Y, 1, 26) <= days[d] <= dt.date(Y, 2, 4)]
+dayT = 15.0 - 11.5 * np.cos(2 * np.pi * (doy - 15) / 365) + ar
+def span(a, b): return [d for d in range(365) if dt.date.fromisoformat(a) <= days[d] <= dt.date.fromisoformat(b)]
+heat_wave, cold_snap = span("2025-07-18", "2025-07-31"), span("2025-01-27", "2025-02-05")
 dayT[heat_wave] += 6.0; dayT[cold_snap] -= 8.0
 temp = dayT[dI] + 4.0 * np.sin(2 * np.pi * (hI - 9) / 24) + rng.normal(0, 0.5, N)
 
-# ---------------- adam sayı ----------------
-remote = [d for d in range(365) if dt.date(Y, 12, 21) <= days[d] <= dt.date(Y, 12, 25)]   # uzaqdan iş həftəsi (tələ)
+# ---------------- adam sayı (şablondakı səviyyələr: gündüz ~1 100–1 400, gecə 2–8) ----------------
+quiet = set(span("2025-12-22", "2025-12-26"))     # az adamlı iş həftəsi (tələ)
 occ = np.zeros(N)
+PROF = {7: 0.12, 8: 0.72, 9: 0.95, 10: 1, 11: 1, 12: 0.85, 13: 0.9, 14: 1, 15: 1, 16: 0.95, 17: 0.82, 18: 0.25, 19: 0.06}
 for i in range(N):
     d, h = dI[i], hI[i]
-    if isW[i]:
-        base = 1450 if days[d].weekday() < 4 else 1250
-        if d in remote: base = 320
-        prof = 0.03 if h < 7 or h > 19 else {7: 0.15, 8: 0.7, 9: 0.95, 10: 1, 11: 1, 12: 0.85, 13: 0.9, 14: 1, 15: 1, 16: 0.95, 17: 0.8, 18: 0.3, 19: 0.1}[h]
-        occ[i] = max(0, round(base * prof * rng.uniform(0.92, 1.05)))
+    if isW[i] and h in PROF:
+        base = (1320 if days[d].weekday() < 4 else 1180) * (0.25 if d in quiet else 1)
+        occ[i] = max(2, round(base * PROF[h] * rng.uniform(0.93, 1.04)))
     else:
-        occ[i] = rng.integers(2, 7)
+        occ[i] = rng.integers(2, 9)
 
-# ---------------- fiziki yük ----------------
+# ---------------- fiziki yük, qruplar üzrə ----------------
 te = 0.5 * temp + 0.5 * dayT[dI]
-occf = np.clip(occ / 1450, 0, 1.1)
-act = np.clip(occf * 1.6, 0.22, 1.0)                    # boş binada gecə rejimi ~22%
-heatW, coolW = 9.0 * np.maximum(0, 14 - te) * act, 22.0 * np.maximum(0, te - 20) * act
-light = np.where(whour, 95 * occf + 20, 14.0)
-plugs = 0.06 * occ + 6
-server = 31.0 + 0.004 * np.arange(N) / 24               # IT yükü il boyu yavaş artır (israf deyil)
-ahu = np.where(isW & (hI >= 7) & (hI <= 18), 58.0, 4.0)
-load = server + light + plugs + ahu + heatW + coolW
-fday = np.zeros(365)
-for k in range(1, 365): fday[k] = 0.6 * fday[k - 1] + rng.normal(0, 0.02)
-load = load * (1 + fday[dI]) + rng.normal(0, 0.015 * load + 0.6, N)
-coolpart = coolW.copy()
+occf = np.clip(occ / 1320, 0, 1.1)
+act = np.clip(occf * 1.6, 0.22, 1.0)
+G = {"cool": 22.0 * np.maximum(0, te - 16) ** 0.75 * np.clip(act, 0.35, 1),                                # çiller / VRF
+     "ahu": np.where(isW & (hI >= 7) & (hI <= 18), 60.0, 4.0),                    # AHU / VAV
+     "heat": 8.0 * np.maximum(0, 14 - te) * act + 3.0,                            # qazanxana, nasoslar
+     "plug": 0.055 * occ + 7.0,                                                   # qızdırıcılar, rozetkalar
+     "light": np.where(whour, 90 * occf + 22, 13.0) + 4.0,                        # işıq, lift, İT
+     "server": 30.0 + 0.004 * np.arange(N) / 24}                                  # server (IT yükü yavaş artır — israf deyil)
+# qrupların illik payı şablondakı avadanlıq faylına uyğunlaşdırılır (forma təkcə görünüşdə yox, rəqəmlərdə də eyni olsun)
+tpl_e = openpyxl.load_workbook(TPL_E).active
+share = {k: float(tpl_e.cell(5 + j, 3).value) for j, k in enumerate(["cool", "ahu", "heat", "plug", "light", "server"])}
+tot0 = sum(v.sum() for v in G.values())
+for k in G: G[k] = G[k] * (share[k] / 100 * tot0 / G[k].sum())
+noise_d = np.zeros(365)
+for k in range(1, 365): noise_d[k] = 0.6 * noise_d[k - 1] + rng.normal(0, 0.02)
+mult = (1 + noise_d[dI]) * (1 + rng.normal(0, 0.015, N))
+for k in G: G[k] = G[k] * mult
 
-# ---------------- gizli israflar ----------------
-truth, add = [], np.zeros(N)
+# ---------------- gizli israflar (hər biri avadanlıq qrupuna yazılır) ----------------
+truth, add = [], {k: np.zeros(N) for k in G}
 PARTN = {"work": "iş saatları", "night": "gecə", "early": "səhər tezdən", "evening": "axşam", "nonwork": "qeyri-iş günü", "all": "bütün gün"}
-def inject(name, a, b, part, mask_fn, kw_fn, why):
-    a, b = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
-    sel = np.array([a <= days[dI[i]] <= b for i in range(N)]) & mask_fn()
-    v = np.zeros(N); v[sel] = kw_fn(sel)[sel] if callable(kw_fn) else kw_fn
-    add[:] += v
+dmask = lambda a, b: np.isin(dI, span(a, b))
+def inject(name, a, b, part, mask, kw, groups, why):
+    sel = dmask(a, b) & mask
+    v = np.where(sel, kw if np.isscalar(kw) else kw, 0.0) * sel
+    for g, sh in groups.items(): add[g] += v * sh
     dd = sorted({days[dI[i]] for i in np.where(v > 0)[0]})
-    truth.append(dict(ad=name, bas=str(dd[0]), son=str(dd[-1]), hisse=PARTN[part], kwh=round(float(v.sum()), 2), neden=why, saat=int((v > 0).sum())))
-night = (hI >= 23) | (hI <= 4); early = (hI >= 5) & (hI <= 7); evening = (hI >= 18) & (hI <= 22)
-inject("S1 çiller səmərəliliyini itirir (yavaş artır)", "2026-07-06", "2026-08-14", "work", lambda: whour,
-       lambda s: coolpart * np.clip((np.array([(days[dI[i]] - dt.date(Y, 7, 6)).days for i in range(N)]) / 20.0), 0, 1) * 0.38, "başlanğıcı bulanıq: ilk günlər çox kiçik")
-inject("S2 isitmə–soyutma toqquşması (yalnız 12–20 °C)", "2026-04-13", "2026-05-08", "work", lambda: whour & (dayT[dI] >= 12) & (dayT[dI] <= 20), 70.0, "yalnız mülayim günlərdə; isti/soyuq gündə yoxdur")
-inject("S3 axşam işıqları (S2 ilə eyni vaxtda, müstəqil)", "2026-04-20", "2026-05-15", "evening", lambda: isW & (hI >= 19) & (hI <= 22), 18.0, "eyni dövrdə ikinci problem, başqa gün hissəsi")
-inject("S4 gecə nasosları", "2026-02-02", "2026-03-19", "night", lambda: isW & night, 12.0, "şaxta dövrünə düşür")
-inject("S5 səhər tezdən erkən start (faylın sonuna qədər)", "2026-10-26", "2026-12-31", "early", lambda: isW & early, 25.0, "faylın son gününə qədər açıq")
-inject("S6 həftəsonu bina gecə rejiminə keçmir (il boyu)", "2026-01-01", "2026-12-31", "nonwork", lambda: ~isW & ~np.isin(dI, [days.index(d) for d in HOL if d.month == 3 and 20 <= d.day <= 27]), 9.0, "kiçik, il boyu")
-inject("S7 Novruzda bina iş günü kimi işləyir", "2026-03-20", "2026-03-27", "nonwork", lambda: ~isW & (hI >= 8) & (hI <= 17), 150.0, "bayram həftəsi")
-inject("S8 qısa kəskin israf (3 gün)", "2026-06-16", "2026-06-18", "work", lambda: whour, 200.0, "cəmi 3 gün")
-inject("S9 faylın ilk günündən qızdırıcılar", "2026-01-05", "2026-01-23", "work", lambda: whour & (dayT[dI] < 6), 45.0, "faylın əvvəlinə yaxın, yalnız soyuq günlər")
-inject("S10 server otağı kondisioneri — bütün gün", "2026-11-16", "2026-11-27", "all", lambda: np.ones(N, bool), 30.0, "24 saat, iş və qeyri-iş saatları birlikdə")
-inject("S11 AHU sabit artıq (isitmədən soyutmaya keçid)", "2026-09-07", "2026-10-09", "work", lambda: whour, 55.0, "mövsüm keçidi")
-load = load + add
-kwh = np.round(load, 2)
-# körpü gün: iş günü kimi, normal dolu bina — israf yoxdur (artıq yuxarıda iş günü sayılıb, çünki HOL-da deyil)
+    truth.append(dict(ad=name, bas=str(dd[0]), son=str(dd[-1]), hisse=PARTN[part], kwh=round(float(v.sum()), 2), neden=why, qrup=groups, saat=int((v > 0).sum())))
+night = (hI >= 23) | (hI <= 4); early = (hI >= 5) & (hI <= 7)
+ramp = np.clip((dI - span("2025-07-07", "2025-07-07")[0]) / 20.0, 0, 1)
+inject("S1 çiller səmərəliliyini itirir (yavaş artır)", "2025-07-07", "2025-08-14", "work", whour, G["cool"] * ramp * 0.16, {"cool": 1}, "başlanğıcı bulanıq; isti dalğası ilə üst-üstə düşür")
+inject("S2 isitmə–soyutma toqquşması (yalnız 12–20 °C)", "2025-04-14", "2025-05-09", "work", whour & (dayT[dI] >= 12) & (dayT[dI] <= 20), 70.0, {"cool": 0.5, "heat": 0.5}, "yalnız mülayim günlərdə")
+inject("S3 axşam işıqları (S2 ilə eyni vaxtda, müstəqil)", "2025-04-21", "2025-05-16", "evening", isW & (hI >= 19) & (hI <= 22), 18.0, {"light": 1}, "eyni dövrdə ikinci problem")
+inject("S4 gecə nasosları", "2025-02-03", "2025-03-19", "night", isW & night, 12.0, {"heat": 1}, "şaxta dövrünə düşür")
+inject("S5 səhər tezdən erkən start (ilin sonuna qədər)", "2025-10-27", "2025-12-31", "early", isW & early, 25.0, {"ahu": 1}, "faylın son gününə qədər")
+novruz = span("2025-03-20", "2025-03-26")
+inject("S6 həftəsonu bina gecə rejiminə keçmir (il boyu)", "2025-01-01", "2025-12-31", "nonwork", ~isW & ~np.isin(dI, novruz), 9.0, {"light": 0.5, "ahu": 0.5}, "kiçik, il boyu")
+inject("S7 Novruzda bina iş günü kimi işləyir", "2025-03-20", "2025-03-26", "nonwork", ~isW & (hI >= 8) & (hI <= 17), 150.0, {"ahu": 0.4, "light": 0.3, "heat": 0.3}, "bayram həftəsi")
+inject("S8 qısa kəskin israf (3 gün)", "2025-06-17", "2025-06-19", "work", whour, 200.0, {"ahu": 1}, "cəmi 3 gün")
+inject("S9 ilin ilk həftələrində qızdırıcılar", "2025-01-06", "2025-01-24", "work", whour & (dayT[dI] < 6), 45.0, {"plug": 1}, "yalnız soyuq günlər")
+inject("S10 server otağı kondisioneri — bütün gün", "2025-11-17", "2025-11-28", "all", np.ones(N, bool), 30.0, {"server": 1}, "24 saat")
+inject("S11 AHU sabit artıq (isitmədən soyutmaya keçid)", "2025-09-08", "2025-10-10", "work", whour, 55.0, {"ahu": 1}, "mövsüm keçidi")
 
-# ---------------- sayğac xətaları ----------------
-meter = []
-def at(d, h): return (dt.date.fromisoformat(d) - D0).days * 24 + h
-for d, h, v in [("2026-03-03", 10, -35.0), ("2026-08-11", 14, -12.5)]:
-    meter.append(dict(nov="mənfi", yer=f"{d} {h:02d}:00", evvel=float(kwh[at(d, h)]), sonra=v)); kwh[at(d, h)] = v
-for h in range(9, 15): kwh[at("2026-04-29", h)] = 0.0
-meter.append(dict(nov="sıfır (6 saat)", yer="2026-04-29 09–14"))
-v0 = kwh[at("2026-06-10", 6)]
-for h in range(6, 17): kwh[at("2026-06-10", h)] = v0
-meter.append(dict(nov="donmuş sayğac (11 saat)", yer="2026-06-10 06–16"))
-for d, h, x in [("2026-02-17", 11, 5), ("2026-09-22", 3, 7), ("2026-12-01", 15, 5)]:
-    meter.append(dict(nov="tək sıçrayış", yer=f"{d} {h:02d}:00", x=x)); kwh[at(d, h)] = round(kwh[at(d, h)] * x, 2)
-for h in range(24): kwh[at("2026-01-27", h)] = round(kwh[at("2026-01-27", h)] * 1000, 0)
-meter.append(dict(nov="Vt·saat günü (×1000)", yer="2026-01-27"))
-t_err = temp.copy()
-for h in range(30): t_err[at("2026-08-03", 0) + h] = np.nan          # sensor kəsintisi
-meter.append(dict(nov="temperatur boş (30 saat)", yer="2026-08-03 00:00 – 08-04 05:00"))
-tv = t_err[at("2026-11-02", 0)]
-for h in range(20): t_err[at("2026-11-02", 0) + h] = tv
-meter.append(dict(nov="temperatur donub (20 saat)", yer="2026-11-02"))
-occ_err = occ.copy(); occ_err[at("2026-03-17", 10)] = 99999
-meter.append(dict(nov="adam sayı xətası", yer="2026-03-17 10:00"))
+tot_g = {k: G[k] + add[k] for k in G}
+kwh = np.round(sum(tot_g.values()) + rng.normal(0, 0.6, N), 2)
+waste = sum(add.values())
 
-# ---------------- Excel (təşkilatçı quruluşu + format tələləri) ----------------
-wb = openpyxl.Workbook(); ws = wb.active; ws.title = "Dataset"
-ws.append(["HAKATON ÜÇÜN ENERJİ İSTEHLAKI DATASETİ (2026)"]); ws["A1"].font = Font(bold=True)
-ws.append(["Obyektin adı:", "S binası — inzibati bina (Bakı)", None, None, "Obyektin təyinatı:", "İnzibati / dövlət binası"])
-ws.append(["Obyektin sahəsi (m²):", 21400, None, None, "İşçi sayı:", "1500 (ştat) / qeyri-iş günləri növbətçi heyət (2–6 nəfər)"])
-ws.append(["İş günləri:", "Bazar ertəsi – cümə (binanın iş təqviminə görə qeyri-iş günləri istisna)", None, None, "İş saatları:", "08:00 - 18:00"])
-ws.append(["Məlumatların əhatə etdiyi dövr:", "2026-01-01 / 2026-12-31 (12 ay / 1 illik)", None, None, "Məlumat intervalı:", "1 saatlıq "])
-ws.append(["Əsas enerji istehlak edən sistem və avadanlıqlar:", "Mərkəzi çiller/VRF soyutma, qazanxana ilə isitmə, işıqlandırma, AHU ventilyasiyası, liftlər, server otağı"])
-ws.append(['Qeyd: "Saat" sütunu saatlıq intervalın başlanğıcını göstərir (məs., 08:00 = 08:00–08:59).'])
-ws.append([]); ws.append(["ENERJİ İSTEHLAKI MƏLUMATLARI"])
-ws.append(["Tarix", "Saat", "Elektrik enerjisi sərfiyyatı (kVt·saat)", "İş / qeyri-iş günü", "İş / qeyri-iş saatı", "Xarici temperatur (°C)", "İşçi / istifadəçi sayı (mövcuddursa)", "Qeyd (mövcuddursa)"])
-skip_day = at("2026-10-13", 0)                       # itmiş gün
-dup = set(range(at("2026-07-07", 9), at("2026-07-07", 12)))
-notes = {at("2026-04-29", 9): "rabitə kəsintisi", at("2026-06-10", 6): "sayğac yoxlanılır", at("2026-09-01", 0): "sayğac dəyişdirildi"}
+# ---------------- Dataset (şablonun özü kopyalanır, yalnız dəyərlər dəyişir) ----------------
+fd = os.path.join(OUT, "Dataset_2025_SILVA.xlsx"); shutil.copy(TPL_D, fd)
+wb = openpyxl.load_workbook(fd); ws = wb.active
+ws["B2"] = "S binası — inzibati bina (Bakı)"
 for i in range(N):
-    if skip_day <= i < skip_day + 24: continue
-    t = ts[i]; d = t.date()
-    dcell = t.strftime("%Y-%m-%d") if i % 7 else dt.datetime(d.year, d.month, d.day)       # bəzən Excel tarixi
-    hcell = f"{t.hour}:00" if (i % 11 == 0) else (dt.time(t.hour) if i % 13 == 0 else f"{t.hour:02d}:00")
-    kv = kwh[i]; kcell = (f"{kv:.1f}".replace(".", ",")) if i % 97 == 0 else float(kv)            # bəzən vergüllü mətn
-    wd = "İş günü" if isW[i] else "Qeyri-iş günü"
-    wh = ("İş saatı" if whour[i] else "Qeyri-iş saatı") if isW[i] else "Qeyri-iş günü"
-    tc = None if np.isnan(t_err[i]) else round(float(t_err[i]), 1)
-    row = [dcell, hcell, kcell, wd, wh, tc, int(occ_err[i]), notes.get(i)]
-    ws.append(row)
-    if i in dup: ws.append(row)
-    if i == at("2026-05-04", 23): ws.append([])                                               # data arasında boş sətir
-ws.append(["CƏMİ", None, round(float(np.nansum([k for k in kwh if k > 0 and k < 5000])), 1)])
-os.makedirs(OUT, exist_ok=True)
-wb.save(os.path.join(OUT, "Silva_2026.xlsx"))
+    r = H0 + i
+    ws.cell(r, 3).value = float(kwh[i]); ws.cell(r, 6).value = round(float(temp[i]), 1); ws.cell(r, 7).value = int(occ[i])
+wb.save(fd)
+
+# ---------------- Avadanlıq faylı (6 qrup; cəmi = saatlıq cəm) ----------------
+order = [("cool", "Mərkəzi çiller və VRF soyutma"), ("ahu", "AHU ventilyasiyası və VAV"), ("heat", "Mərkəzi isitmə: qazanxana və nasoslar"),
+         ("plug", "Fərdi elektrik qızdırıcıları və rozetkalar"), ("light", "İşıqlandırma, liftlər və İT avadanlıqları"), ("server", "Server otağının dəqiq kondisionerləri")]
+total = round(float(kwh.sum()), 2)
+raw = np.array([tot_g[k].sum() for k, _ in order]); vals = np.round(raw / raw.sum() * total, 2); vals[-1] = round(total - vals[:-1].sum(), 2)
+fe = os.path.join(OUT, "Avadanliqlar_Uzre_Illik_Istehlak_2025_SILVA.xlsx"); shutil.copy(TPL_E, fe)
+we = openpyxl.load_workbook(fe); se = we.active
+assert se["A5"].value == order[0][1] and se["A11"].value == "CƏMİ"
+for j, (_, name) in enumerate(order):
+    se.cell(5 + j, 1).value = name; se.cell(5 + j, 2).value = float(vals[j]); se.cell(5 + j, 3).value = round(100 * vals[j] / total, 1)
+se["B11"] = total; se["C11"] = 100
+we.save(fe)
+
+# ---------------- cavab açarı ----------------
 with open(os.path.join(OUT, "silva_heqiqet.csv"), "w", encoding="utf-8") as f:
     f.write("ad,bas,son,hisse,kwh\n")
     for t in truth: f.write(f"{t['ad'].replace(',', ';')},{t['bas']},{t['son']},{t['hisse']},{t['kwh']}\n")
-json.dump(dict(seed=SEED, il=Y, israflar=truth, sayqac_xetalari=meter,
-               tələlər=["isti dalğası 2026-07-18..31 (+6 °C)", "şaxta 2026-01-26..02-04 (−8 °C)", "uzaqdan iş həftəsi 2026-12-21..25 (320 nəfər)",
-                        "körpü gün 2026-05-29 (iş günü, dolu)", "IT yükü il boyu yavaş artır (israf deyil)"],
-               format=["2026-cı il", "tarix: mətn və Excel tarixi qarışıq", "saat: '8:00', '08:00', vaxt obyekti", "hər 97-ci enerji dəyəri vergüllü mətn",
-                       "Qeyd sütununda yazılar", "2026-05-04-dən sonra boş sətir", "sonda CƏMİ sətri", "2026-10-13 yoxdur", "2026-07-07 09–11 iki dəfə"],
-               illik_kwh=round(float(load.sum()), 1), israf_cemi=round(float(add.sum()), 1)),
+json.dump(dict(seed=SEED, israflar=truth, israf_cemi=round(float(waste.sum()), 1), illik_kwh=total,
+               avadanliq={name: float(vals[j]) for j, (_, name) in enumerate(order)},
+               avadanliq_israf={name: round(float(add[k].sum()), 1) for k, name in order},
+               telelər=["isti dalğası 2025-07-18..31 (+6 °C)", "şaxta 2025-01-27..02-05 (−8 °C)", "az adamlı iş həftəsi 2025-12-22..26", "IT yükü il boyu yavaş artır"]),
           open(os.path.join(OUT, "silva_acar.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print(f"Silva: {len(truth)} israf = {add.sum():,.0f} kVt·saat ({100 * add.sum() / load.sum():.1f}%), illik {load.sum():,.0f}")
+print(f"Silva: {len(truth)} israf = {waste.sum():,.0f} kVt·saat ({100 * waste.sum() / total:.1f}%), illik {total:,.0f}")
 for t in truth: print(f"  {t['ad']:<52} {t['bas']}..{t['son']} {t['hisse']:<14} {t['kwh']:>9,.0f}")

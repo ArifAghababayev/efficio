@@ -3,7 +3,7 @@
 `tests/silva/make_silva.py` təşkilatçıların quruluşunda (pasport sətirləri, eyni sütunlar) fiziki modeldən bina yaradır. Model heç bir detektordan asılı deyil. Binaya 11 israf, 11 sayğac xətası, 5 tələ və 9 format tələsi gizlədilir. Cavab açarı ayrıca fayllardadır (`silva_heqiqet.csv`, `silva_acar.json`).
 
 ```
-python tests/silva/make_silva.py OUT 7                       # fayl + cavab açarı
+python tests/silva/make_silva.py Dataset_2025_ENERGY_AI_HACKATHON_v2.xlsx Avadanliqlar_Uzre_Illik_Istehlak_2025_v2.xlsx OUT 7
 python tests/silva/ui_audit.py dashboard/index.html OUT/Silva_2026.xlsx out.json   # bütün səhifələr, xəta axtarışı
 python tests/silva/score.py findings.json OUT/silva_heqiqet.csv                    # texniki tapşırığın qaydası ilə bal
 ```
@@ -51,3 +51,16 @@ Bütün sayğac xətaları tapıldı və düzəldildi. Format tələlərinin ham
 3. **"Bütün gün" sətri yox idi.** İş saatları, gecə və ən az bir başqa iş saatından kənar hissə eyni günlərdə (±3 gün) oxşar güclə (0,5…2 ×) artırsa, onlar bir "bütün gün" tapıntısında birləşir.
 
 2025 faylının nəticəsi dəyişmədi: 95 164,36, 7 dövr. Sintetik fayl da dəyişmədi: 35 270,09. TEST v4: 118 935,72 kVt·saat, 25 sətir (texniki tapşırığın limiti).
+
+## Yeni forma (6 dekabr, axşam)
+
+Silva indi təşkilatçıların iki faylının **eyni formasındadır**: şablonların özü kopyalanır (pasport, başlıq üslubu, sütun enləri, 2025 iş təqvimi, iş saatı sütunu), yalnız enerji, temperatur və adam sayı dəyişir; avadanlıq faylında 6 qrupun payı şablondakına yaxındır və cəmi saatlıq cəmə bərabərdir. Çətinlik yalnız məzmundadır (sayğac və format xətası yoxdur — onlar `tests/juri/` və tələ paketindədir).
+
+| Seed 7 | Nəticə |
+|---|---|
+| Tapılan israf | 10 / 11 |
+| ±30% daxilində | 9 |
+| Yalançı sətir | 0 |
+| Tapılmayan | S1: temperaturla yavaş artan çiller (11 325 kVt·saat) — isti dalğası ilə üst-üstə düşür |
+| ±30%-dən kənar | S5 erkən start +32% |
+| Dashboard: 74 görünüş | 0 xəta |

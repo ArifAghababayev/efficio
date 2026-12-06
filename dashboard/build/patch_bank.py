@@ -29,6 +29,10 @@ for p in sys.argv[1:]:
     i = s.index('p_flow: "', s.index('p_flow: "How the waste was found"') + 10)
     s = s[:i] + 's_flowmap: "16 шагов", s_bank: "Копилка: по дням", ' + s[i:]
     s = rep(s, "function pFlow(P) {", JS + "\nfunction pFlow(P) {\n  if (S.sub === 1) return pBank(P);")
+    # silinmiş səhifə (məs. yadda qalan "sim") açılmasın — naməlum səhifə → İcmal
+    s = rep(s, "  ({ overview: pOverview,", "  (({ overview: pOverview,")
+    s = rep(s, "})[S.page](P);", "})[S.page] || ((S.page = \"overview\"), pOverview))(P);")
+    s = rep(s, "function render() {", "function render() {\n  if (S.page !== \"settings\" && !PAGES.some(([k]) => k === S.page)) { S.page = \"overview\"; S.sub = 0; }")
     k = s.index("</style>"); s = s[:k] + CSS + s[k:]
     open(p, "w", encoding="utf-8").write(s)
 print("ok")

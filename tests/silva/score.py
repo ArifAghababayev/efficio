@@ -17,15 +17,25 @@ def load_truth(p):
         c = l.split(","); out.append(dict(ad=c[0], start=c[1], end=c[2], part=c[3], kwh=float(c[4])))
     return out
 def score(found, truth):
+    """Hər sətir yalnız bir həqiqi israfa yazılır: günün hissəsi eyni, dövrlər kəsişir, sətir israfdan 2 dəfədən çox
+    uzun deyil; bir neçə uyğun israf varsa — dövrləri ən çox üst-üstə düşənə. Sonra hər israf üçün sətirlər toplanır."""
     for f in found: f["part"] = PART.get(f["part"], f["part"])
-    used, rows = set(), []
-    for t in truth:
-        L = (d(t["end"]) - d(t["start"])).days + 1
-        m = [i for i, f in enumerate(found) if f["part"] == t["part"] and d(f["start"]) <= d(t["end"]) and d(f["end"]) >= d(t["start"])
-             and (d(f["end"]) - d(f["start"])).days + 1 <= 2 * L]
-        k = sum(found[i]["kwh"] for i in m); used |= set(m)
+    L = lambda a, b: (d(b) - d(a)).days + 1
+    owner = {}
+    for i, f in enumerate(found):
+        best = None
+        for j, t in enumerate(truth):
+            if f["part"] != t["part"] or d(f["start"]) > d(t["end"]) or d(f["end"]) < d(t["start"]) or L(f["start"], f["end"]) > 2 * L(t["start"], t["end"]):
+                continue
+            ov = (min(d(f["end"]), d(t["end"])) - max(d(f["start"]), d(t["start"]))).days + 1
+            q = ov / max(L(f["start"], f["end"]), L(t["start"], t["end"]))
+            if best is None or q > best[0]: best = (q, j)
+        if best: owner[i] = best[1]
+    rows = []
+    for j, t in enumerate(truth):
+        m = [i for i, o in owner.items() if o == j]; k = sum(found[i]["kwh"] for i in m)
         rows.append(dict(t, hit=bool(m), found=round(k, 1), err=round(100 * (k / t["kwh"] - 1), 1) if m else None, ok30=bool(m) and abs(k / t["kwh"] - 1) <= 0.3, rows=len(m)))
-    fp = [f for i, f in enumerate(found) if i not in used]
+    fp = [f for i, f in enumerate(found) if i not in owner]
     return rows, fp
 if __name__ == "__main__":
     found = json.load(open(sys.argv[1], encoding="utf-8")); truth = load_truth(sys.argv[2])

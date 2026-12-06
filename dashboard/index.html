@@ -331,28 +331,6 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .zr-b{font:600 11px var(--ui);padding:3px 9px;border-radius:999px;letter-spacing:.02em}.zr-b.ok{background:#E3F2EA;color:#1C7A4E}.zr-b.part{background:#FDF3D6;color:#8A6400}.zr-b.des{background:#ECEFF2;color:#56636F}
 .zr-sum{display:flex;gap:8px;margin:12px 0 6px}.zr-w{margin:6px 0 3px;color:var(--ink2)}.zr a{color:var(--petrol2)}
 
-.sm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.sm-k .small{margin-top:4px}
-.sm-main{grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);align-items:start}.sm-main>.card:first-child{position:sticky;top:12px}
-.sm-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:14px}.sm-ctl input[type=range]{flex:1;min-width:260px}.sm-ctl select{border:1px solid var(--line);border-radius:8px;padding:3px 6px;font:13px var(--ui)}
-.sm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:8px}.sm-bar .sp{flex:1}
-.sm-sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}.sm-sw input{display:none}
-.sm-sw i{width:34px;height:19px;border-radius:999px;background:var(--line);position:relative;transition:.2s}.sm-sw i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
-.sm-sw input:checked+i::after{left:17px}.sm-sw input:checked+i.fix{background:var(--petrol2)}.sm-sw input:checked+i.nofix{background:var(--waste)}.sm-sw input:checked+i.act{background:var(--ink)}
-.sm-svg{width:100%;height:auto;display:block;margin:4px 0 6px}.sm-svg text{font:11px var(--ui)}
-.sm-grid{stroke:var(--line);stroke-width:1}.sm-ax{fill:var(--ink3)}.sm-lab{fill:var(--ink3);font-weight:600;letter-spacing:.08em}
-.sm-train{fill:rgba(11,59,79,.04)}.sm-split{stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:4 4}
-.sm-hist{fill:none;stroke:#9AA7B0;stroke-width:1.3}.sm-band{fill:rgba(46,158,107,.12);stroke:none}
-.sm-fix{fill:none;stroke:var(--petrol2);stroke-width:2}.sm-nofix{fill:none;stroke:var(--waste);stroke-width:2;stroke-dasharray:6 4}.sm-act{fill:none;stroke:var(--ink);stroke-width:1.8}
-.sm-wa{fill:rgba(210,69,46,.28);stroke:none}.sm-cur{stroke:var(--volt);stroke-width:2}.sm-mk line{stroke:var(--waste);stroke-width:1;stroke-dasharray:2 3;opacity:.7}.sm-mk path{fill:var(--waste)}.sm-mk text{fill:var(--waste);font-weight:700;font-size:10px}
-.sm-feed{max-height:560px;overflow:auto}.sm-msg{border:1px solid var(--line);border-left:4px solid var(--waste);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.5;background:#fff}
-.sm-msg.flash{animation:smfl 1.2s ease-out}@keyframes smfl{0%{background:#FDF3D6}100%{background:#fff}}
-.sm-mh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink3)}.sm-mh b{color:var(--ink);font-family:var(--mono)}.sm-to{margin-left:auto}.sm-msg p{margin:6px 0}
-.sm-rep{font-size:12px;color:var(--ink2)}.sm-rep.new{color:var(--waste);font-weight:600}.sm-res{font-size:12px;color:var(--ink3);border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
-.sm-unc{fill:rgba(154,167,176,.18)}.sm-uncl{display:inline-block;width:12px;height:10px;background:rgba(154,167,176,.35);vertical-align:middle}
-.sm-rt line{stroke:var(--petrol2);stroke-width:1.5}.sm-rt text{fill:var(--petrol2);font-size:11px}
-.sm-prog{height:6px;border-radius:3px;background:var(--line);margin-top:14px;overflow:hidden}.sm-prog i{display:block;height:100%;background:var(--petrol2);transition:width .3s}
-@media (max-width:1100px){.sm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sm-main{grid-template-columns:1fr}}
-
 .bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bk-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:12.5px var(--ui);cursor:pointer}.bk-chip b{font-family:var(--mono)}.bk-chip.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
 .bk-main{grid-template-columns:minmax(260px,330px) minmax(0,1fr);align-items:start}
 .bk-jar{width:190px;display:block;margin:0 auto}.bk-glass{fill:rgba(230,240,244,.35);stroke:#9AB3BE;stroke-width:3}.bk-lid{fill:#9AB3BE}.bk-fill{fill:rgba(210,69,46,.22);transition:y .4s}.bk-coin{fill:#E3B341;stroke:#B98A1E;stroke-width:1}.bk-pct{font:700 15px var(--ui);fill:#22313A}
@@ -374,7 +352,7 @@ const I18N = {
     tagline: "Binalar üçün enerji intellekti", login_title: "Xoş gəldiniz", login_sub: "Enerji menecerinin iş masası. İsrafı görünən edir, sahibinə çatdırır, qənaəti sübut edir.",
     user: "İstifadəçi", pass: "Şifrə", enter: "Daxil ol", demo_enter: "Demo ilə daxil ol", login_hint: "Şifrə yalnız bu kompüterdə, şifrələnmiş (SHA-256) saxlanılır.", reg_title: "Hesabınızı yaradın", reg_sub: "İlk dəfə: öz istifadəçi adınızı və şifrənizi seçin.", pass2: "Şifrəni təkrarlayın", reg_btn: "Hesab yarat", reg_err_len: "Şifrə ən azı 6 simvol olmalıdır", reg_err_match: "Şifrələr eyni deyil", reg_err_user: "İstifadəçi adını yazın", set_pass: "Şifrəni dəyiş", set_pass_ok: "Şifrə dəyişdi", login_err: "İstifadəçi və ya şifrə yanlışdır",
     offline_badge: "Tam oflayn · data kompüterdən çıxmır",
-    p_overview: "İcmal", p_receipts: "İsraf qəbzləri", p_diag: "Diaqnoz", p_sim: "Simulyasiya", p_equipment: "Avadanlıq", p_zones: "Zonalar", p_reports: "Hesabatlar", p_data: "Data", p_flow: "İsraf necə tapıldı", s_flowmap: "16 addım", s_bank: "Kumbara: gün-gün", p_clean: "Təmizləmə", s_meter: "Sayğac yoxlaması", s_self: "Qaydanın özünü təmizləməsi", s_g14: "Model keyfiyyəti (ASHRAE G14)", p_settings: "Ayarlar",
+    p_overview: "İcmal", p_receipts: "İsraf qəbzləri", p_diag: "Diaqnoz", p_equipment: "Avadanlıq", p_zones: "Zonalar", p_reports: "Hesabatlar", p_data: "Data", p_flow: "İsraf necə tapıldı", s_flowmap: "16 addım", s_bank: "Kumbara: gün-gün", p_clean: "Təmizləmə", s_meter: "Sayğac yoxlaması", s_self: "Qaydanın özünü təmizləməsi", s_g14: "Model keyfiyyəti (ASHRAE G14)", p_settings: "Ayarlar",
     s_pulse: "Baxış", s_twin: "Enerji əkizi", s_months: "Aylar", s_open: "Açıq", s_closed: "Bağlanmış", s_owners: "Sahiblər", s_groups: "Qruplar", s_finger: "Barmaq izləri", s_sched: "Qrafiklər",
     s_map: "Open space xəritəsi", s_duty: "Növbətçi zonası", s_rules: "Qaydalar", s_files: "Fayllar", s_eis: "EİS hesabatı", s_method: "Metodologiya", s_upload: "Yüklə", s_columns: "Sütunlar", s_quality: "Keyfiyyət",
     k_total: "İllik istehlak", k_waste: "Aşkarlanan israf", k_money: "İtirilən məbləğ", k_open: "Açıq israflar", of_total: "ümumi istehlakın", co2: "CO₂", per_year: "il", findings_n: "tapıntı",
@@ -449,7 +427,7 @@ const I18N = {
     tagline: "Building Energy Intelligence", login_title: "Welcome back", login_sub: "The energy manager's desk. It makes waste visible, routes it to an owner and proves the savings.",
     user: "Username", pass: "Password", enter: "Sign in", demo_enter: "Enter with demo", login_hint: "The password is stored only on this computer, hashed (SHA-256).", reg_title: "Create your account", reg_sub: "First time: choose your own username and password.", pass2: "Repeat password", reg_btn: "Create account", reg_err_len: "Password must be at least 6 characters", reg_err_match: "Passwords do not match", reg_err_user: "Enter a username", set_pass: "Change password", set_pass_ok: "Password changed", login_err: "Wrong username or password",
     offline_badge: "Fully offline · data never leaves this computer",
-    p_overview: "Overview", p_receipts: "Waste receipts", p_diag: "Diagnosis", p_sim: "Simulation", p_equipment: "Equipment", p_zones: "Zones", p_reports: "Reports", p_data: "Data", p_flow: "How the waste was found", s_flowmap: "16 steps", s_bank: "The jar: day by day", p_clean: "Cleaning", s_meter: "Meter checks", s_self: "Rule self-cleaning", s_g14: "Model quality (ASHRAE G14)", p_settings: "Settings",
+    p_overview: "Overview", p_receipts: "Waste receipts", p_diag: "Diagnosis", p_equipment: "Equipment", p_zones: "Zones", p_reports: "Reports", p_data: "Data", p_flow: "How the waste was found", s_flowmap: "16 steps", s_bank: "The jar: day by day", p_clean: "Cleaning", s_meter: "Meter checks", s_self: "Rule self-cleaning", s_g14: "Model quality (ASHRAE G14)", p_settings: "Settings",
     s_pulse: "At a glance", s_twin: "Energy twin", s_months: "Months", s_open: "Open", s_closed: "Closed", s_owners: "Owners", s_groups: "Groups", s_finger: "Fingerprints", s_sched: "Schedules",
     s_map: "Open-space map", s_duty: "Duty zone", s_rules: "Rules", s_files: "Files", s_eis: "EIS report", s_method: "Method", s_upload: "Upload", s_columns: "Columns", s_quality: "Quality",
     k_total: "Annual consumption", k_waste: "Detected waste", k_money: "Money lost", k_open: "Open issues", of_total: "of total use", co2: "CO₂", per_year: "yr", findings_n: "findings",
@@ -523,7 +501,7 @@ const I18N = {
     tagline: "Энергетический интеллект зданий", login_title: "Добро пожаловать", login_sub: "Рабочий стол энергоменеджера. Делает потери видимыми, передаёт их ответственному и доказывает экономию.",
     user: "Пользователь", pass: "Пароль", enter: "Войти", demo_enter: "Войти в демо", login_hint: "Пароль хранится только на этом компьютере в виде хэша (SHA-256).", reg_title: "Создайте учётную запись", reg_sub: "Впервые: выберите своё имя пользователя и пароль.", pass2: "Повторите пароль", reg_btn: "Создать", reg_err_len: "Пароль — минимум 6 символов", reg_err_match: "Пароли не совпадают", reg_err_user: "Введите имя пользователя", set_pass: "Сменить пароль", set_pass_ok: "Пароль изменён", login_err: "Неверный пользователь или пароль",
     offline_badge: "Полностью офлайн · данные не покидают компьютер",
-    p_overview: "Обзор", p_receipts: "Квитанции потерь", p_diag: "Диагностика", p_sim: "Симуляция", p_equipment: "Оборудование", p_zones: "Зоны", p_reports: "Отчёты", p_data: "Данные", s_flowmap: "16 шагов", s_bank: "Копилка: по дням", p_flow: "Как найдены потери", p_clean: "Очистка", s_meter: "Проверка счётчика", s_self: "Самоочистка правила", s_g14: "Качество модели (ASHRAE G14)", p_settings: "Настройки",
+    p_overview: "Обзор", p_receipts: "Квитанции потерь", p_diag: "Диагностика", p_equipment: "Оборудование", p_zones: "Зоны", p_reports: "Отчёты", p_data: "Данные", s_flowmap: "16 шагов", s_bank: "Копилка: по дням", p_flow: "Как найдены потери", p_clean: "Очистка", s_meter: "Проверка счётчика", s_self: "Самоочистка правила", s_g14: "Качество модели (ASHRAE G14)", p_settings: "Настройки",
     s_pulse: "Сводка", s_twin: "Энергодвойник", s_months: "Месяцы", s_open: "Открытые", s_closed: "Закрытые", s_owners: "Ответственные", s_groups: "Группы", s_finger: "Отпечатки", s_sched: "Графики",
     s_map: "Карта open space", s_duty: "Зона дежурных", s_rules: "Правила", s_files: "Файлы", s_eis: "Отчёт EİS", s_method: "Методология", s_upload: "Загрузка", s_columns: "Столбцы", s_quality: "Качество",
     k_total: "Годовое потребление", k_waste: "Выявленные потери", k_money: "Потерянная сумма", k_open: "Открытые потери", of_total: "от общего", co2: "CO₂", per_year: "год", findings_n: "находок",
@@ -1779,7 +1757,6 @@ const saveCfg = () => LS.set("cfg", S.cfg);
 const ICON = {
   overview: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   receipts: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
-  sim: '<path d="M3 20h18"/><path d="M5 16l4-5 3 3 4-6 3 4"/><path d="M15 4h4v4" stroke-dasharray="2 2"/>',
   diag: '<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/>',
   equipment: '<rect x="3" y="7" width="7" height="13" rx="1.5"/><rect x="14" y="3" width="7" height="17" rx="1.5"/><path d="M6.5 11v1M17.5 7v1"/>',
   zones: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h10M13 3v18M13 8h8"/>',
@@ -2007,7 +1984,6 @@ const PAGES = [
   ["flow", ["s_flowmap", "s_bank"]],
   ["receipts", ["s_open", "s_closed", "s_owners"]],
   ["diag", []],
-  ["sim", []],
   ["equipment", ["s_groups", "s_finger", "s_sched"]],
   ["zones", ["s_map", "s_duty", "s_rules"]],
   ["reports", ["s_files", "s_eis", "s_method"]],
@@ -2022,6 +1998,7 @@ function lightState() {
   return R.findings.some(isOpen) ? "y" : "g";
 }
 function render() {
+  if (S.page !== "settings" && !PAGES.some(([k]) => k === S.page)) { S.page = "overview"; S.sub = 0; }
   const t = L(), R = S.R, app = $("#app");
   document.documentElement.lang = S.lang;
   const openN = R.findings.filter(isOpen).length;
@@ -2041,7 +2018,7 @@ function render() {
   app.querySelectorAll(".subs button").forEach((b) => (b.onclick = () => { S.sub = +b.dataset.s; S.zoom = null; render(); }));
   app.querySelectorAll(".top .lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; LS.set("lang", S.lang); render(); if ($("#chat")) openChat(true); }));
   const P = $("#page");
-  ({ overview: pOverview, receipts: pReceipts, diag: pDiag, sim: pSim, equipment: pEquipment, zones: pZones, reports: pReports, flow: pFlow, clean: pClean, data: pData, settings: pSettings })[S.page](P);
+  (({ overview: pOverview, receipts: pReceipts, diag: pDiag, equipment: pEquipment, zones: pZones, reports: pReports, flow: pFlow, clean: pClean, data: pData, settings: pSettings })[S.page] || ((S.page = "overview"), pOverview))(P);
 }
 
 
@@ -3529,386 +3506,6 @@ function pDiag(P) {
 function t_part(p) { const az = { work: "iş saatları", nonwork: "qeyri-iş günü", night: "gecə", early: "səhər tezdən", evening: "axşam", all: "bütün gün" }, en = { work: "work hours", nonwork: "non-work day", night: "night", early: "early morning", evening: "evening", all: "all day" }; return (S.lang === "az" ? az : en)[p] || p; }
 
 try { Store.get("dxmemo").then((v) => { if (Array.isArray(v)) DX_MEMO = v; }); } catch (e) {}
-/* ===================== Sim: öyrən → proqnozlaşdır → canlı xəbərdarlıq =====================
-   DOM-suz, təmiz funksiyalar (brauzerdə və Node-da işləyir). Giriş: Engine.analyze(rows, eq, {…, trainEnd}).
-   1. Öyrənmə: trainEnd-dən əvvəlki günlərdə əsas qayda israfı tapır (R.findings).
-   2. Proqnoz, iki ssenari:
-      • "düzəldilsə"  — yalnız keçmişin təmiz əkiz saatlarından norma (R.rows[i].exp);
-      • "düzəldilməsə" — norma + öyrənmə dövründə tapılan israfların EYNİ ŞƏRAİTDƏ təkrarı:
-        temperaturdan asılı israf (çiller, AHU, toqquşma, qızdırıcı) eyni gün hissəsində və eyni temperatur
-        aralığında, il boyu təkrarlanan israf isə həmin gün hissəsinin bütün saatlarında. Birdəfəlik
-        (temperaturdan asılı olmayan, təkrarlanmayan) israf proqnoza salınmır.
-   3. Canlı xəbərdarlıq: proqnoz dövrü gün-gün oynadılır; hər analiz vahidində (gün hissəsi × doluluq)
-      günlük orta fərq (faktiki − norma) əsas qaydanın EYNİ CUSUM-u ilə izlənir (k = ½·8%·norma, h = 3σ + k,
-      σ yalnız öyrənmə dövründən). Tək dalğalanma xəbərdarlıq yaratmır; cəm həddi keçəndə bir xəbərdarlıq
-      gedir; problem açıq qaldıqca təkrar mesaj getmir; 3 normal gündən sonra bağlanır. */
-const Sim = (() => {
-  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
-  const median = (a) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m]); };
-  const corr = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0; for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; } return b > 0 && c > 0 ? a / Math.sqrt(b * c) : 0; };
-  const robust = (a) => { const m = median(a); const mad = median(a.map((v) => Math.abs(v - m))); return mad > 0 ? 1.4826 * mad : Math.sqrt(mean(a.map((v) => (v - mean(a)) ** 2))); };
-  const dayNum = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
-  const TEMP_TYPES = new Set(["chiller", "ahu", "clash", "heaters", "hvac"]);
-  // tip → Diaqnoz bazasındakı (fault_db.js) ilkin namizədlər
-  const CANDIDATES = { chiller: ["chiller_seq", "chiller_sp", "chiller_degr"], ahu: ["ahu_fan", "economizer", "ahu_empty"], clash: ["clash", "pumps"], heaters: ["heaters", "boiler_night"],
-    hvac: ["chiller_sp", "clash"], base: ["ahu_fan", "plugs"], nonwork: ["holiday", "lights", "plugs"], night: ["sched_off", "lights", "plugs"], evening: ["sched_off", "lights"], early: ["sched_off", "setback"] };
-  const OWNER = { work: "hvac", night: "facility", early: "hvac", evening: "facility", nonwork: "facility" };
-
-  /** Xəbərdarlığın tipi — əsas qaydanın finding.type məntiqinin eynisi. */
-  function typeOf(part, tMean, prop, R) {
-    if (part !== "work") return part;
-    if (!R.hasT) return prop > 0.5 ? "hvac" : "base";
-    if (tMean > R.TC && prop > 0.5) return "chiller";
-    if (tMean > R.TC) return "ahu";
-    if (tMean >= R.TH) return "clash";
-    return "heaters";
-  }
-
-  /** Şərait əhatəsi: proqnoz saatının şəraiti (doluluq qrupu + saat, temperatur ±covW) öyrənmə dövründə görünübmü?
-      Görünməyibsə norma ekstrapolyasiyadır — həmin saatlar xəbərdarlığa və dəqiqliyə daxil edilmir ("hələ öyrənilir"). */
-  function coverage(R, covW) {
-    const rows = R.rows, n = rows.length, cov = new Uint8Array(n).fill(1);
-    if (!R.hasT) return cov;
-    const key = (r) => (r.cls === "empty" ? "E|" + r.part : r.cls + "|" + r.hk), g = new Map();
-    rows.forEach((r, i) => { if (!R.inTrain[i]) return; const k = key(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r.te); });
-    for (const v of g.values()) v.sort((a, b) => a - b);
-    rows.forEach((r, i) => {
-      if (R.inTrain[i]) return; const v = g.get(key(r)); if (!v) { cov[i] = 0; return; }
-      let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < r.te - covW) lo = m + 1; else hi = m; }
-      cov[i] = lo < v.length && v[lo] <= r.te + covW ? 1 : 0;
-    });
-    return cov;
-  }
-
-  /** "Düzəldilməsə" ssenarisi: hər proqnoz saatı üçün gözlənilən təkrar israf (kVt·saat). */
-  function projection(R) {
-    const rows = R.rows, n = rows.length, proj = new Float64Array(n), src = new Array(n).fill(null), rules = [];
-    for (const f of R.findings) {
-      const units = new Set(f.trace.units), dayT = new Map();
-      for (const i of f.idx) dayT.set(rows[i].day, rows[i].tday);
-      const tv = [...dayT.values()], lo = Math.min(...tv) - 0.5, hi = Math.max(...tv) + 0.5;
-      // saat üzrə tipik artıq (mediana görə — tək kəskin gün təkrara şişirdilməsin)
-      const byH = Array.from({ length: 24 }, () => []);
-      for (const i of f.idx) byH[rows[i].h].push(rows[i].res);
-      const exH = byH.map((v) => (v.length ? Math.max(0, median(v)) : 0));
-      const mode = f.recurring ? "always" : TEMP_TYPES.has(f.type) ? "temp" : "once";
-      rules.push({ id: f.id, type: f.type, part: f.part, mode, lo, hi, units: [...units], kw: mean(exH.filter((v) => v > 0)) });
-      if (mode === "once") continue;
-      for (let i = 0; i < n; i++) {
-        if (R.inTrain[i]) continue;
-        const r = rows[i]; if (!units.has(r.unit)) continue;
-        if (mode === "temp" && (r.tday < lo || r.tday > hi)) continue;
-        if (exH[r.h] > proj[i]) { proj[i] = exH[r.h]; src[i] = f.id; }
-      }
-    }
-    return { proj, src, rules };
-  }
-
-  /** Proqnoz dövründə canlı CUSUM xəbərdarlıqları. opt.respDays: xəbərdarlıqdan neçə gün sonra düzəldilir. */
-  function alerts(R, proj, opt, src, LV) {
-    const rows = R.rows, RULE = R.rule, resp = opt.respDays, cov = LV.cov, EXP = LV.exp, RES = LV.res;
-    // illik istehlak (öyrənmə dövründən illəşdirilmiş) — əsas qaydanın "ən az 0,02%" həcm testi üçün
-    let tk = 0; const td = new Set(); rows.forEach((r, i) => { if (R.inTrain[i]) { tk += r.kwh; td.add(r.day); } });
-    const minKwh = RULE.minShare * tk * 365 / Math.max(1, td.size);
-    const byUnit = new Map();
-    rows.forEach((r, i) => { if (R.inTrain[i]) return; if (!byUnit.has(r.unit)) byUnit.set(r.unit, new Map()); const m = byUnit.get(r.unit); if (!m.has(r.day)) m.set(r.day, []); m.get(r.day).push(i); });
-    // əhatə olunmayan günlər (saatların yarıdan çoxu öyrənilməmiş şəraitdə) izlənmir
-    for (const dm of byUnit.values()) for (const [d, ii] of [...dm]) { const c = ii.filter((i) => cov[i]); if (c.length * 2 < ii.length) dm.delete(d); else dm.set(d, c); }
-    const raw = [];
-    for (const [u, dm] of byUnit) {
-      // CUSUM parametrləri həmin günün aktiv modelindən (model dövri olaraq yenidən öyrənir)
-      const dl = [...dm.keys()].sort().filter((d) => LV.stat(u, d)), e = dl.map((d) => mean(dm.get(d).map((i) => RES[i])));
-      if (!dl.length) continue;
-      let S = 0, seg = null, al = null, last = null, k = 0, h = 0, kc = 0, st = null; const trail = [];
-      const close = (j) => { al.end = dl[last]; al.closed = dl[j]; raw.push(al); al = null; S = 0; seg = null; last = null; };
-      for (let j = 0; j < dl.length; j++) {
-        st = LV.stat(u, dl[j]); k = 0.5 * RULE.minRel * median(st.ref); h = RULE.sigmaK * st.sigma + k; kc = 2 * k;
-        S = Math.max(0, S + e[j] - k); trail.push(S);
-        if (S === 0 && !al) seg = null; else if (seg === null) seg = j;
-        if (!al && S > h) {
-          let a = seg; while (a < j && e[a] <= kc) a++;
-          // əsas qaydanın qəbul testləri canlı tətbiq olunur: indiyədək orta artım ≥ 8%·norma və ≥ 2σ.
-          // Ödənmirsə xəbərdarlıq getmir, izləmə davam edir (bir günlük dalğalanma mesaj yaratmır).
-          const ii = []; for (let q = a; q <= j; q++) ii.push(...dm.get(dl[q]));
-          const exM = mean(e.slice(a, j + 1)), refM = mean(ii.map((i) => EXP[i])), kwhSoFar = ii.reduce((q, i) => q + RES[i], 0);
-          if (exM >= RULE.minRel * refM && exM >= 2 * st.sigma && kwhSoFar >= minKwh) { al = { unit: u, part: u.split("|")[0], start: dl[a], detect: dl[j], h, k, sigma: st.sigma, sAt: S }; last = j; }
-        }
-        if (al) { if (e[j] > kc) last = j; if (j - last > RULE.maxGap) close(j); }
-      }
-      if (al) { al.end = dl[last]; al.closed = null; raw.push(al); }
-    }
-    // bir problem → bir xəbərdarlıq: eyni gün hissəsində (gecə, səhər tezdən və axşam birlikdə "iş saatından kənar"
-    // sayılır) vaxtca üst-üstə düşən vahidlər bir xəbərdarlıqda birləşir
-    const grp = (p) => (p === "night" || p === "early" || p === "evening" ? "off" : p);
-    raw.sort((a, b) => (a.start < b.start ? -1 : 1));
-    const merged = [];
-    for (const a of raw) {
-      const m = merged.find((x) => grp(x.part) === grp(a.part) && a.start <= x.end && a.end >= x.start);
-      if (m) { m.units.push(a.unit); if (!m.parts.includes(a.part)) m.parts.push(a.part); if (a.start < m.start) m.start = a.start; if (a.end > m.end) m.end = a.end; if (a.detect < m.detect) { m.detect = a.detect; m.part = a.part; } m.closed = m.closed && a.closed ? (a.closed > m.closed ? a.closed : m.closed) : null; }
-      else merged.push({ ...a, units: [a.unit], parts: [a.part] });
-    }
-    return merged.map((a, n) => {
-      const us = new Set(a.units), idx = [];
-      rows.forEach((r, i) => { if (!R.inTrain[i] && cov[i] && us.has(r.unit) && r.day >= a.start && r.day <= a.end) idx.push(i); });
-      const days = [...new Set(idx.map((i) => rows[i].day))].sort();
-      const dEx = days.map((d) => mean(idx.filter((i) => rows[i].day === d).map((i) => RES[i])));
-      const dRef = days.map((d) => mean(idx.filter((i) => rows[i].day === d).map((i) => EXP[i])));
-      const tMean = mean(idx.map((i) => rows[i].tday)), prop = days.length > 4 ? corr(dEx, dRef) : 0;
-      const type = typeOf(a.part, tMean, prop, R);
-      const fixDay = days.find((d) => dayNum(d) >= dayNum(a.detect) + resp) || null;
-      let excess = 0, avoidable = 0, known = 0; const from = {};
-      for (const i of idx) { const v = Math.max(0, RES[i]); excess += v; if (fixDay && rows[i].day >= fixDay) avoidable += v; if (proj[i] > 0) { known++; from[src[i]] = (from[src[i]] || 0) + 1; } }
-      const knownFrom = Object.keys(from).sort((x, y) => from[y] - from[x])[0] || null;
-      const atDetect = idx.filter((i) => rows[i].day <= a.detect);
-      return { id: "A-" + String(n + 1).padStart(2, "0"), part: a.part, parts: a.parts, units: a.units, start: a.start, detect: a.detect, end: a.end, closed: a.closed,
-        lag: dayNum(a.detect) - dayNum(a.start), days: days.length, hours: idx.length, type, tMean, prop,
-        kwAtDetect: atDetect.length ? mean(atDetect.map((i) => RES[i])) : 0, avgKw: idx.length ? excess / idx.length : 0,
-        excess, avoidable, lost: excess - avoidable, known: idx.length ? known / idx.length >= 0.5 : false, knownFrom,
-        candidates: CANDIDATES[type] || [], owner: OWNER[a.part] || "facility" };
-    }).sort((x, y) => (x.detect < y.detect ? -1 : 1)).map((a, n) => ({ ...a, id: "A-" + String(n + 1).padStart(2, "0") }));
-  }
-
-  /** Gündəlik seriyalar (qrafik üçün) və təhlükəsizlik zolağı. */
-  function daily(R, proj, z, cov, LV) {
-    const rows = R.rows, m = new Map();
-    rows.forEach((r, i) => {
-      let d = m.get(r.day); if (!d) m.set(r.day, (d = { day: r.day, train: !!R.inTrain[i], work: r.isWork, act: 0, fix: 0, nofix: 0, tday: r.tday, nh: 0, nc: 0 }));
-      d.act += r.kwh; d.fix += r.exp; d.nofix += r.exp + proj[i]; d.nh++; d.nc += cov[i]; d.live = (d.live || 0) + (R.inTrain[i] ? r.exp : LV.exp[i]); d.lc = (d.lc || 0) + (R.inTrain[i] ? 1 : LV.cov[i]);
-    });
-    const D = [...m.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
-    // zolaq: öyrənmə dövrünün israfsız günlərində gündəlik fərqin robust σ-sı (iş / qeyri-iş günü ayrıca)
-    const bad = new Set(R.findings.flatMap((f) => f.idx.map((i) => rows[i].day)));
-    const sig = {};
-    for (const w of [true, false]) { const v = D.filter((d) => d.train && d.work === w && !bad.has(d.day)).map((d) => d.act - d.fix); sig[w] = v.length > 5 ? robust(v) : 0; }
-    D.forEach((d) => { d.band = z * sig[d.work]; d.cov = d.train ? 1 : d.nc / d.nh; d.lcov = d.lc / d.nh; });
-    return { D, sig };
-  }
-
-  /** Doğruluq: proqnoz dövründə real israf (tam il analizi və ya məlum həqiqət) ilə xəbərdarlıqların tutuşdurulması. */
-  function validate(sim, truth) {
-    const te = sim.trainEnd, H = truth.filter((t) => t.end >= te).map((t) => ({ ...t, start: t.start < te ? te : t.start }));
-    const res = H.map((t) => {
-      const a = sim.alerts.filter((x) => (x.parts.includes(t.part) || t.part === "all") && x.start <= t.end && x.end >= t.start).sort((x, y) => (x.detect < y.detect ? -1 : 1))[0];
-      return { ...t, alert: a ? a.id : null, lag: a ? Math.max(0, dayNum(a.detect) - dayNum(t.start)) : null };
-    });
-    const falseA = sim.alerts.filter((a) => !H.some((t) => (a.parts.includes(t.part) || t.part === "all") && a.start <= t.end && a.end >= t.start));
-    const hit = res.filter((r) => r.alert);
-    return { rows: res, hits: hit.length, total: res.length, meanLag: hit.length ? mean(hit.map((r) => r.lag)) : null, falseAlerts: falseA.map((a) => a.id) };
-  }
-
-  /** Proqnozun dəqiqliyi: proqnoz dövründə israfsız günlərdə (ASHRAE G14 tərzi). badDays — israflı günlər. */
-  function accuracy(D, badDays, which = "fix") {
-    const cv = which === "fix" ? "cov" : "lcov";
-    const t = D.filter((d) => !d.train && d[cv] >= 0.5 && !badDays.has(d.day)); if (t.length < 5) return null;
-    const ym = mean(t.map((d) => d.act)), r = t.map((d) => d.act - d[which]);
-    return { days: t.length, cv: Math.sqrt(r.reduce((a, v) => a + v * v, 0) / Math.max(1, t.length - 1)) / ym, nmbe: r.reduce((a, v) => a + v, 0) / (Math.max(1, t.length - 1) * ym),
-      inBand: t.filter((d) => Math.abs(d.act - d[which]) <= d.band).length / t.length };
-  }
-
-  /** Canlı (gün-gün) izləmə üçün norma: proqnoz dövrü seqmentlərə bölünür, hər seqmentin əvvəlində model həmin günə
-      qədərki bütün datanı yenidən öyrənir (segs[k].R = analyze(..., {trainEnd: segs[k].start})). Seqment verilməsə
-      bütün dövr üçün ilkin model (R0) işlədilir. */
-  function live(R0, segs, covW) {
-    const n = R0.rows.length, exp = new Float64Array(n), res = new Float64Array(n), cov = new Uint8Array(n), which = new Int16Array(n).fill(-1);
-    const list = segs && segs.length ? segs : [{ start: R0.trainEnd, R: R0 }];
-    const maps = list.map((g) => new Map(g.R.unitStats.map((u) => [u.unit, u])));
-    list.forEach((g, k) => {
-      const Rk = g.R, ck = coverage(Rk, covW), end = list[k + 1] ? list[k + 1].start : "9999";
-      if (Rk.rows.length !== n) throw new Error("Sim.live: sətir sayı uyğun gəlmir");
-      for (let i = 0; i < n; i++) { const d = R0.rows[i].day; if (R0.inTrain[i] || d < g.start || d >= end) continue; if (Rk.rows[i].ts !== R0.rows[i].ts) throw new Error("Sim.live: sətirlər uyğun gəlmir"); exp[i] = Rk.rows[i].exp; res[i] = Rk.rows[i].res; cov[i] = ck[i]; which[i] = k; }
-    });
-    const starts = list.map((g) => g.start);
-    const stat = (u, d) => { let k = 0; while (k + 1 < starts.length && d >= starts[k + 1]) k++; return maps[k].get(u) || null; };
-    return { exp, res, cov, stat, which, starts, retrains: list.length - 1 };
-  }
-  /** Seqment başlanğıcları: trainEnd-dən başlayaraq hər `step` gündən bir (öyrənmə dövrü uzandıqca model yenilənir). */
-  function plan(R0, step) {
-    const days = [...new Set(R0.rows.filter((r, i) => !R0.inTrain[i]).map((r) => r.day))].sort(), out = [R0.trainEnd];
-    for (let j = step; j < days.length - 7; j += step) out.push(days[j]);
-    return out;
-  }
-
-  /** Əsas giriş. R — analyze(..., {trainEnd}) nəticəsi; segs (ixtiyari) — live() üçün yenidən öyrədilmiş modellər.
-      opt: {respDays=1, z=2, covW=2}. */
-  function run(R, opt = {}, segs = null) {
-    if (!R.trainEnd) throw new Error("Sim.run: R.trainEnd yoxdur — analyze cfg.trainEnd ilə çağırılmalıdır");
-    const o = { respDays: 1, z: 2, covW: 2, ...opt };
-    const cov = coverage(R, o.covW), P = projection(R);
-    for (let i = 0; i < P.proj.length; i++) if (!cov[i]) { P.proj[i] = 0; P.src[i] = null; }
-    const LV = live(R, segs, o.covW), A = alerts(R, P.proj, o, P.src, LV), DD = daily(R, P.proj, o.z, cov, LV);
-    const rows = R.rows; let projSum = 0, projReal = 0, fixSum = 0, actSum = 0, nT = 0, nC = 0;
-    rows.forEach((r, i) => { if (R.inTrain[i]) return; nT++; nC += cov[i]; fixSum += r.exp; actSum += r.kwh; if (P.proj[i] > 0) { projSum += P.proj[i]; projReal += Math.max(0, r.res); } });
-    const newA = A.filter((a) => !a.known);
-    return { trainEnd: R.trainEnd, train: { days: DD.D.filter((d) => d.train).length, findings: R.findings, waste: R.waste },
-      test: { days: DD.D.filter((d) => !d.train).length, actual: actSum, fixed: fixSum, covered: nT ? nC / nT : 1 },
-      retrains: LV.retrains, starts: LV.starts, rules: P.rules, proj: P.proj, projSrc: P.src, alerts: A, daily: DD.D, sigmaDay: DD.sig,
-      savings: { known: projSum, knownRealised: projReal, alertsAvoidable: newA.reduce((a, x) => a + x.avoidable, 0), alertsLost: newA.reduce((a, x) => a + x.lost, 0), newAlerts: newA.length },
-      opt: o };
-  }
-
-  return { run, plan, live, validate, accuracy, projection, alerts, daily, coverage, CANDIDATES };
-})();
-if (typeof module !== "undefined") module.exports = Sim;
-
-/* ===================== Simulyasiya səhifəsi: öyrən → proqnozlaşdır → canlı xəbərdarlıq =====================
-   Hesablama engine/js/simulate.js-dədir (DOM-suz, Node testləri ilə). Bu fayl yalnız göstərir. */
-const SIM_UI = { key: null, res: null, show: { fix: true, nofix: true, act: true }, cursor: null, timer: null, resp: 1, learn: true, busy: false };
-function simDefaultTE(days) {
-  const d0 = days[0].day, d1 = days[days.length - 1].day, mid = new Date((Date.parse(d0) + Date.parse(d1)) / 2);
-  const m = new Date(Date.UTC(mid.getUTCFullYear(), mid.getUTCMonth() + (mid.getUTCDate() > 15 ? 1 : 0), 1)).toISOString().slice(0, 10);
-  return m > d0 && m < d1 ? m : days[Math.floor(days.length / 2)].day;
-}
-/* Hesablama mərhələlərlə gedir (brauzer donmasın): 1) ilkin model; 2) proqnoz dövründə model hər ~30 gündə yenidən öyrənir. */
-function simCompute(done, progress) {
-  const days = S.R.days.map((d) => d.day).sort();
-  const iMin = Math.min(120, days.length - 31);
-  if (!S.simTE || S.simTE <= days[Math.max(0, iMin - 1)] || S.simTE > days[days.length - 30]) S.simTE = simDefaultTE(S.R.days.slice().sort((a, b) => (a.day < b.day ? -1 : 1)));
-  const key = [S.R.total, S.simTE, SIM_UI.resp, SIM_UI.learn, S.cfg.tariff].join("|");
-  if (SIM_UI.key === key && SIM_UI.res) return done(SIM_UI.res);
-  const eq = Detect.equipment(S.det.eq), an = (te) => Engine.analyze(cloneRaw(), eq, { ...S.cfg, trainEnd: te });
-  const R0 = an(S.simTE), testDays = days.length - days.indexOf(S.simTE), step = Math.max(30, Math.ceil(testDays / 6));
-  const starts = SIM_UI.learn ? Sim.plan(R0, step) : [S.simTE], segs = [{ start: starts[0], R: R0 }];
-  const next = () => {
-    if (segs.length < starts.length) { progress(segs.length, starts.length); return setTimeout(() => { segs.push({ start: starts[segs.length], R: an(starts[segs.length]) }); next(); }, 20); }
-    const sim = Sim.run(R0, { respDays: SIM_UI.resp }, segs);
-    const truth = S.R.findings.map((f) => ({ name: f.id, start: f.start, end: f.end, part: f.part, kwh: f.excess, type: f.type }));
-    const bad = new Set(S.R.findings.flatMap((f) => f.idx.map((i) => S.R.rows[i].day)));
-    sim.val = Sim.validate(sim, truth); sim.acc = Sim.accuracy(sim.daily, bad); sim.accL = Sim.accuracy(sim.daily, bad, "live");
-    SIM_UI.key = key; SIM_UI.res = sim; SIM_UI.cursor = null; done(sim);
-  };
-  progress(0, starts.length); setTimeout(next, 20);
-}
-function pSim(P) {
-  const X = (en, az) => (S.lang === "az" ? az : en);
-  if (SIM_UI.timer) { clearInterval(SIM_UI.timer); SIM_UI.timer = null; }
-  const page = S.page;
-  simCompute((sim) => { if (S.page === page && document.body.contains(P)) pSimDraw(P, sim); },
-    (k, n) => { P.innerHTML = `<div class="card"><h3>${X("Simulation", "Simulyasiya")}</h3><div class="sub">${k === 0 ? X("Learning the period before the split…", "Bölgüdən əvvəlki dövr öyrənilir…") : X(`Moving through the forecast period: the model re-learns (${k} / ${n - 1})…`, `Proqnoz dövrü keçilir: model yenidən öyrənir (${k} / ${n - 1})…`)}</div><div class="sm-prog"><i style="width:${Math.round((100 * k) / n)}%"></i></div></div>`; });
-}
-function pSimDraw(P, sim) {
-  const X = (en, az) => (S.lang === "az" ? az : en), t = L(), tf = S.cfg.tariff || 0.125;
-  const D = sim.daily, T0 = D.findIndex((d) => !d.train), TD = D.slice(T0);
-  const allDays = S.R.days.map((d) => d.day).sort(), iMin = Math.min(120, allDays.length - 31), iMax = allDays.length - 30, iCur = Math.max(iMin, allDays.indexOf(S.simTE));
-  const dx = (id) => (typeof DX_LIB !== "undefined" ? DX_LIB.find((m) => m.id === id) : null);
-  const L2 = (p) => (S.lang === "az" ? p[1] : p[0]);
-  const owner = (a) => (t.T && t.T[a.type] ? t.T[a.type].o : X("Facility manager", "Bina təsərrüfatı müdiri"));
-  const partName = (p) => ({ work: X("work hours", "iş saatlarında"), night: X("at night", "gecə"), early: X("early morning", "səhər tezdən"), evening: X("in the evening", "axşam"), nonwork: X("on non-work days", "qeyri-iş günlərində") })[p] || p;
-  const sv = sim.savings, known = sv.knownRealised, V = sim.val, A = sim.alerts;
-  const fmtD = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4);
-  /* ---------- qrafik ---------- */
-  const W = 1100, H = 330, pl = 56, pr = 14, pt = 26, pb = 30;
-  /* həftəlik cəmlər (gündəlik qrafikdə həftəsonları mişar dişi kimi görünür): öyrənmə və proqnoz ayrıca həftələnir */
-  const wk = [];
-  const pushW = (a, b) => { for (let i = a; i < b; i += 7) { const g = D.slice(i, Math.min(b, i + 7)); if (g.length < 4) { if (wk.length && wk[wk.length - 1].test === (i >= T0)) { const w = wk[wk.length - 1]; g.forEach((d) => { w.act += d.act; w.fix += d.fix; w.nofix += d.nofix; w.b2 += d.band * d.band; }); w.i1 = i + g.length - 1; } continue; }
-    wk.push({ i0: i, i1: i + g.length - 1, test: i >= T0, act: g.reduce((q, d) => q + d.act, 0), fix: g.reduce((q, d) => q + d.fix, 0), nofix: g.reduce((q, d) => q + d.nofix, 0), b2: g.reduce((q, d) => q + d.band * d.band, 0), cov: g.reduce((q, d) => q + d.cov, 0) / g.length }); } };
-  pushW(0, T0); pushW(T0, D.length);
-  wk.forEach((w) => { w.n = w.i1 - w.i0 + 1; w.c = (w.i0 + w.i1) / 2; w.band = Math.sqrt(w.b2); ["act", "fix", "nofix"].forEach((k) => (w[k] *= 7 / w.n)); w.band *= Math.sqrt(7 / w.n); });
-  const WT = wk.filter((w) => w.test), WL = wk.filter((w) => !w.test);
-  const ymax = Math.max(...wk.map((w) => Math.max(w.act, w.nofix, w.fix + w.band))) * 1.06, ymin = Math.min(...wk.map((w) => Math.min(w.act, w.fix - w.band))) * 0.9;
-  const xs = (i) => pl + (i / (D.length - 1)) * (W - pl - pr), ys = (v) => pt + (1 - (v - ymin) / (ymax - ymin)) * (H - pt - pb);
-  const path = (arr, f) => arr.map((w, i) => (i ? "L" : "M") + xs(w.c).toFixed(1) + " " + ys(f(w)).toFixed(1)).join("");
-  const band = path(WT, (w) => w.fix + w.band) + WT.slice().reverse().map((w) => "L" + xs(w.c).toFixed(1) + " " + ys(w.fix - w.band).toFixed(1)).join("") + "Z";
-  // faktiki normadan yuxarıdırsa — israf sahəsi (qırmızı), normadan aşağıdırsa — rəngsiz
-  const wasteA = WT.map((w, i) => (i ? "L" : "M") + xs(w.c).toFixed(1) + " " + ys(Math.max(w.act, w.fix)).toFixed(1)).join("") + WT.slice().reverse().map((w) => "L" + xs(w.c).toFixed(1) + " " + ys(w.fix).toFixed(1)).join("") + "Z";
-  const ticks = []; for (let k = 0; k <= 4; k++) { const v = ymin + (k / 4) * (ymax - ymin); ticks.push(`<line x1="${pl}" x2="${W - pr}" y1="${ys(v)}" y2="${ys(v)}" class="sm-grid"/><text x="${pl - 8}" y="${ys(v) + 4}" text-anchor="end" class="sm-ax">${nf(v / 1000, 0)} MVt·s</text>`); }
-  const months = D.map((d, i) => [d.day, i]).filter(([d]) => d.slice(8) === "01").map(([d, i]) => `<text x="${xs(i)}" y="${H - 10}" class="sm-ax" text-anchor="middle">${d.slice(5, 7)}.${d.slice(2, 4)}</text>`).join("");
-  const unc = []; for (let i = T0; i < D.length; i++) if (D[i].cov < 0.5) { const a = i; while (i + 1 < D.length && D[i + 1].cov < 0.5) i++; unc.push([a, i]); }
-  const uncSvg = unc.map(([a, b]) => `<rect x="${xs(a)}" y="${pt}" width="${Math.max(2, xs(b) - xs(a))}" height="${H - pt - pb}" class="sm-unc"/>`).join("");
-  const rtSvg = (sim.starts || []).slice(1).map((d) => { const i = D.findIndex((x) => x.day === d); return i < 0 ? "" : `<g class="sm-rt"><line x1="${xs(i)}" x2="${xs(i)}" y1="${H - pb - 8}" y2="${H - pb}"/><text x="${xs(i)}" y="${H - pb - 11}" text-anchor="middle">↻</text></g>`; }).join("");
-  const xT = xs(T0), mk = A.map((a) => { const i = D.findIndex((d) => d.day === a.detect); return `<g class="sm-mk" data-i="${i}" style="display:none"><line x1="${xs(i)}" x2="${xs(i)}" y1="${pt}" y2="${H - pb}"/><path d="M${xs(i) - 6} ${pt - 12}h12l-6 9z"/><text x="${xs(i)}" y="${pt - 15}" text-anchor="middle">${a.id}</text></g>`; }).join("");
-  const svg = `<svg viewBox="0 0 ${W} ${H}" class="sm-svg" id="smsvg"><defs><clipPath id="smclip"><rect id="smcr" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
-    ${ticks.join("")}${months}
-    <rect x="${pl}" y="${pt}" width="${xT - pl}" height="${H - pt - pb}" class="sm-train"/>${uncSvg}${rtSvg}
-    <text x="${(pl + xT) / 2}" y="${pt + 16}" text-anchor="middle" class="sm-lab">${X("LEARNING", "ÖYRƏNMƏ")} · ${sim.train.days} ${t.days}</text>
-    <text x="${(xT + W - pr) / 2}" y="${pt + 16}" text-anchor="middle" class="sm-lab">${X("FORECAST", "PROQNOZ")} · ${sim.test.days} ${t.days}</text>
-    <path d="${path(WL, (w) => w.act)}" class="sm-hist"/>
-    <path d="${band}" class="sm-band" data-s="fix"/>
-    <path d="${wasteA}" class="sm-wa" data-s="act" clip-path="url(#smclip)"/>
-    <path d="${path(WT, (w) => w.nofix)}" class="sm-nofix" data-s="nofix"/>
-    <path d="${path(WT, (w) => w.fix)}" class="sm-fix" data-s="fix"/>
-    <path d="${path(WT, (w) => w.act)}" class="sm-act" data-s="act" clip-path="url(#smclip)"/>
-    <line x1="${xT}" x2="${xT}" y1="${pt}" y2="${H - pb}" class="sm-split"/>${mk}
-    <line id="smcur" x1="${xT}" x2="${xT}" y1="${pt}" y2="${H - pb}" class="sm-cur" style="display:none"/></svg>`;
-  /* ---------- xəbərdarlıq mesajı ---------- */
-  const msg = (a) => {
-    const c = a.candidates.map(dx).filter(Boolean), m0 = c[0], dpd = a.kwAtDetect * (a.hours / Math.max(1, a.days));
-    const rep = a.known && a.knownFrom ? `<div class="sm-rep">${X("Repeat of a problem found in the learning period", "Öyrənmə dövründə tapılan problemin təkrarı")}: <b>${a.knownFrom}</b></div>` : `<div class="sm-rep new">${X("New problem — not seen in the learning period", "Yeni problem — öyrənmə dövründə görünməyib")}</div>`;
-    return `<div class="sm-msg" data-d="${a.detect}"><div class="sm-mh"><b>${a.id}</b><span>${fmtD(a.detect)} · 07:00</span><span class="sm-to">${X("To", "Kimə")}: ${owner(a)}</span></div>
-      <p>${X(`${a.lag + 1} day(s) ${partName(a.part)} the building uses <b>+${nf(a.kwAtDetect, 1)} kW</b> above the forecast.`, `${a.lag + 1} gündür ${partName(a.part)} bina proqnozdan <b>+${nf(a.kwAtDetect, 1)} kVt</b> artıq işlədir.`)}
-      ${X("If it continues", "Davam edərsə")}: ≈ ${nf(dpd)} ${U().kwh}/${X("day", "gün")} ≈ ${nf(dpd * tf)} AZN/${X("day", "gün")}.</p>
-      ${m0 ? `<p>${X("Likely cause", "Ehtimal səbəb")}: <b>${L2(m0.n)}</b>${c.length > 1 ? ` (${X("or", "və ya")} ${c.slice(1).map((m) => L2(m.n).toLowerCase()).join(", ")})` : ""}.<br>${X("Check first", "Əvvəl yoxlayın")}: ${m0.chk ? L2(m0.chk[0]) : L2(m0.ind)}. ${X("Confirm with", "Təsdiq üçün")}: ${L2(m0.ind)}.</p>` : ""}
-      ${rep}<div class="sm-res">${X("Outcome in the data", "Datada nəticə")}: ${a.end ? `${fmtD(a.start)} – ${fmtD(a.end)}` : ""} · ${nf(a.excess)} ${U().kwh}; ${X(`fixed ${SIM_UI.resp} day(s) after the alert`, `xəbərdarlıqdan ${SIM_UI.resp} gün sonra düzəldilsə`)}: <b>${nf(a.avoidable)} ${U().kwh}</b> ${X("saved", "qənaət")}, ${nf(a.lost)} ${X("lost", "itki")}</div></div>`;
-  };
-  const sw = (k, lab, cls) => `<label class="sm-sw"><input type="checkbox" data-k="${k}" ${SIM_UI.show[k] ? "checked" : ""}><i class="${cls}"></i><span>${lab}</span></label>`;
-  const kpi = (lab, v, sub, col) => `<div class="card sm-k"><div class="tiny">${lab}</div><div class="disp num" style="font-size:30px${col ? ";color:" + col : ""}">${v}</div><div class="small muted">${sub}</div></div>`;
-  const modeLab = { always: X("all year in this part of day", "il boyu bu gün hissəsində"), temp: X("at the same temperature", "eyni temperaturda"), once: X("one-off — not projected", "birdəfəlik — proqnoza salınmır") };
-  P.innerHTML = `
-  <div class="card"><h3>${X("Simulation: learn → forecast → live alerts", "Simulyasiya: öyrən → proqnozlaşdır → canlı xəbərdarlıq")}</h3>
-    <div class="sub">${X("Vatora sees only the days before the split. It finds the waste there, then forecasts the rest in two scenarios and replays it day by day as if the meter data were arriving live. An alert is sent only when the same CUSUM rule crosses its threshold — a single noisy day does not trigger a message.", "Vatora yalnız bölgüdən əvvəlki günləri görür. Orada israfı tapır, sonra qalan dövrü iki ssenari ilə proqnozlaşdırır və sayğac datası canlı gəlirmiş kimi gün-gün oynadır. Xəbərdarlıq yalnız əsas qaydanın eyni CUSUM-u həddi keçəndə gedir — tək dalğalanan gün mesaj yaratmır.")}</div>
-    <div class="sm-ctl"><span class="small">${X("Learning period ends", "Öyrənmə dövrü bitir")}: <b>${fmtD(S.simTE)}</b> · ${sim.train.days} / ${sim.test.days} ${t.days}</span>
-      <input type="range" id="smte" min="${iMin}" max="${iMax}" value="${iCur}">
-      <label class="sm-sw small"><input type="checkbox" id="smlearn" ${SIM_UI.learn ? "checked" : ""}><i class="fix"></i><span>${X("Keep learning during the forecast period", "Proqnoz dövründə öyrənməyə davam et")}</span></label>
-      <label class="small" title="${X("How many days the maintenance team needs from the alert to the fix. Everything wasted until then is counted as lost, everything after as saved.", "Xəbərdarlıq gələndən problemin düzəldilməsinə qədər texniki xidmətə neçə gün lazımdır. O vaxta qədər gedən israf itki, sonrakı qənaət sayılır.")}">${X("Team fixes the problem", "Texniki xidmət problemi")} <select id="smresp">${[0, 1, 2, 3, 5, 7].map((v) => `<option value="${v}" ${v === SIM_UI.resp ? "selected" : ""}>${v}</option>`).join("")}</select> ${X("day(s) after the alert", "gün sonra düzəldir")}</label></div></div>
-  <div class="grid four sm-kpis" style="margin-top:16px">
-    ${kpi(X("Forecast accuracy (daily, waste-free days)", "Proqnozun dəqiqliyi (gündəlik, israfsız günlər)"), sim.acc ? "CV " + nf(sim.acc.cv * 100, 1) + "%" : "—", sim.acc ? `${X("bias", "sürüşmə")} ${nf(sim.acc.nmbe * 100, 1)}% · ${nf(sim.acc.inBand * 100)}% ${X("of days inside the band", "gün zolağın içində")}${sim.accL && sim.retrains ? ` · ${X("live norm", "canlı norma")} CV ${nf(sim.accL.cv * 100, 1)}%` : ""} · ${X("covered", "əhatə")} ${nf(sim.test.covered * 100)}%` : X("too few clean days", "israfsız gün azdır"))}
-    ${kpi(X("Real problems caught", "Tutulan real problemlər"), `${V.hits} / ${V.total}`, `${X("mean delay", "orta gecikmə")} ${V.meanLag === null ? "—" : nf(V.meanLag, 1)} ${t.days} · ${X("false alerts", "yalançı xəbərdarlıq")}: ${V.falseAlerts.length}`)}
-    ${kpi(X("Known problems fixed", "Bilinən problemlər düzəldilsə"), nf(known) + " " + U().kwh, `≈ ${nf(known * tf)} AZN · ${X("forecast", "proqnoz")} ${nf(sv.known)}`, "var(--ok)")}
-    ${kpi(X("New problems stopped by alerts", "Yeni problemlər xəbərdarlıqla"), nf(sv.alertsAvoidable) + " " + U().kwh, `≈ ${nf(sv.alertsAvoidable * tf)} AZN · ${sv.newAlerts} ${X("alerts", "xəbərdarlıq")} · ${X("lost before fix", "düzələnə qədər itki")} ${nf(sv.alertsLost)}`, "var(--ok)")}
-  </div>
-  <div class="grid sm-main" style="margin-top:16px">
-    <div class="card"><div class="sm-bar">${sw("fix", X("Problems fixed (forecast)", "Problemlər həll olunsa (proqnoz)"), "fix")}${sw("nofix", X("Problems not fixed (forecast)", "Problemlər həll olunmasa (proqnoz)"), "nofix")}${sw("act", X("Actual meter", "Faktiki sayğac"), "act")}
-      <span class="sp"></span><button class="btn volt" id="smplay">▶ ${X("Play live", "Canlı oynat")}</button><button class="btn" id="small">${X("Show all", "Hamısını göstər")}</button></div>
-      ${svg}
-      <div class="small muted">${unc.length ? `<span class="sm-uncl"></span> ${X("conditions not seen in the learning period — no forecast check, no alerts until learned", "öyrənmə dövründə görünməmiş şərait — öyrənilənə qədər yoxlanmır, xəbərdarlıq getmir")}. ` : ""}${sim.retrains ? `↻ ${X("the model re-learned", "model yenidən öyrəndi")} (${sim.retrains}). ` : ""}${X("Weekly MWh. Blue = what the building should use if every problem is fixed (green band: normal variation). Red area = actual use above that line, i.e. waste that really happened. Dashed orange = what the problems found in the learning period would cost if they came back under the same conditions — a scenario, not a measurement: where it stays above the black line, those problems did not repeat.", "Həftəlik MVt·saat. Mavi — bütün problemlər həll olunsa bina nə qədər işlətməlidir (yaşıl zolaq: normal tərəddüd). Qırmızı sahə — faktiki istehlakın bu xətdən yuxarı hissəsi, yəni həqiqətdə baş verən israf. Kəsik narıncı — öyrənmədə tapılan problemlər eyni şəraitdə təkrarlansaydı nə olardı; bu ölçmə yox, ssenaridir: qara xəttdən yuxarı qaldığı yerdə o problemlər təkrarlanmayıb.")} <span id="smday"></span></div></div>
-    <div class="card sm-feed"><h3>${X("Alert feed", "Xəbərdarlıq lenti")}</h3><div class="small muted" id="smfeedn"></div><div id="smfeed"></div></div>
-  </div>
-  <div class="grid two" style="margin-top:16px">
-    <div class="card"><h3>${X("Did the alerts catch the real problems?", "Xəbərdarlıqlar real problemləri tutdumu?")}</h3>
-      <div class="sub">${X("Reference: the full-year analysis of the same file (which sees all data). The simulation never saw the forecast period.", "İstinad: eyni faylın tam il analizi (bütün datanı görür). Simulyasiya proqnoz dövrünü əvvəlcədən görməyib.")}</div>
-      <table class="dx-db wide"><tr><th>${X("Problem", "Problem")}</th><th>${X("Period", "Dövr")}</th><th>${U().kwh}</th><th>${X("Alert", "Xəbərdarlıq")}</th><th>${X("Delay", "Gecikmə")}</th></tr>
-      ${V.rows.map((r) => `<tr><td>${r.name} · ${partName(r.part)}</td><td>${fmtD(r.start)} – ${fmtD(r.end)}</td><td>${nf(r.kwh)}</td><td>${r.alert || "—"}</td><td>${r.lag === null ? "—" : r.lag + " " + t.days}</td></tr>`).join("")}</table>
-      ${V.falseAlerts.length ? `<div class="small" style="margin-top:8px">${X("Alerts with no matching problem", "Uyğun problemi olmayan xəbərdarlıqlar")}: ${V.falseAlerts.join(", ")}</div>` : ""}</div>
-    <div class="card"><h3>${X("What was learned and how it is projected", "Nə öyrənildi və proqnoza necə salındı")}</h3>
-      <table class="dx-db wide"><tr><th>${X("Found in learning", "Öyrənmədə tapıldı")}</th><th>${X("Type", "Tip")}</th><th>${X("In the “not fixed” forecast", "“Həll olunmasa” proqnozunda")}</th></tr>
-      ${sim.rules.map((r) => `<tr><td>${r.id}</td><td>${t.T && t.T[r.type] ? t.T[r.type].t : r.type}</td><td>${modeLab[r.mode]}${r.mode === "temp" ? ` (${nf(r.lo, 1)}…${nf(r.hi, 1)} °C)` : ""}${r.mode !== "once" ? ` · +${nf(r.kw, 1)} kVt` : ""}</td></tr>`).join("")}</table>
-      <div class="small muted" style="margin-top:10px">${X("Assumptions: the actual outdoor temperature and occupancy of the forecast period are used as inputs (a perfect weather forecast and a known schedule); in operation they come from a weather service and the badge system. The two forecast lines are made once, at the split. Alerts use a live norm: when “keep learning” is on, the model re-learns from all data up to that day every ~30 days (marked ↻), as it would in operation.", "Fərziyyələr: proqnoz dövrünün faktiki xarici temperaturu və adam sayı giriş kimi götürülür (mükəmməl hava proqnozu və məlum iş qrafiki); real işdə bunlar hava xidmətindən və kart sistemindən gəlir. İki proqnoz xətti bir dəfə, bölgü anında qurulur. Xəbərdarlıqlar canlı normaya əsaslanır: “öyrənməyə davam et” açıqdırsa, model real işdə olduğu kimi hər ~30 gündən bir həmin günə qədərki bütün datadan yenidən öyrənir (↻ işarəsi).")}</div></div>
-  </div>`;
-  /* ---------- hadisələr ---------- */
-  const svgEl = $("#smsvg"), cr = $("#smcr"), cur = $("#smcur"), feed = $("#smfeed");
-  const applyShow = () => svgEl.querySelectorAll("[data-s]").forEach((el) => (el.style.display = SIM_UI.show[el.dataset.s] ? "" : "none"));
-  const setCursor = (ci) => {   // ci: D indeksi; null → hamısı
-    const full = ci === null, x = full ? W : xs(ci);
-    cr.setAttribute("width", x); cur.style.display = full ? "none" : ""; cur.setAttribute("x1", x); cur.setAttribute("x2", x);
-    const day = full ? D[D.length - 1].day : D[ci].day, vis = A.filter((a) => a.detect <= day);
-    svgEl.querySelectorAll(".sm-mk").forEach((g) => (g.style.display = +g.dataset.i <= (full ? 1e9 : ci) ? "" : "none"));
-    feed.innerHTML = vis.slice().reverse().map(msg).join("") || `<div class="small muted">${X("No alerts yet.", "Hələ xəbərdarlıq yoxdur.")}</div>`;
-    $("#smfeedn").textContent = `${vis.length} / ${A.length} · ${X("messages are sent only when the rule's threshold is crossed", "mesaj yalnız qaydanın həddi keçəndə gedir")}`;
-    $("#smday").textContent = full ? "" : `· ${fmtD(day)}`;
-  };
-  svgEl.querySelectorAll(".sm-band").forEach((el) => (el.dataset.s = "fix"));
-  applyShow(); setCursor(SIM_UI.cursor === null ? null : SIM_UI.cursor);
-  P.querySelectorAll(".sm-sw input").forEach((c) => (c.onchange = () => { SIM_UI.show[c.dataset.k] = c.checked; applyShow(); }));
-  $("#smte").onchange = (e) => { clearTimeout(SIM_UI.deb); if (allDays[+e.target.value] !== S.simTE) { S.simTE = allDays[+e.target.value]; pSim(P); } };
-  $("#smte").oninput = (e) => {   // sürüşdürmə yalnız "input" göndərir: dayandıqdan 0,7 s sonra hesablanır
-    const v = +e.target.value, s = P.querySelector(".sm-ctl b"); if (s) s.textContent = fmtD(allDays[v]);
-    clearTimeout(SIM_UI.deb); SIM_UI.deb = setTimeout(() => { if (allDays[v] !== S.simTE) { S.simTE = allDays[v]; pSim(P); } }, 700);
-  };
-  $("#smresp").onchange = (e) => { SIM_UI.resp = +e.target.value; pSim(P); };
-  $("#smlearn").onchange = (e) => { SIM_UI.learn = e.target.checked; pSim(P); };
-  $("#small").onclick = () => { if (SIM_UI.timer) { clearInterval(SIM_UI.timer); SIM_UI.timer = null; } SIM_UI.cursor = null; setCursor(null); };
-  $("#smplay").onclick = () => {
-    if (SIM_UI.timer) { clearInterval(SIM_UI.timer); SIM_UI.timer = null; return; }
-    SIM_UI.show.act = true; P.querySelector('.sm-sw input[data-k="act"]').checked = true; applyShow();
-    let ci = SIM_UI.cursor === null || SIM_UI.cursor >= D.length - 1 ? T0 : SIM_UI.cursor;
-    SIM_UI.timer = setInterval(() => {
-      if (!document.body.contains(svgEl)) { clearInterval(SIM_UI.timer); SIM_UI.timer = null; return; }
-      ci++; SIM_UI.cursor = ci; setCursor(ci);
-      if (A.some((a) => a.detect === D[ci].day)) { const m = feed.firstElementChild; if (m) m.classList.add("flash"); }
-      if (ci >= D.length - 1) { clearInterval(SIM_UI.timer); SIM_UI.timer = null; }
-    }, 70);
-  };
-}
-
 function pData(P) {
   const t = L();
   if (S.sub === 2) { P.innerHTML = `<div class="grid qgrid">${qualityCards()}</div>`; return; }

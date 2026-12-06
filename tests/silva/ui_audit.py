@@ -34,10 +34,13 @@ async def main():
         for k in range(nsteps + 1):
             await visit(f"flow/step{k}", f"S.page='flow'; S.sub=0; S.flowStep={k}; render()", 400)
         ids = [f["id"] for f in info["findings"]]
+        for fid in ids:   # Kumbara: hər qəbz
+            await visit(f"bank/{fid}", f"S.page='flow'; S.sub=1; BANK.id='{fid}'; BANK.i=null; render()", 300)
+        await visit("unknown-page", "S.page='sim'; S.sub=0; render()", 300)
         for fid in ids:
             await visit(f"receipt/{fid}", f"S.page='receipts'; S.sub=0; S.zoom='{fid}'; render()", 400)
         for lang in ["en", "ru", "az"]:
-            for k in ["overview", "diag", "sim", "flow"]:
+            for k in ["overview", "diag", "flow"]:
                 await visit(f"{lang}/{k}", f"S.lang='{lang}'; S.page='{k}'; S.sub=0; S.zoom=null; render()", 9000 if k == "sim" else 600)
         report["errors"], report["console"] = errs, cons
         json.dump(report, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
