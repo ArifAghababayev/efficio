@@ -13,76 +13,10 @@ const DX_LEVEL = {
   3: ["Distribution (pumps)", "Paylanma (nasoslar)"], 4: ["Air handling (AHU)", "Hava hazırlama (AHU)"], 5: ["Zone & end use", "Zona və son istifadə"],
 };
 const DX_COST = { 0: ["no cost — a setting", "xərcsiz — ayar"], 1: ["low cost", "aşağı xərc"], 2: ["investment", "investisiya"] };
-/* Nasazlıq kitabxanası. c: şərtlər [ad, çəki]; şərt adları dxFeat-dəki bayraqlardır. */
-const DX_LIB = [
-  { id: "sched_off", lv: 1, eq: "hvac", cost: 0, n: ["HVAC runs outside the schedule", "HVAC cədvəldən kənar işləyir"],
-    c: [["offhours", 3], ["flat", 2], ["abrupt", 1], ["mid", 1], ["lowT", 1]],
-    chk: [["BMS time programme for AHUs, chiller and boiler", "BMS-də AHU, çiller və qazanın vaxt proqramı"], ["Manual 'override' left on", "Əl ilə 'override' rejimi açıq qalıb"], ["Holiday calendar in the BMS", "BMS-də bayram təqvimi"]],
-    fix: ["Restore the occupied/unoccupied schedule; cancel overrides automatically after 2 h", "İş/boş cədvəli bərpa etmək; əl ilə rejimi 2 saatdan sonra avtomatik ləğv etmək"] },
-  { id: "holiday", lv: 1, eq: "hvac", cost: 0, n: ["Non-work days run like work days", "Qeyri-iş günləri iş günü kimi işləyir"],
-    c: [["nonwork", 3], ["workshape", 3], ["mid", 1], ["abrupt", 1]],
-    chk: [["Is the non-work calendar entered in the BMS?", "Qeyri-iş günləri BMS təqviminə daxil edilibmi?"], ["Weekend duty staff needs (2–6 people)", "Həftəsonu növbətçi heyətin ehtiyacı (2–6 nəfər)"]],
-    fix: ["Add the non-work calendar to the BMS; keep only the duty zone conditioned", "Qeyri-iş təqvimini BMS-ə əlavə etmək; yalnız növbətçi zonanı iqlimləşdirmək"] },
-  { id: "setback", lv: 1, eq: "hvac", cost: 0, n: ["Night/weekend setback does not work", "Gecə/həftəsonu rejimi (setback) işləmir"],
-    c: [["offhours", 2], ["tsens", 3], ["extremeT", 2], ["ramp", 1]],
-    chk: [["Unoccupied setpoints (e.g. 16 °C heating / 30 °C cooling)", "Boş bina təyin nöqtələri (məs. isitmə 16 °C / soyutma 30 °C)"], ["Optimum start time", "Optimal başlama vaxtı"]],
-    fix: ["Enable setback setpoints and optimum start", "Setback təyin nöqtələrini və optimal başlamanı aktivləşdirmək"] },
-  { id: "clash", lv: 1, eq: "hvac", cost: 0, n: ["Heating and cooling at the same time", "İsitmə və soyutma eyni anda işləyir"],
-    c: [["work", 2], ["neutralT", 3], ["typeClash", 3], ["mid", 1], ["lowTsens", 1]],
-    chk: [["Heating/cooling changeover temperature and deadband", "İsitmə/soyutma keçid temperaturu və ölü zona"], ["Simultaneous valve positions (heating and cooling coil both open)", "Eyni anda açıq klapanlar (isitmə və soyutma batareyası)"]],
-    fix: ["Set a 2–3 °C deadband between heating and cooling; lock out heating above the changeover temperature", "İsitmə ilə soyutma arasında 2–3 °C ölü zona; keçid temperaturundan yuxarı isitməni bloklamaq"] },
-  { id: "chiller_sp", lv: 2, eq: "chiller", cost: 0, n: ["Chilled-water setpoint too low / poor chiller efficiency", "Soyuq su təyin nöqtəsi çox aşağı / çillerin səmərəliliyi düşüb"],
-    c: [["work", 2], ["hotT", 3], ["tsens", 3], ["big", 2], ["ramp", 1]],
-    chk: [["Chilled-water supply setpoint (typically 6–7 °C, reset up to 10 °C)", "Soyuq su çıxış nöqtəsi (adətən 6–7 °C, 10 °C-yə qədər reset)"], ["Condenser fouling, refrigerant charge", "Kondensatorun çirklənməsi, freon miqdarı"]],
-    fix: ["Chilled-water reset by load; clean condenser", "Yükə görə soyuq su reseti; kondensatoru təmizləmək"] },
-  { id: "chiller_seq", lv: 2, eq: "chiller", cost: 0, n: ["An extra chiller is staged on", "Lazım olmayan ikinci çiller işləyir"],
-    c: [["work", 2], ["hotT", 2], ["abrupt", 3], ["big", 3], ["flat", 1], ["tsens", 2]],
-    chk: [["Chiller staging sequence and minimum run time", "Çillerlərin qoşulma ardıcıllığı və minimum iş vaxtı"]],
-    fix: ["Fix the staging logic: second chiller only above ~80 % load", "Qoşulma məntiqini düzəltmək: ikinci çiller yalnız ~80 % yükdən yuxarı"] },
-  { id: "heaters", lv: 2, eq: "heating", cost: 1, n: ["Electric heaters / boiler auxiliaries in cold weather", "Soyuqda elektrik qızdırıcıları / qazan köməkçi avadanlığı"],
-    c: [["work", 2], ["coldT", 3], ["abrupt", 2], ["mid", 1], ["negTsens", 1]],
-    chk: [["Portable electric heaters in offices", "Otaqlarda portativ elektrik qızdırıcıları"], ["Boiler circuit pumps and burner fans", "Qazan dövrəsinin nasosları və ocaq ventilyatorları"], ["Heating curve of the boiler", "Qazanın isitmə əyrisi"]],
-    fix: ["Find under-heated zones (central heating balance) and remove portable heaters", "Az isinən zonaları tapmaq (mərkəzi isitmə balansı), portativ qızdırıcıları yığışdırmaq"] },
-  { id: "boiler_night", lv: 2, eq: "heating", cost: 0, n: ["Heating plant runs at night / weekends", "İsitmə sistemi gecə / həftəsonu işləyir"],
-    c: [["offhours", 3], ["coldT", 3], ["negTsens", 2], ["mid", 1]],
-    chk: [["Boiler night mode and frost protection threshold", "Qazanın gecə rejimi və donmadan qorunma həddi"]],
-    fix: ["Night setback for the heating circuit; frost protection only below ~3 °C", "İsitmə dövrəsi üçün gecə rejimi; donmadan qorunma yalnız ~3 °C-dən aşağı"] },
-  { id: "pumps", lv: 3, eq: "pumps", cost: 1, n: ["Pumps run at constant speed or with no load", "Nasoslar sabit sürətlə və ya yüksüz işləyir"],
-    c: [["flat", 3], ["lowTsens", 2], ["long", 2], ["mid", 1], ["offhours", 2]],
-    chk: [["Pump VFD speed and differential-pressure setpoint", "Nasosun tezlik çeviricisi və təzyiq fərqi nöqtəsi"], ["Pumps running while chiller/boiler is off", "Çiller/qazan sönülü olanda nasoslar işləyirmi"]],
-    fix: ["Interlock pumps with plant; VFD with pressure reset", "Nasosları istehsalla bloklamaq; təzyiq resetli tezlik çeviricisi"] },
-  { id: "ahu_fan", lv: 4, eq: "ahu", cost: 1, n: ["AHU constant extra load (fans, clogged filters)", "AHU-da sabit əlavə yük (ventilyator, tıxanmış filtr)"],
-    c: [["work", 2], ["hotT", 1], ["typeAhu", 4], ["flat", 2], ["lowTsens", 2]],
-    chk: [["Filter pressure drop", "Filtrdə təzyiq düşküsü"], ["Fan speed / VFD stuck at 100 %", "Ventilyator sürəti / çevirici 100 %-də qalıb"]],
-    fix: ["Replace filters; restore VFD control on duct pressure", "Filtrləri dəyişmək; çeviricini kanal təzyiqinə görə idarə etmək"] },
-  { id: "economizer", lv: 4, eq: "ahu", cost: 0, n: ["Outdoor-air damper / economiser fault", "Xarici hava damperi / ekonomayzer xətası"],
-    c: [["work", 2], ["extremeT", 2], ["tsens", 2], ["ramp", 2], ["mid", 1]],
-    chk: [["Damper position vs. outdoor temperature", "Damperin vəziyyəti və xarici temperatur"], ["Minimum outdoor-air setting", "Minimum xarici hava ayarı"]],
-    fix: ["Repair damper actuator; demand-controlled ventilation by CO₂", "Damper ötürücüsünü təmir etmək; CO₂-yə görə ventilyasiya"] },
-  { id: "ahu_empty", lv: 4, eq: "ahu", cost: 1, n: ["AHUs supply air to empty zones", "AHU-lar boş zonalara hava verir"],
-    c: [["work", 2], ["lowOcc", 3], ["flat", 2], ["mid", 1]],
-    chk: [["Occupancy vs. ventilation by floor", "Mərtəbələr üzrə doluluq və ventilyasiya"]],
-    fix: ["Zone-level scheduling; CO₂ / occupancy sensors", "Zona səviyyəsində cədvəl; CO₂ / hərəkət sensorları"] },
-  { id: "lights", lv: 5, eq: "lighting", cost: 1, n: ["Lights left on in an empty building", "Boş binada işıqlar yanılı qalır"],
-    c: [["offhours", 3], ["small", 3], ["lowTsens", 2], ["flat", 1], ["recurring", 1]],
-    chk: [["Night walk-round: which floors are lit", "Gecə baxışı: hansı mərtəbələr işıqlıdır"], ["Lighting timers / contactor schedule", "İşıq taymerləri / kontaktor cədvəli"]],
-    fix: ["Timers and occupancy sensors in corridors and offices", "Dəhliz və otaqlarda taymer və hərəkət sensorları"] },
-  { id: "plugs", lv: 5, eq: "plug", cost: 0, n: ["Office equipment not switched off", "Ofis avadanlığı söndürülmür"],
-    c: [["offhours", 2], ["small", 3], ["lowTsens", 2], ["flat", 2]],
-    chk: [["PCs, monitors, printers at night", "Gecə kompüterlər, monitorlar, printerlər"]],
-    fix: ["Power-management policy; smart power strips", "Enerji idarəetmə siyasəti; ağıllı uzadıcılar"] },
-  { id: "server", lv: 5, eq: "it", cost: 1, n: ["Server room / IT load grew", "Server otağı / IT yükü artıb"],
-    c: [["allday", 3], ["small", 1], ["lowTsens", 2], ["flat", 3], ["recurring", 1]],
-    chk: [["Server room cooling setpoint (ASHRAE allows up to 27 °C inlet)", "Server otağı soyutma nöqtəsi (ASHRAE 27 °C-yə qədər icazə verir)"], ["New IT equipment", "Yeni IT avadanlığı"]],
-    fix: ["Raise server-room setpoint; containment of hot/cold aisles", "Server otağı nöqtəsini qaldırmaq; isti/soyuq dəhliz ayrılması"] },
-  { id: "split", lv: 5, eq: "split", cost: 0, n: ["Local split ACs left on", "Lokal split kondisionerlər açıq qalır"],
-    c: [["offhours", 2], ["hotT", 3], ["tsens", 2], ["small", 1]],
-    chk: [["Split units in offices after hours", "İş vaxtından sonra otaqlardakı split kondisionerlər"]],
-    fix: ["Central off-command / timers for split units", "Split kondisionerlər üçün mərkəzi söndürmə / taymer"] },
-];
+/* Nasazlıq bazası fault_db.js-dədir (DX_LIB, SRC). Tutuşdurmada yalnız əsas sayğacda görünənlər (meter:true) iştirak edir. */
 /* hansı səbəb hansının "əlaməti" ola bilər (yuxarı → aşağı) */
-const DX_PARENT = { sched_off: ["pumps", "ahu_empty", "lights", "plugs", "split", "boiler_night", "ahu_fan"], holiday: ["lights", "plugs", "ahu_empty", "pumps", "sched_off"],
-  setback: ["boiler_night", "pumps", "split"], clash: ["economizer", "pumps", "heaters"], chiller_sp: ["economizer", "ahu_fan", "pumps"], chiller_seq: ["pumps", "ahu_fan"], boiler_night: ["pumps"] };
+const DX_PARENT = { sched_off: ["pumps", "ahu_empty", "lights", "plugs", "boiler_night", "ahu_fan"], holiday: ["lights", "plugs", "ahu_empty", "pumps", "sched_off"],
+  setback: ["boiler_night", "pumps"], clash: ["economizer", "pumps", "heaters"], chiller_sp: ["economizer", "ahu_fan", "pumps"], chiller_degr: ["economizer", "ahu_fan", "pumps"], chiller_seq: ["pumps", "ahu_fan"], boiler_night: ["pumps"] };
 const DX_UNKNOWN = 0.55;
 
 function dxFeat(f, R) {
@@ -111,7 +45,7 @@ function dxFeat(f, R) {
   return { F, num: { tc, rel, cv, T, kw: f.avgKw, days: f.days } };
 }
 function dxScore(feat) {
-  const out = DX_LIB.map((m) => { const W = m.c.reduce((a, [, w]) => a + w, 0), hit = m.c.reduce((a, [k, w]) => a + (feat.F[k] ? w : 0), 0); return { m, s: hit / W, hit }; })
+  const out = DX_LIB.filter((m) => m.meter).map((m) => { const W = m.c.reduce((a, [, w]) => a + w, 0), hit = m.c.reduce((a, [k, w]) => a + (feat.F[k] ? w : 0), 0); return { m, s: hit / W, hit }; })
     .sort((a, b) => b.s - a.s || b.hit - a.hit);   // bərabərlikdə daha çox sübutu olan (daha spesifik) nasazlıq öndə
   const top = out.slice(0, 5), z = top.reduce((a, x) => a + x.s ** 4, 0) || 1;
   top.forEach((x) => (x.p = x.s ** 4 / z));
@@ -185,6 +119,13 @@ function pDiag(P) {
       ${sym.length ? `<div class="dx-note sym">${sym.map((s) => X(`${s.items.map((x) => x.f.id).join(", ")} (“${L2(s.m.n)}”) happens at the same time and sits below this cause in the system hierarchy → shown as a symptom, its kWh is included here once.`, `${s.items.map((x) => x.f.id).join(", ")} („${L2(s.m.n)}”) eyni vaxtda baş verir və sistem iyerarxiyasında bu səbəbdən aşağıdadır → əlamət kimi göstərilir, kVt·saatı burada bir dəfə sayılır.`)).join("<br>")}</div>` : ""}
       <div class="dx-cols"><div><div class="tiny">${X("Check first", "Əvvəl yoxlayın")}</div><ol>${m.chk.map((c) => `<li>${L2(c)}</li>`).join("")}</ol></div>
         <div><div class="tiny">${X("Fix", "Həll")}</div><p>${L2(m.fix)}</p></div></div>
+      <table class="dx-db"><tr><td>${X("Equipment", "Avadanlıq")}</td><td>${L2(m.eq)}</td></tr>
+        <tr><td>${X("Seen on the main meter as", "Əsas sayğacda imzası")}</td><td>${L2(m.sym)}</td></tr>
+        <tr><td>${X("Limit of the main meter", "Əsas sayğacın məhdudiyyəti")}</td><td>${L2(m.lim)}</td></tr>
+        <tr><td>${X("Direct measurement (sensor)", "Birbaşa ölçmə (sensor)")}</td><td><b>${L2(m.ind)}</b></td></tr>
+        <tr><td>${X("Physical proof", "Fiziki sübut")}</td><td>${L2(m.proof)}</td></tr>
+        <tr><td>${X("Energy impact (source)", "Enerji təsiri (mənbə)")}</td><td>${L2(m.impact)}</td></tr>
+        <tr><td>${X("Sources", "Mənbələr")}</td><td>${m.src.map((k) => `<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].t}</a>`).join("<br>")}</td></tr></table>
       <details class="dx-more"><summary>${X("Why this cause? Signature and alternatives", "Niyə bu səbəb? İmza və alternativlər")}</summary>
         ${g.items.map((it) => `<div class="dx-why"><div class="dx-wt">${it.f.id} · ${it.f.recurring ? X("all year", "il boyu") : it.f.start + " – " + it.f.end}</div><table class="dx-t">${sig(it)}</table><div class="tiny" style="margin-top:8px">${X("Most likely causes", "Ən ehtimallı səbəblər")}</div>${hyp(it)}</div>`).join("")}
       </details></div>`;
@@ -193,20 +134,25 @@ function pDiag(P) {
     return `<div class="card dx-card unk"><div class="dx-top"><span class="dx-lv">?</span><span class="dx-conf">${X("no match in the library", "kitabxanada uyğunluq yoxdur")}</span></div>
       <h3>${X("Unknown anomaly", "Naməlum anomaliya")} · ${it.f.id}</h3>
       <div class="dx-kpi"><div><b>${nf(it.f.excess)}</b> ${X("kWh", "kVt·saat")}</div><div><b>${nf(it.f.excess * tf)}</b> AZN</div></div>
-      <p class="small">${X("Vatora does not invent a cause: the signature does not fit any of the " + DX_LIB.length + " faults in the library well enough. Closest guesses are below. If you know what happened, write it — next time a period with the same signature appears, Vatora will suggest it.", "Vatora səbəb uydurmur: imza kitabxanadakı " + DX_LIB.length + " nasazlığın heç birinə kifayət qədər uyğun deyil. Ən yaxın təxminlər aşağıdadır. Nə baş verdiyini bilirsinizsə, yazın — eyni imzalı dövr növbəti dəfə gələndə Vatora onu təklif edəcək.")}</p>
+      <p class="small">${X("Vatora does not invent a cause: the signature does not fit any of the " + DX_LIB.filter((m) => m.meter).length + " meter-visible faults in the database well enough. Closest guesses are below. If you know what happened, write it — next time a period with the same signature appears, Vatora will suggest it.", "Vatora səbəb uydurmur: imza bazadakı " + DX_LIB.filter((m) => m.meter).length + " sayğacda görünən nasazlığın heç birinə kifayət qədər uyğun deyil. Ən yaxın təxminlər aşağıdadır. Nə baş verdiyini bilirsinizsə, yazın — eyni imzalı dövr növbəti dəfə gələndə Vatora onu təklif edəcək.")}</p>
       ${it.memo ? `<div class="dx-note">${X("Your earlier note for a similar period", "Oxşar dövr üçün əvvəlki qeydiniz")}: <b>${it.memo.m.text}</b></div>` : ""}
       <table class="dx-t">${sig(it)}</table>${hyp(it)}
       <div class="dx-memo"><input id="dxm-${it.f.id}" placeholder="${X("e.g. a new server rack was installed", "məs. yeni server şkafı quraşdırılıb")}"><button class="btn" data-dxm="${it.f.id}">${X("Save to library", "Kitabxanaya əlavə et")}</button></div></div>`; };
   P.innerHTML = `<div class="card lesson"><div class="tiny">${X("Diagnosis", "Diaqnoz")}</div><p>${X(
-      `Each receipt's signature is compared with a library of ${DX_LIB.length} known faults across 5 system levels. Receipts with the same fault and similar power are one root cause; a cause higher in the system (schedule → plant → pumps → AHU → zone) absorbs a simultaneous lower-level receipt as its symptom, so nothing is counted twice (NIST hierarchical FDD, Schein & Bushby 2006). With only one main meter this is a ranked hypothesis, not proof.`,
-      `Hər qəbzin imzası 5 sistem səviyyəsi üzrə ${DX_LIB.length} məlum nasazlıqdan ibarət kitabxana ilə tutuşdurulur. Eyni nasazlıq və oxşar gücə malik qəbzlər bir kök səbəbdir; sistemdə yuxarıda duran səbəb (cədvəl → istehsal → nasoslar → AHU → zona) eyni vaxtda baş verən aşağı səviyyəli qəbzi öz əlaməti kimi altına alır, heç nə iki dəfə sayılmır (NIST iyerarxik diaqnoz, Schein & Bushby 2006). Tək əsas sayğacla bu, sübut yox, sıralanmış fərziyyədir.`)}</p></div>
+      `Each receipt's signature is compared with a sourced database of ${DX_LIB.length} faults (${DX_LIB.filter((m) => m.meter).length} visible on the main meter, ${DX_LIB.filter((m) => !m.meter).length} only with a sensor) across 5 system levels. Receipts with the same fault and similar power are one root cause; a cause higher in the system (schedule → plant → pumps → AHU → zone) absorbs a simultaneous lower-level receipt as its symptom, so nothing is counted twice (NIST hierarchical FDD, Schein & Bushby 2006). With only one main meter this is a ranked hypothesis, not proof.`,
+      `Hər qəbzin imzası 5 sistem səviyyəsi üzrə mənbəli ${DX_LIB.length} nasazlıqdan ibarət baza ilə tutuşdurulur (${DX_LIB.filter((m) => m.meter).length}-i əsas sayğacda görünür, ${DX_LIB.filter((m) => !m.meter).length}-i yalnız sensorla). Eyni nasazlıq və oxşar gücə malik qəbzlər bir kök səbəbdir; sistemdə yuxarıda duran səbəb (cədvəl → istehsal → nasoslar → AHU → zona) eyni vaxtda baş verən aşağı səviyyəli qəbzi öz əlaməti kimi altına alır, heç nə iki dəfə sayılmır (NIST iyerarxik diaqnoz, Schein & Bushby 2006). Tək əsas sayğacla bu, sübut yox, sıralanmış fərziyyədir.`)}</p></div>
     <div class="grid qgrid" style="margin-top:16px">
       <div class="card"><div class="tiny">${X("Receipts", "Qəbzlər")}</div><div class="v">${D.nFind}</div></div>
       <div class="card"><div class="tiny">${X("Root causes", "Kök səbəblər")}</div><div class="v">${known.length}${unk.length ? ` <small>+ ${unk.length} ${X("unknown", "naməlum")}</small>` : ""}</div></div>
       <div class="card"><div class="tiny">${X("Largest cause", "Ən böyük səbəb")}</div><div class="v" style="font-size:17px;line-height:1.3">${big ? L2(big.m.n) : "—"}</div></div>
       <div class="card"><div class="tiny">${X("Merged by root cause", "Kök səbəbə görə birləşən")}</div><div class="v">${merged.length ? merged.reduce((a, g) => a + g.items.length + g.symptoms.reduce((b, s) => b + s.items.length, 0), 0) : 0}</div></div>
     </div>
-    ${known.map(card).join("")}${unk.map(unkCard).join("")}`;
+    ${known.map(card).join("")}${unk.map(unkCard).join("")}
+    <div class="card" style="margin-top:16px"><h3>${X("Faults the main meter cannot see — need a sensor", "Əsas sayğacın görmədiyi nasazlıqlar — sensor lazımdır")}</h3>
+      <div class="sub">${X("These are in the database but are never guessed from the meter. Vatora Node (current clamps, ΔP, vibration, temperature) would confirm them.", "Bunlar bazadadır, amma sayğacdan heç vaxt təxmin edilmir. Vatora Düyünü (cərəyan sıxacı, ΔP, vibrasiya, temperatur) onları təsdiqləyər.")}</div>
+      <table class="dx-db wide"><tr><th>${X("Equipment", "Avadanlıq")}</th><th>${X("Fault", "Nasazlıq")}</th><th>${X("Direct measurement", "Birbaşa ölçmə")}</th><th>${X("Proxy and its limit", "Dolayı göstərici və məhdudiyyəti")}</th><th>${X("Source", "Mənbə")}</th></tr>
+      ${DX_LIB.filter((m) => !m.meter).map((m) => `<tr><td>${L2(m.eq)}</td><td>${L2(m.n)}</td><td><b>${L2(m.ind)}</b>${m.note ? `<div class="small muted">${L2(m.note)}</div>` : ""}</td><td>${L2(m.lim)}</td><td>${m.src.map((k) => `<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].t.split(" — ")[0]}</a>`).join("<br>")}</td></tr>`).join("")}</table>
+      <div class="small muted" style="margin-top:10px">${X("Removed for lack of a source", "Mənbəsi tapılmadığı üçün çıxarılıb")}: ${DX_REMOVED.map((r) => (S.lang === "az" ? r[2] : r[1])).join(", ")}. ${X("Condition weights are the team's initial choice, not from a source — to be calibrated on real data.", "Şərt çəkiləri mənbədən deyil, komandanın ilkin seçimidir — real data ilə kalibrlənməlidir.")}</div></div>`;
   P.querySelectorAll("[data-dxm]").forEach((b) => (b.onclick = () => {
     const it = D.items.find((x) => x.f.id === b.dataset.dxm), v = (P.querySelector("#dxm-" + it.f.id).value || "").trim(); if (!v) return;
     DX_MEMO.push({ text: v, F: it.feat.F, at: new Date().toISOString().slice(0, 10) }); try { Store.set("dxmemo", DX_MEMO); } catch (e) {}

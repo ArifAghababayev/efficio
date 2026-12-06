@@ -4,7 +4,8 @@
 import os, sys
 path = sys.argv[1]
 html = open(path, encoding="utf-8").read()
-page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/diag_page.js"), encoding="utf-8").read()
+_d = os.path.dirname(os.path.abspath(__file__))
+page = open(os.path.join(_d, "../src/fault_db.js"), encoding="utf-8").read() + "\n" + open(os.path.join(_d, "../src/diag_page.js"), encoding="utf-8").read()
 def rep(old, new, cnt=1):
     global html
     n = html.count(old); assert n == cnt, (n, old[:80]); html = html.replace(old, new)
@@ -34,6 +35,7 @@ CSS = '''
 .dx-t{font-size:12.5px;border-collapse:collapse}.dx-t td{padding:3px 14px 3px 0}.dx-t td:first-child{color:var(--ink3)}
 .dx-h{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:10px;align-items:center;font-size:12.5px;padding:3px 0}
 .dx-h i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--petrol2) var(--w),var(--line) var(--w))}.dx-h b{text-align:right;font-size:12px}
+.dx-db{font-size:12.5px;border-collapse:collapse;margin-top:12px;width:100%}.dx-db td,.dx-db th{padding:5px 10px 5px 0;vertical-align:top;border-top:1px solid var(--line);text-align:left}.dx-db td:first-child{color:var(--ink3);width:210px}.dx-db.wide td:first-child{width:auto;color:var(--ink)}.dx-db th{font:600 11px var(--ui);text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}.dx-db a{color:var(--petrol2)}
 .dx-memo{display:flex;gap:8px;margin-top:12px}.dx-memo input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:13px var(--ui)}
 @media (max-width:800px){.dx-cols{grid-template-columns:1fr}}
 '''
