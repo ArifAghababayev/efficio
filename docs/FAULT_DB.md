@@ -23,7 +23,7 @@ Mənbə faylı: `dashboard/src/fault_db.js`. Hər nasazlıq: avadanlıq → əsa
 | 5 | Ofis avadanlığı (rozetka yükü) | Ofis avadanlığı gecə söndürülmür | Gecə və qeyri-iş günü kiçik düz yük | Yalnız ümumi kVt·saat: gecə işıq, rozetka və server bir-birinə oxşayır | Gecə rozetka xəttinin cərəyanı | İş vaxtından sonra kompüter, monitor, printer yoxlaması | LBNL sahə sorğuları: gecə kompüterlərin yalnız 44 %-i, monitorların 32 %-i, printerlərin 25 %-i sönülü idi | [Webber et al. 2001](https://www.osti.gov/biblio/791184); [Roberson et al. 2004](https://www.osti.gov/biblio/824857) |
 | 5 | Server otağı / kondisioneri | Server otağı həddən artıq soyudulur / IT yükü artıb | Gecə-gündüz havadan asılı olmayan düz yük | Güc tək iş rejiminin dəyişməsini göstərmir | Serverə daxil olan / çıxan hava temperaturu, kondisioner və IT gücü | Daxil olan hava 18–27 °C-dən xeyli aşağı | ASHRAE TC 9.9 server girişində 18–27 °C tövsiyə edir | [ASHRAE TC 9.9 Thermal Guidelines](https://www.ashrae.org/file%20library/about/government%20affairs/public%20policy%20resources/operating-temperature-of-data-centers.pdf) |
 
-## Yalnız sensorla (5)
+## Yalnız sensor və ya BMS trendi ilə (10)
 
 | Səv. | Avadanlıq | Nasazlıq | Sayğacda imza | Dolayı göstəricinin məhdudiyyəti | Birbaşa ölçmə | Fiziki sübut | Enerji təsiri | Mənbə |
 |---|---|---|---|---|---|---|---|---|
@@ -32,10 +32,21 @@ Mənbə faylı: `dashboard/src/fault_db.js`. Hər nasazlıq: avadanlıq → əsa
 | 3 | Nasos | Nasosun mexaniki problemi | — | Cərəyan tək elektrik və mexaniki nasazlığı ayırmır | Vibrasiya, mühərrik cərəyanı, təzyiq fərqi | Vibrasiya ISO 20816-3 C/D zonasında; eyni axında cərəyan artıb | Etibarlılıq nasazlığı; sıradan çıxmazdan əvvəl səmərə düşür | [ISO 20816-3](https://oxmaint.com/industries/facility-management/vibration-analysis-facilities-bearing-failures) |
 | 4 | Hava kanalları | Kanallarda hava sızması | — | Əsas sayğacda görünmür | Ventilyator axını ilə terminal axınlarının cəmi; kanal təzyiq sınağı | Kanal hissələrinin təzyiq sınağı | Roth: kanal sızması 0,15–0,4 quad — 12 nasazlıq arasında ikinci ən böyük | [Roth et al. 2004](https://core.ac.uk/download/4955157.pdf) |
 | 1 | Sensorlar | Temperatur sensorunun sürüşməsi | — | Əsas sayğac: sürüşmüş sensor yalnız səhv idarəetmə ilə özünü göstərir (məs. bloklamalar) | İstinad sensoru ilə müqayisə; APAR enerji balansı qaydaları | Göstərici kalibrlənmiş termometrdən fərqlənir | Sensor nasazlıqları ən çox rast gəlinənlər arasındadır (LBNL tezlik tədqiqatı); sensor sürüşməsi etiketli NREL/LBNL datasetində ayrıca sinifdir | [Crowe et al. 2023](https://doi.org/10.1080/23744731.2023.2263324); [Granderson et al. 2023](https://docs.nlr.gov/docs/fy23osti/86627.pdf); [House](https://www.nist.gov/publications/expert-rule-set-fault-detection-air-handling-units) |
+| 2 | Çiller stansiyası | Soyuq suyun ΔT-si aşağıdır | — | Güc tək ΔT-ni görmür | Soyuq su çıxış və qayıdış temperaturu, bypass axını, klapan statusu | ΔT 7 °F-dan (≈3,9 °C) aşağı; 5 °F-dan (≈2,8 °C) aşağı olarsa bypass və ya üç yollu klapanlara işarədir | PNNL hədəfi: ΔT ən azı 7 °F, optimal 10 °F (≈5,6 °C) | [PNNL-29078 Army Re-tuning Implementation Guides](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-29078.pdf) |
+| 2 | Çiller | Çiller soyuq havada işləyir (xarici temperatur kilidi yoxdur) | — | Əsas sayğac: soyuq havada soyutma yükü digər baza yükündən seçilmir | Çiller statusu ilə xarici temperaturun müqayisəsi | BMS trendində aşağı xarici temperaturda çiller qoşulu | PNNL re-tuning: çillerin xarici temperatura görə icazəsi | [PNNL Re-tuning: Turn-it-off / Turn-it-down checklist](https://www.pnnl.gov/sites/default/files/media/file/Four%20Principles%20-%20Blank%20Re-tuning%20Checklist_July2026.docx) |
+| 4 | AHU soyutma batareyasının klapanı | Soyutma klapanı ilişib və ya sızır | — | Əsas sayğac yalnız yaratdığı artıq yükü göstərir (bax: isitmə–soyutma toqquşması) | Klapan əmri ilə verilən hava temperaturu, klapan mövqeyinin geri bildirimi | Əmr 100 %, amma hava isti qalır; ya da klapan bağlıykən batareya soyuyur | PNNL sızan soyuq su klapanlarını (sınıq ötürücü, boş mexanizm) tez-tez rast gəlinən nasazlıqlara aid edir | [PNNL-29078 Army Re-tuning Implementation Guides](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-29078.pdf); [Roth et al. 2004](https://core.ac.uk/download/4955157.pdf) |
+| 4 | Egzoz ventilyatorları | Egzoz ventilyatorları 24/7 işləyir | — | Əsas sayğac: digər gecə baza yükləri kimi görünür | Egzoz ventilyatorunun statusu ilə cədvəlin müqayisəsi | Gecə BMS-də və ya cərəyan sıxacında ventilyator işləyir | PNNL: boş binada vacib olmayan egzoz sistemlərini söndürmək | [PNNL-29078 Army Re-tuning Implementation Guides](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-29078.pdf); [PNNL Re-tuning: Turn-it-off / Turn-it-down checklist](https://www.pnnl.gov/sites/default/files/media/file/Four%20Principles%20-%20Blank%20Re-tuning%20Checklist_July2026.docx) |
+| 2 | Qazan / isitmə suyu | İsti su temperaturu reseti yoxdur | — | Dataset yalnız elektrikdir; qaz sərfi ölçülmür | İsti su nöqtəsinin tarixçəsi ilə xarici temperaturun müqayisəsi | Mülayim havada sabit isti su nöqtəsi | PNNL re-tuning tədbiri: isti su temperaturu reseti | [PNNL Re-tuning](https://buildingretuning.pnnl.gov/documents/chapters/ch8_central_plant.pdf) |
 
 ## Çıxarılanlar
 
 - Lokal split kondisionerlər açıq qalır: baxılan ədəbiyyatda mənbə tapılmadı
+
+## Komanda fərziyyələri (mənbə axtarılır)
+
+- Kompressor aşınması (yalnız vendor məqaləsi)
+- Qızdırıcıların kök səbəbi kimi mərkəzi istiliyin balanssızlığı
+- Gecə standby-da qalan lift və IT
 
 ## Mənbələr
 
@@ -55,4 +66,5 @@ Mənbə faylı: `dashboard/src/fault_db.js`. Hər nasazlıq: avadanlıq → əsa
 - [ASHRAE TC 9.9 Thermal Guidelines — recommended server inlet 18–27 °C](https://www.ashrae.org/file%20library/about/government%20affairs/public%20policy%20resources/operating-temperature-of-data-centers.pdf)
 - [Evaluation of AHU energy vs. filter differential pressure (Korea, 2004): at 1 inch w.c. supply air −10 %, pump energy +5.9 %](https://koreascience.kr/article/JAKO200413842034998.page)
 - [ISO 13373-5:2020 — Vibration diagnostics of fans and blowers](https://www.iso.org/standard/62202.html)
+- [PNNL-29078 Army Re-tuning Implementation Guides — chilled-water ΔT at least 7 °F, optimally 10 °F; below 5 °F points to other problems; leaking chilled-water valves; nonessential exhaust off](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-29078.pdf)
 - [ISO 20816-3 — vibration severity zones (pumps 15–300 kW); secondary explanation, standard not read directly](https://oxmaint.com/industries/facility-management/vibration-analysis-facilities-bearing-failures)
