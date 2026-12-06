@@ -74,6 +74,7 @@ const L = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
 const GROUPS = [
  { id: "done", title: "Edilənlər", st: "ok", items: [
+  [54, "Diaqnoz və kök səbəb (№54-ün 1-ci və 2-ci hissəsi)", "Qurulub: Diaqnoz səhifəsi, mənbəli nasazlıq bazası (26 nasazlıq, 16-sı sayğacda görünür), hər qəbz üçün ən ehtimallı 3 səbəb, eyni kökdən gələn qəbzlərin birləşməsi (2025: W-04 + W-05 = bir toqquşma, 22 381 kVt·saat), naməlum anomaliya + operator qeydi. Qurulmayıb: LLM ilə izah/iş tapşırığı.", "Hüseyn"],
   [1, "Proqramın adı: Vatora", "Efficio komandanın adı olaraq qaldı.", "Hüseyn"],
   [2, "25 noyabr brifinqi bərpa olundu", "Zəif səs yazısından mətn bərpa edildi, əsas nəticələr layihə sənədində.", "Brifinq"],
   [3, "Əsas qayda: eyni şərait → eyni enerji", "Əkiz saatlar + CUSUM + 5 dövr təmizləmə. 2025: 7 dövr, 95 164 kVt·saat.", "Metod"],
@@ -119,16 +120,16 @@ const GROUPS = [
  ]},
  { id: "wait", title: "Qərar gözləyənlər", st: "wait", items: [
   [58, "Növbəti ölçmə: AI hansı sensoru istəməlidir", "Bazaya iki sahə əlavə olunur. Birincisi \"nəyi ayırır\": hər ölçmənin bir-birindən ayırdığı namizəd nasazlıqlar. İkincisi \"xərc\": BMS trendi (pulsuz), portativ cihaz (ucuz) və ya daimi sensor. Vatora hər kök səbəb kartında ilk 3 namizədi götürür, onları ən yaxşı ayıran ən ucuz ölçməni seçir və \"Növbəti ölçmə\" kimi göstərir. Operator nəticəni daxil edəndə namizədlər daralır. Haystack/Brick teqləri sonraya saxlanılır. Düzəliş: podşipnik aşınması enerjidə görünmür; filtr çeviricili sistemdə yükü artırır, çeviricisizdə azalda bilər. Qərar gözləyir.", "Hüseyn"],
-  [54, "İnnovativ həll: Diaqnoz kitabxanası + AI beyni + Vatora Düyünü", "1) Avadanlıq → nasazlıq növü → datadakı imza → yoxlama → həll (bilik bazası). 2) Hər dövrün imzasını kitabxana ilə tutuşdurub ən ehtimallı 3 səbəb, eyni kökdən gələn dövrləri qruplaşdırmaq (2025: W-04 və W-05 eyni isitmə-soyutma toqquşması, 55–59 kVt → bir düzəliş ≈ 22 382 kVt·saat), uyğun gəlməyəni “naməlum” kimi göstərib operatordan soruşmaq və kitabxanaya əlavə etmək; LLM yalnız izah və iş tapşırığı yazır, diaqnoz qaydadan gəlir. 3) Fiziki cihaz: ESP32 + cərəyan sıxacları (CT) + temperatur/CO₂/hərəkət sensoru + rele — hansı xəttin israf etdiyini göstərir və boş binada avtomatik söndürə bilər. Qərar gözləyir.", "Hüseyn"],
   [16, "Minimum artım həddi 8% → 7%", "Sınaqda 7% bir az daha yaxşı balans; №32-dən asılıdır.", "Həssaslıq"],
   [18, "Araşdırmadan 10 təklif", "İki açarlı qəbul · precision ağırlıqlı hədd · gecə/həftəsonu ayrı rejim · yük forması · 5P modeli · Δ168 · PNNL 30% · CalTRACK · matrix profile · sintetik sınaq.", "Araşdırma"],
-  [19, "“Etibarlılıq” göstəricisi", "Hər tapıntıya yüksək/orta/aşağı: yem sınağı, hədd sabitliyi, σ gücü, fiziki uyğunluq, ikinci metod.", "Zəmanət sualı"],
   [20, "Otaq üzrə adam sayı simulyasiyası", "“Boşalanda enerjisi düşməyən otaqlar” bölməsi.", "Startap şöbəsi"],
   [21, "Həftəsonu israfını ayrı dövrlərə bölmək", "İl boyu qeyri-iş günü tapıntısı (№3) üçün.", "Tapıntı №3"],
   [22, "Tam izah sənədinə proqnoz bölməsi", "Sənəd proqnozdan əvvəl hazırlanıb.", "Proqnoz"],
   [23, "“Təmizləmə” bölməsi qalsın, yoxsa çıxarılsın", "Qərar sizindir.", "Dashboard"],
  ]},
  { id: "todo", title: "Başlanmayanlar və fikirlər", st: "todo", items: [
+  [66, "Vatora Düyünü — fiziki cihaz (№54-ün 3-cü hissəsi)", "ESP32 + cərəyan sıxacları + temperatur/CO₂/hərəkət sensoru + rele: hansı xəttin israf etdiyini göstərir, boş binada söndürə bilər. Qurulmayıb; bazada \"yalnız sensorla\" görünən 10 nasazlıq onun işidir.", "Hüseyn"],
+  [19, "“Etibarlılıq” göstəricisi", "Hər tapıntıya yüksək/orta/aşağı: yem sınağı, hədd sabitliyi, σ gücü, fiziki uyğunluq, ikinci metod.", "Zəmanət sualı — qurulmayıb"],
   [45, "Əlavə sütunlardan sübut", "TEST v4-də HVAC rejimi, işıqlandırma rejimi, ventilyasiya rejimi, daxili temperatur, CO₂, günəş radiasiyası, qaz və “Qeyd” (planlı tədbir / texniki xidmət) var. Səbəbi bunlarla təsdiqləmək (məs. boş binada işıq “Aktiv”) və qeydli saatları israfdan çıxarmaq. Qərar gözləyir.", "Hüseyn"],
   [24, "Slaydlar", "Təşkilatçılar tələb edir: nə işlənib, üsul niyə işləyir.", "Təşkilatçılar", "urgent"],
   [25, "Müstəqil sayt / GitHub versiyası", "Excel və PDF yükləmə işləsin, AI xidmətindən asılı olmasın.", "Hüseyn"],
@@ -190,6 +191,7 @@ const SRC = [
 ];
 
 const LOG = [
+ ["06.12", "Jurnal düzəldildi: №54 bölündü (diaqnoz — edilib, fiziki cihaz — başlanmayıb), №19 başlanmayanlara keçdi."],
  ["06.12", "Silva təşkilatçı formasında (Dataset + Avadanlıq faylı): 10/11, 9-u ±30%, yalançı 0. Simulyasiya (proqnoz) səhifəsi Hüseynin istəyi ilə dashboarddan çıxarıldı; kod GitHub-da qalır."],
  ["06.12", "Silva sınaq faylı: 9/11 → 11/11; 3 qayda düzəlişi; Kumbara; İsraf təqvimi; simulyasiya qrafiki və sürgü düzəldildi (№63–65)."],
  ["06.12", "Simulyasiya bölməsi: öyrən → iki ssenarili proqnoz → canlı xəbərdarlıq; ayrıca test olunan modul (№62)."],
