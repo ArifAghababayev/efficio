@@ -80,6 +80,11 @@ const Engine = (() => {
     if (w > 2 * w0 && b - a >= 8 && x[x.length - 1] - x[0] > 1 && Math.abs(median(Array.from(x)) - t) > 0.25 * w) {
       const { slope, icpt } = theilSen(x, y);
       const val = icpt + slope * t + quantile(Array.from(y, (v, i) => v - (icpt + slope * x[i])), q);
+      // Hədəf temperatur əkizlərin hamısından kənardadırsa (isti dalğası, şaxta) bu ekstrapolyasiyadır: meyl
+      // dəyəri 0,5…2 × baza aralığına sıxılır. Əks halda (əkizlər arasında) köhnə qayda: 0,5…1,5 × bazadan
+      // kənardırsa baza qalır.
+      const outside = t > x[x.length - 1] || t < x[0];
+      if (Number.isFinite(val) && outside) return Math.min(Math.max(val, 0.5 * base), 2 * base);
       if (Number.isFinite(val) && val >= 0.5 * base && val <= 1.5 * base) return val;
     }
     return base;
@@ -396,8 +401,29 @@ const Engine = (() => {
       if (m && m.part === e.part && e.start <= m.end) { m.idx = [...new Set([...m.idx, ...e.idx])].sort((a, b) => a - b); if (e.end > m.end) m.end = e.end; m.recurring = m.recurring || e.recurring; m.checks = [...m.checks, ...e.checks]; m.mergedFrom = (m.mergedFrom || 1) + 1; }
       else merged.push({ ...e, idx: e.idx.slice().sort((a, b) => a - b), mergedFrom: 1 });
     }
+    /* İl boyu təkrarlanan israfın içindəki kəskin epizod (məs. bayram həftəsində bina iş günü kimi işləyir) ayrıca
+       tapıntıdır: günlük artıq təkrarlanan səviyyənin 3 mislindən və 4σ-dan böyük olan, bir-birindən ≤3 gün aralı
+       ən az 2 gün. Həmin günlər təkrarlanan tapıntıdan çıxarılır və yeni epizodik tapıntı olur. */
+    for (const e of merged.slice()) {
+      if (!e.recurring) continue;
+      const g = dailyOf(e.idx), dl = [...g.keys()], dv = dl.map((d) => sumEx(g.get(d)));
+      if (dl.length < 10) continue;
+      const lvl = median(dv), sd = robustScale(dv), thr = Math.max(3 * lvl, lvl + 4 * sd);
+      const hot = dl.map((d, j) => dv[j] > thr && lvl > 0);
+      const dn = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+      const runs = []; let cur = null;
+      dl.forEach((d, j) => { if (!hot[j]) return; if (cur && dn(d) - dn(dl[cur[cur.length - 1]]) <= 3) cur.push(j); else runs.push((cur = [j])); });
+      for (const r of runs) {
+        if (r.length < 2) continue;
+        const days = new Set(r.map((j) => dl[j])), idx = e.idx.filter((i) => days.has(rows[i].day)), kwh = sumEx(idx);
+        if (kwh < RULE.minShare * totalT) continue;
+        e.idx = e.idx.filter((i) => !days.has(rows[i].day));
+        merged.push({ part: e.part, unit: e.unit, start: dl[r[0]], end: dl[r[r.length - 1]], idx, recurring: false, sigma: e.sigma, burst: true,
+          checks: [{ unit: e.unit, start: dl[r[0]], end: dl[r[r.length - 1]], days: r.length, kwh, share: kwh / totalT, rel: NaN, dayMean: NaN, s: e.sigma, okShare: true, okRel: true, okSigma: true, burst: { level: lvl, thr } }], mergedFrom: 1 });
+      }
+    }
     for (const e of merged) {
-      if (e.recurring) continue;
+      if (e.recurring || e.burst) continue;
       const g = dailyOf(e.idx), dl = [...g.keys()], rel = dl.map((d) => { const ii = g.get(d); return mean(ii.map((i) => ex[i])) / mean(ii.map((i) => ref[i])); });
       const cut = Math.max(RULE.minRel, 0.5 * median(rel));
       let a = 0, b = rel.length - 1; while (a < b && rel[a] < cut) a++; while (b > a && rel[b] < cut) b--;
@@ -433,7 +459,7 @@ const Engine = (() => {
         nightUsed: r.cls === "empty" && r.part === "nonwork" && ref[i0] < med - 1e-9,
         twins: tw.map((i) => [rows[i].day, rows[i].h, rows[i].te, rows[i].kwh]).sort((p, q) => p[3] - q[3]) };
     }
-    const findings = merged.map((e) => {
+    let findings = merged.map((e) => {
       const g = dailyOf(e.idx), dl = [...g.keys()];
       const excess = sumEx(e.idx), refSum = e.idx.reduce((a, i) => a + ref[i], 0);
       const daily = dl.map((d) => Math.max(0, sumEx(g.get(d))));
@@ -479,12 +505,34 @@ const Engine = (() => {
           trim: e.trim || null, mergedFrom: e.mergedFrom || 1, units: [...units], refSum,
           example: twinDetail(pkRows.reduce((b, i) => (ex[i] > ex[b] ? i : b), pkRows[0])) },
       };
-    }).sort((a, b) => b.excess - a.excess).slice(0, RULE.maxFindings);
+    });
+    /* "Bütün gün": eyni günlərdə (başlanğıc və son ±3 gün) iş saatlarında VƏ gecə + ən az bir başqa iş saatından
+       kənar hissədə oxşar güclü (0,5…2 ×) artım — bir səbəb 24 saat işləyir (məs. server kondisioneri). Texniki
+       tapşırıqda bu "bütün gün" sətridir; hissələr bir tapıntıda birləşir, kVt·saat toplanır. */
+    const dnum = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+    const OFF = ["night", "early", "evening"], gone = new Set();
+    for (const w of findings.filter((f) => f.part === "work" && !f.recurring).sort((a, b) => b.excess - a.excess)) {
+      const near = (g) => !gone.has(g) && !g.recurring && OFF.includes(g.part) && Math.abs(dnum(g.start) - dnum(w.start)) <= 3 && Math.abs(dnum(g.end) - dnum(w.end)) <= 3 && g.avgKw >= 0.5 * w.avgKw && g.avgKw <= 2 * w.avgKw;
+      const comp = OFF.map((p) => findings.filter((g) => g.part === p && near(g)).sort((a, b) => b.excess - a.excess)[0]).filter(Boolean);
+      if (!comp.some((g) => g.part === "night") || comp.length < 2) continue;
+      const all = [w, ...comp]; all.forEach((g) => gone.add(g));
+      const idx = [...new Set(all.flatMap((g) => g.idx))].sort((a, b) => a - b), dl = [...new Set(idx.map((i) => rows[i].day))].sort();
+      const refSum = all.reduce((a, g) => a + g.trace.refSum, 0), exc = all.reduce((a, g) => a + g.excess, 0);
+      const prof = Array(24).fill(0), cnt = Array(24).fill(0), daySet = new Set(dl);
+      for (const d of D) if (daySet.has(d.day)) for (const r of d.rows) { prof[r.h] += r.res; cnt[r.h]++; }
+      findings.push({ ...w, part: "all", type: "allday", start: dl[0], end: dl[dl.length - 1], days: dl.length, workdays: dl.length, idx, excess: exc, pct: exc / Math.max(1, refSum),
+        avoidable: all.reduce((a, g) => a + g.avoidable, 0), caughtLoss: all.reduce((a, g) => a + g.caughtLoss, 0), hours: idx.length, avgKw: exc / Math.max(1, idx.length),
+        profile: prof.map((v, h) => v / (cnt[h] || 1)), workShare: 0,
+        trace: { ...w.trace, units: [...new Set(all.flatMap((g) => g.trace.units))], refSum, checks: all.flatMap((g) => g.trace.checks),
+          components: all.map((g) => ({ part: g.part, start: g.start, end: g.end, excess: g.excess, hours: g.hours, avgKw: g.avgKw })) } });
+    }
+    for (let i = findings.length - 1; i >= 0; i--) if (gone.has(findings[i])) findings.splice(i, 1);
+    findings.sort((a, b) => b.excess - a.excess).splice(RULE.maxFindings);
     findings.forEach((f, i) => (f.id = (f.kind === "nonwork" ? "N-" : "W-") + String(i + 1).padStart(2, "0")));
 
     /* ---- avadanlıq (barmaq izinə görə fərziyyə), cəmlər, aylar ---- */
     const groups = matchGroups(equipIn, total);
-    const share = { hvac: { cool: 0.5, boiler: 0.5 }, base: { ahu: 0.5, light: 0.5 }, chiller: { cool: 1 }, ahu: { ahu: 1 }, heaters: { heat: 1 }, clash: { cool: 0.5, boiler: 0.5 }, nonwork: { light: 0.5, ahu: 0.5 }, night: { boiler: 0.5, ahu: 0.5 }, evening: { light: 0.5, ahu: 0.5 }, early: { ahu: 0.5, cool: 0.25, boiler: 0.25 } };
+    const share = { allday: { server: 0.5, ahu: 0.25, light: 0.25 }, hvac: { cool: 0.5, boiler: 0.5 }, base: { ahu: 0.5, light: 0.5 }, chiller: { cool: 1 }, ahu: { ahu: 1 }, heaters: { heat: 1 }, clash: { cool: 0.5, boiler: 0.5 }, nonwork: { light: 0.5, ahu: 0.5 }, night: { boiler: 0.5, ahu: 0.5 }, evening: { light: 0.5, ahu: 0.5 }, early: { ahu: 0.5, cool: 0.25, boiler: 0.25 } };
     groups.forEach((g) => (g.waste = 0));
     for (const f of findings) for (const [role, s] of Object.entries(share[f.type])) { const g = groups.find((g) => g.role === role) || groups.find((g) => g.role === "other") || groups[0]; if (g) g.waste += f.excess * s; }
     groups.forEach((g) => { g.normal = Math.max(0, g.kwh - g.waste); g.pct = g.waste / Math.max(1, g.normal); });

@@ -16,8 +16,8 @@ CSS = """
 .sm-grid{stroke:var(--line);stroke-width:1}.sm-ax{fill:var(--ink3)}.sm-lab{fill:var(--ink3);font-weight:600;letter-spacing:.08em}
 .sm-train{fill:rgba(11,59,79,.04)}.sm-split{stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:4 4}
 .sm-hist{fill:none;stroke:#9AA7B0;stroke-width:1.3}.sm-band{fill:rgba(46,158,107,.12);stroke:none}
-.sm-fix{fill:none;stroke:var(--petrol2);stroke-width:2}.sm-nofix{fill:none;stroke:var(--waste);stroke-width:2;stroke-dasharray:6 4}.sm-act{fill:none;stroke:var(--ink);stroke-width:1.4}
-.sm-cur{stroke:var(--volt);stroke-width:2}.sm-mk line{stroke:var(--waste);stroke-width:1;stroke-dasharray:2 3;opacity:.7}.sm-mk path{fill:var(--waste)}.sm-mk text{fill:var(--waste);font-weight:700;font-size:10px}
+.sm-fix{fill:none;stroke:var(--petrol2);stroke-width:2}.sm-nofix{fill:none;stroke:var(--waste);stroke-width:2;stroke-dasharray:6 4}.sm-act{fill:none;stroke:var(--ink);stroke-width:1.8}
+.sm-wa{fill:rgba(210,69,46,.28);stroke:none}.sm-cur{stroke:var(--volt);stroke-width:2}.sm-mk line{stroke:var(--waste);stroke-width:1;stroke-dasharray:2 3;opacity:.7}.sm-mk path{fill:var(--waste)}.sm-mk text{fill:var(--waste);font-weight:700;font-size:10px}
 .sm-feed{max-height:560px;overflow:auto}.sm-msg{border:1px solid var(--line);border-left:4px solid var(--waste);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.5;background:#fff}
 .sm-msg.flash{animation:smfl 1.2s ease-out}@keyframes smfl{0%{background:#FDF3D6}100%{background:#fff}}
 .sm-mh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink3)}.sm-mh b{color:var(--ink);font-family:var(--mono)}.sm-to{margin-left:auto}.sm-msg p{margin:6px 0}

@@ -17,6 +17,8 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 | `docs/PORTING.md` | **Veb sayta köçürmə bələdçisi** — haradan başlamaq lazımdır |
 | `docs/ESAS_QAYDA.md`, `docs/Vatora_tam_izah.pdf` | Metodun izahı |
 | `tests/` | "Düşmən" test paketi: `python tests/make_trap_pack.py && python tests/run_trap_pack.py` |
+| `docs/SILVA.md` | **Silva**: bütün limitləri zorlayan sınaq faylı (11 israf, 5 tələ, sayğac və format xətaları) və tapdığı 3 zəifliyin düzəlişi |
+| `engine/js/ledger.js` | **Kumbara**: hər qəbzin israfı gün-gün, addım-addım; cəm qəbzə bərabərdir (`node tests/ledger/test_ledger.js`) |
 | `docs/SIMULATION.md` | **Simulyasiya**: ilk dövrü öyrənib qalanını iki ssenari ilə proqnozlaşdırır, gün-gün canlı xəbərdarlıq; testlər `node tests/sim/test_sim.js` |
 | `docs/HAKATON_YOXLAMA.md` | Hakaton günü nəticəyə inanmazdan əvvəl 5 dəqiqəlik yoxlama |
 | `docs/AUDIT.md` | İsraf qaydasının tam auditi (blok-blok, davam edir) |
@@ -30,8 +32,9 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 | `data/sintetik_test_bina.xlsx` | 35 270,09 kWh | 8 |
 | `data/sintetik_xetali.xlsx` | 35 291,37 kWh | 8 |
 | 2025 faylı (repoda yoxdur) | 95 164,36 kWh | 7 |
-| TEST v4 faylı (repoda yoxdur) | 123 287,23 kWh | 22 |
-| TEST v4 + 9 növ sayğac xətası (`tests/juri/`, repoda yoxdur) | 122 807,65 kWh | 22 |
+| TEST v4 faylı (repoda yoxdur) | 118 935,72 kWh | 25 (limit) |
+| TEST v4 + 9 növ sayğac xətası (`tests/juri/`, repoda yoxdur) | 119 253,55 kWh | 25 (limit) |
+| Silva 2026 (`tests/silva/make_silva.py`, cavab açarı ilə) | 100 397,91 kWh · 11/11 israf tapıldı, 11-i ±30% daxilində | 14 |
 
 Python: `pip install -r engine/python/requirements.txt && python engine/python/core_rule.py FAYL.xlsx`
 Brauzer: `engine/js/demo.html`-i açıb fayl seçin.

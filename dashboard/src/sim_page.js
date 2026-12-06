@@ -45,11 +45,20 @@ function pSimDraw(P, sim) {
   const fmtD = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4);
   /* ---------- qrafik ---------- */
   const W = 1100, H = 330, pl = 56, pr = 14, pt = 26, pb = 30;
-  const ymax = Math.max(...D.map((d) => Math.max(d.act, d.nofix, d.fix + d.band))) * 1.05, ymin = Math.min(...D.map((d) => Math.min(d.act, d.fix - d.band))) * 0.9;
+  /* həftəlik cəmlər (gündəlik qrafikdə həftəsonları mişar dişi kimi görünür): öyrənmə və proqnoz ayrıca həftələnir */
+  const wk = [];
+  const pushW = (a, b) => { for (let i = a; i < b; i += 7) { const g = D.slice(i, Math.min(b, i + 7)); if (g.length < 4) { if (wk.length && wk[wk.length - 1].test === (i >= T0)) { const w = wk[wk.length - 1]; g.forEach((d) => { w.act += d.act; w.fix += d.fix; w.nofix += d.nofix; w.b2 += d.band * d.band; }); w.i1 = i + g.length - 1; } continue; }
+    wk.push({ i0: i, i1: i + g.length - 1, test: i >= T0, act: g.reduce((q, d) => q + d.act, 0), fix: g.reduce((q, d) => q + d.fix, 0), nofix: g.reduce((q, d) => q + d.nofix, 0), b2: g.reduce((q, d) => q + d.band * d.band, 0), cov: g.reduce((q, d) => q + d.cov, 0) / g.length }); } };
+  pushW(0, T0); pushW(T0, D.length);
+  wk.forEach((w) => { w.n = w.i1 - w.i0 + 1; w.c = (w.i0 + w.i1) / 2; w.band = Math.sqrt(w.b2); ["act", "fix", "nofix"].forEach((k) => (w[k] *= 7 / w.n)); w.band *= Math.sqrt(7 / w.n); });
+  const WT = wk.filter((w) => w.test), WL = wk.filter((w) => !w.test);
+  const ymax = Math.max(...wk.map((w) => Math.max(w.act, w.nofix, w.fix + w.band))) * 1.06, ymin = Math.min(...wk.map((w) => Math.min(w.act, w.fix - w.band))) * 0.9;
   const xs = (i) => pl + (i / (D.length - 1)) * (W - pl - pr), ys = (v) => pt + (1 - (v - ymin) / (ymax - ymin)) * (H - pt - pb);
-  const path = (arr, f, off = 0) => arr.map((d, i) => (i ? "L" : "M") + xs(i + off).toFixed(1) + " " + ys(f(d)).toFixed(1)).join("");
-  const band = path(TD, (d) => d.fix + d.band, T0) + TD.slice().reverse().map((d, i) => "L" + xs(D.length - 1 - i).toFixed(1) + " " + ys(d.fix - d.band).toFixed(1)).join("") + "Z";
-  const ticks = []; for (let k = 0; k <= 4; k++) { const v = ymin + (k / 4) * (ymax - ymin); ticks.push(`<line x1="${pl}" x2="${W - pr}" y1="${ys(v)}" y2="${ys(v)}" class="sm-grid"/><text x="${pl - 8}" y="${ys(v) + 4}" text-anchor="end" class="sm-ax">${nf(v / 1000, 1)}k</text>`); }
+  const path = (arr, f) => arr.map((w, i) => (i ? "L" : "M") + xs(w.c).toFixed(1) + " " + ys(f(w)).toFixed(1)).join("");
+  const band = path(WT, (w) => w.fix + w.band) + WT.slice().reverse().map((w) => "L" + xs(w.c).toFixed(1) + " " + ys(w.fix - w.band).toFixed(1)).join("") + "Z";
+  // faktiki normadan yuxarıdırsa — israf sahəsi (qırmızı), normadan aşağıdırsa — rəngsiz
+  const wasteA = WT.map((w, i) => (i ? "L" : "M") + xs(w.c).toFixed(1) + " " + ys(Math.max(w.act, w.fix)).toFixed(1)).join("") + WT.slice().reverse().map((w) => "L" + xs(w.c).toFixed(1) + " " + ys(w.fix).toFixed(1)).join("") + "Z";
+  const ticks = []; for (let k = 0; k <= 4; k++) { const v = ymin + (k / 4) * (ymax - ymin); ticks.push(`<line x1="${pl}" x2="${W - pr}" y1="${ys(v)}" y2="${ys(v)}" class="sm-grid"/><text x="${pl - 8}" y="${ys(v) + 4}" text-anchor="end" class="sm-ax">${nf(v / 1000, 0)} MVt·s</text>`); }
   const months = D.map((d, i) => [d.day, i]).filter(([d]) => d.slice(8) === "01").map(([d, i]) => `<text x="${xs(i)}" y="${H - 10}" class="sm-ax" text-anchor="middle">${d.slice(5, 7)}.${d.slice(2, 4)}</text>`).join("");
   const unc = []; for (let i = T0; i < D.length; i++) if (D[i].cov < 0.5) { const a = i; while (i + 1 < D.length && D[i + 1].cov < 0.5) i++; unc.push([a, i]); }
   const uncSvg = unc.map(([a, b]) => `<rect x="${xs(a)}" y="${pt}" width="${Math.max(2, xs(b) - xs(a))}" height="${H - pt - pb}" class="sm-unc"/>`).join("");
@@ -60,11 +69,12 @@ function pSimDraw(P, sim) {
     <rect x="${pl}" y="${pt}" width="${xT - pl}" height="${H - pt - pb}" class="sm-train"/>${uncSvg}${rtSvg}
     <text x="${(pl + xT) / 2}" y="${pt + 16}" text-anchor="middle" class="sm-lab">${X("LEARNING", "ÖYRƏNMƏ")} · ${sim.train.days} ${t.days}</text>
     <text x="${(xT + W - pr) / 2}" y="${pt + 16}" text-anchor="middle" class="sm-lab">${X("FORECAST", "PROQNOZ")} · ${sim.test.days} ${t.days}</text>
-    <path d="${path(D.slice(0, T0 + 1), (d) => d.act)}" class="sm-hist"/>
+    <path d="${path(WL, (w) => w.act)}" class="sm-hist"/>
     <path d="${band}" class="sm-band" data-s="fix"/>
-    <path d="${path(TD, (d) => d.nofix, T0)}" class="sm-nofix" data-s="nofix"/>
-    <path d="${path(TD, (d) => d.fix, T0)}" class="sm-fix" data-s="fix"/>
-    <path d="${path(TD, (d) => d.act, T0)}" class="sm-act" data-s="act" clip-path="url(#smclip)"/>
+    <path d="${wasteA}" class="sm-wa" data-s="act" clip-path="url(#smclip)"/>
+    <path d="${path(WT, (w) => w.nofix)}" class="sm-nofix" data-s="nofix"/>
+    <path d="${path(WT, (w) => w.fix)}" class="sm-fix" data-s="fix"/>
+    <path d="${path(WT, (w) => w.act)}" class="sm-act" data-s="act" clip-path="url(#smclip)"/>
     <line x1="${xT}" x2="${xT}" y1="${pt}" y2="${H - pb}" class="sm-split"/>${mk}
     <line id="smcur" x1="${xT}" x2="${xT}" y1="${pt}" y2="${H - pb}" class="sm-cur" style="display:none"/></svg>`;
   /* ---------- xəbərdarlıq mesajı ---------- */
@@ -86,7 +96,7 @@ function pSimDraw(P, sim) {
     <div class="sm-ctl"><span class="small">${X("Learning period ends", "Öyrənmə dövrü bitir")}: <b>${fmtD(S.simTE)}</b> · ${sim.train.days} / ${sim.test.days} ${t.days}</span>
       <input type="range" id="smte" min="${iMin}" max="${iMax}" value="${iCur}">
       <label class="sm-sw small"><input type="checkbox" id="smlearn" ${SIM_UI.learn ? "checked" : ""}><i class="fix"></i><span>${X("Keep learning during the forecast period", "Proqnoz dövründə öyrənməyə davam et")}</span></label>
-      <label class="small">${X("Fixed", "Düzəldilir")} <select id="smresp">${[0, 1, 2, 3, 5].map((v) => `<option value="${v}" ${v === SIM_UI.resp ? "selected" : ""}>${v}</option>`).join("")}</select> ${X("day(s) after alert", "gün sonra")}</label></div></div>
+      <label class="small" title="${X("How many days the maintenance team needs from the alert to the fix. Everything wasted until then is counted as lost, everything after as saved.", "Xəbərdarlıq gələndən problemin düzəldilməsinə qədər texniki xidmətə neçə gün lazımdır. O vaxta qədər gedən israf itki, sonrakı qənaət sayılır.")}">${X("Team fixes the problem", "Texniki xidmət problemi")} <select id="smresp">${[0, 1, 2, 3, 5, 7].map((v) => `<option value="${v}" ${v === SIM_UI.resp ? "selected" : ""}>${v}</option>`).join("")}</select> ${X("day(s) after the alert", "gün sonra düzəldir")}</label></div></div>
   <div class="grid four sm-kpis" style="margin-top:16px">
     ${kpi(X("Forecast accuracy (daily, waste-free days)", "Proqnozun dəqiqliyi (gündəlik, israfsız günlər)"), sim.acc ? "CV " + nf(sim.acc.cv * 100, 1) + "%" : "—", sim.acc ? `${X("bias", "sürüşmə")} ${nf(sim.acc.nmbe * 100, 1)}% · ${nf(sim.acc.inBand * 100)}% ${X("of days inside the band", "gün zolağın içində")}${sim.accL && sim.retrains ? ` · ${X("live norm", "canlı norma")} CV ${nf(sim.accL.cv * 100, 1)}%` : ""} · ${X("covered", "əhatə")} ${nf(sim.test.covered * 100)}%` : X("too few clean days", "israfsız gün azdır"))}
     ${kpi(X("Real problems caught", "Tutulan real problemlər"), `${V.hits} / ${V.total}`, `${X("mean delay", "orta gecikmə")} ${V.meanLag === null ? "—" : nf(V.meanLag, 1)} ${t.days} · ${X("false alerts", "yalançı xəbərdarlıq")}: ${V.falseAlerts.length}`)}
@@ -97,7 +107,7 @@ function pSimDraw(P, sim) {
     <div class="card"><div class="sm-bar">${sw("fix", X("Problems fixed (forecast)", "Problemlər həll olunsa (proqnoz)"), "fix")}${sw("nofix", X("Problems not fixed (forecast)", "Problemlər həll olunmasa (proqnoz)"), "nofix")}${sw("act", X("Actual meter", "Faktiki sayğac"), "act")}
       <span class="sp"></span><button class="btn volt" id="smplay">▶ ${X("Play live", "Canlı oynat")}</button><button class="btn" id="small">${X("Show all", "Hamısını göstər")}</button></div>
       ${svg}
-      <div class="small muted">${unc.length ? `<span class="sm-uncl"></span> ${X("conditions not seen in the learning period — no forecast check, no alerts until learned", "öyrənmə dövründə görünməmiş şərait — öyrənilənə qədər yoxlanmır, xəbərdarlıq getmir")}. ` : ""}${sim.retrains ? `↻ ${X("the model re-learned", "model yenidən öyrəndi")} (${sim.retrains}). ` : ""}${X("Daily kWh. Shaded band = forecast ± 2σ of normal daily variation (learned from waste-free days). The gap between the two forecast lines is the saving from fixing the problems already found.", "Gündəlik kVt·saat. Kölgəli zolaq = proqnoz ± normal gündəlik tərəddüdün 2σ-sı (israfsız günlərdən öyrənilib). İki proqnoz xətti arasındakı sahə artıq tapılmış problemləri düzəltməyin qənaətidir.")} <span id="smday"></span></div></div>
+      <div class="small muted">${unc.length ? `<span class="sm-uncl"></span> ${X("conditions not seen in the learning period — no forecast check, no alerts until learned", "öyrənmə dövründə görünməmiş şərait — öyrənilənə qədər yoxlanmır, xəbərdarlıq getmir")}. ` : ""}${sim.retrains ? `↻ ${X("the model re-learned", "model yenidən öyrəndi")} (${sim.retrains}). ` : ""}${X("Weekly MWh. Blue = what the building should use if every problem is fixed (green band: normal variation). Red area = actual use above that line, i.e. waste that really happened. Dashed orange = what the problems found in the learning period would cost if they came back under the same conditions — a scenario, not a measurement: where it stays above the black line, those problems did not repeat.", "Həftəlik MVt·saat. Mavi — bütün problemlər həll olunsa bina nə qədər işlətməlidir (yaşıl zolaq: normal tərəddüd). Qırmızı sahə — faktiki istehlakın bu xətdən yuxarı hissəsi, yəni həqiqətdə baş verən israf. Kəsik narıncı — öyrənmədə tapılan problemlər eyni şəraitdə təkrarlansaydı nə olardı; bu ölçmə yox, ssenaridir: qara xəttdən yuxarı qaldığı yerdə o problemlər təkrarlanmayıb.")} <span id="smday"></span></div></div>
     <div class="card sm-feed"><h3>${X("Alert feed", "Xəbərdarlıq lenti")}</h3><div class="small muted" id="smfeedn"></div><div id="smfeed"></div></div>
   </div>
   <div class="grid two" style="margin-top:16px">
@@ -126,8 +136,11 @@ function pSimDraw(P, sim) {
   svgEl.querySelectorAll(".sm-band").forEach((el) => (el.dataset.s = "fix"));
   applyShow(); setCursor(SIM_UI.cursor === null ? null : SIM_UI.cursor);
   P.querySelectorAll(".sm-sw input").forEach((c) => (c.onchange = () => { SIM_UI.show[c.dataset.k] = c.checked; applyShow(); }));
-  $("#smte").onchange = (e) => { S.simTE = allDays[+e.target.value]; pSim(P); };
-  $("#smte").oninput = (e) => { const s = P.querySelector(".sm-ctl b"); if (s) s.textContent = fmtD(allDays[+e.target.value]); };
+  $("#smte").onchange = (e) => { clearTimeout(SIM_UI.deb); if (allDays[+e.target.value] !== S.simTE) { S.simTE = allDays[+e.target.value]; pSim(P); } };
+  $("#smte").oninput = (e) => {   // sürüşdürmə yalnız "input" göndərir: dayandıqdan 0,7 s sonra hesablanır
+    const v = +e.target.value, s = P.querySelector(".sm-ctl b"); if (s) s.textContent = fmtD(allDays[v]);
+    clearTimeout(SIM_UI.deb); SIM_UI.deb = setTimeout(() => { if (allDays[v] !== S.simTE) { S.simTE = allDays[v]; pSim(P); } }, 700);
+  };
   $("#smresp").onchange = (e) => { SIM_UI.resp = +e.target.value; pSim(P); };
   $("#smlearn").onchange = (e) => { SIM_UI.learn = e.target.checked; pSim(P); };
   $("#small").onclick = () => { if (SIM_UI.timer) { clearInterval(SIM_UI.timer); SIM_UI.timer = null; } SIM_UI.cursor = null; setCursor(null); };

@@ -105,6 +105,9 @@ def _twin_quantile(tp, vp, t, q, R):
         from scipy.stats import theilslopes
         slope, icpt, _, _ = theilslopes(y, x)
         val = float(icpt + slope * t + np.quantile(y - (icpt + slope * x), q))
+        # hədəf əkizlərin hamısından kənardadırsa (isti dalğası, şaxta) — ekstrapolyasiya: 0,5…2 × bazaya sıxılır
+        if np.isfinite(val) and (t > x[-1] or t < x[0]):
+            return float(min(max(val, 0.5 * base), 2 * base)), b - a
         if np.isfinite(val) and 0.5 * base <= val <= 1.5 * base:
             return val, b - a
     return base, b - a
@@ -200,6 +203,11 @@ def runs_of(flags, gap):
     return out
 
 
+def _robust_scale(x):
+    x = np.asarray(x, float); m = np.median(x); mad = np.median(np.abs(x - m))
+    return float(1.4826 * mad) if mad > 0 else float(np.std(x))
+
+
 def detect(df, R=RULE):
     R = mode_rule(df, R)
     df = df.copy()
@@ -281,10 +289,38 @@ def detect(df, R=RULE):
                      type="təkrarlanan" if "təkrarlanan" in (m["type"], e["type"]) else "epizodik")
         else:
             merged.append(e)
+    # il boyu təkrarlanan israfın içindəki kəskin epizod (bayram həftəsi və s.) ayrıca tapıntıdır (JS ilə eyni qayda):
+    # günlük artıq ≥ max(3 × səviyyə, səviyyə + 4σ), bir-birindən ≤3 gün aralı ən az 2 gün, həcm ≥ 0,02%
+    for e in list(merged):
+        if e["type"] != "təkrarlanan":
+            continue
+        dv = df.loc[e["rows"]].groupby("dkey")["ex"].sum()
+        if len(dv) < 10:
+            continue
+        lvl = float(np.median(dv.values)); sd = _robust_scale(dv.values); thr = max(3 * lvl, lvl + 4 * sd)
+        if lvl <= 0:
+            continue
+        hot = [d for d, v in dv.items() if v > thr]
+        runs, cur = [], None
+        for d in hot:
+            if cur and (pd.Timestamp(d) - pd.Timestamp(cur[-1])).days <= 3: cur.append(d)
+            else: cur = [d]; runs.append(cur)
+        for r in runs:
+            if len(r) < 2:
+                continue
+            sub = df.loc[e["rows"]]; rows = sub.index[sub["dkey"].isin(r)]
+            kwh = float(df.loc[rows, "ex"].sum())
+            if kwh < R["min_share"] * total:
+                continue
+            e["rows"] = e["rows"].difference(rows)
+            daily = df.loc[e["rows"]].groupby("dkey")["ex"].sum(); e.update(kwh=float(daily.sum()), daily=daily.clip(lower=0).tolist())
+            bd = df.loc[rows].groupby("dkey")["ex"].sum()
+            merged.append(dict(part=e["part"], unit=e["unit"], start=r[0], end=r[-1], kwh=kwh, rows=rows, type="epizodik", burst=True,
+                               daily=bd.clip(lower=0).tolist(), sigma=e.get("sigma")))
     # kənar günlərin dəqiqləşdirilməsi: dövrün əvvəlində və sonunda artımı dövrün tipik (median)
     # artımının yarısından az olan günlər dövrə daxil edilmir — başlanğıc və son tarix dəqiq olsun
     for e in merged:
-        if e["type"] != "epizodik":
+        if e["type"] != "epizodik" or e.get("burst"):
             continue
         sub = df.loc[e["rows"]]
         g = sub.groupby("dkey").agg(ex=("ex", "mean"), ref=("ref", "mean"))
@@ -303,6 +339,24 @@ def detect(df, R=RULE):
         e.update(explain(e, df))
         d = e["daily"]
         e["save"] = e["kwh"] if e["type"] == "təkrarlanan" else float(sum(d[R["detect_days"]:]))
+    # "bütün gün": iş saatları + gecə + ən az bir başqa iş saatından kənar hissə, başlanğıc/son ±3 gün, oxşar güc (JS ilə eyni)
+    OFF = ["gecə", "səhər tezdən", "axşam"]; gone = set()
+    dd = lambda a, b: abs((pd.Timestamp(a) - pd.Timestamp(b)).days)
+    kw = lambda e: e["kwh"] / max(1, len(e["rows"]))
+    for w in sorted([e for e in merged if e["part"] == "iş saatları" and e["type"] == "epizodik"], key=lambda e: -e["kwh"]):
+        near = lambda g: id(g) not in gone and g["type"] == "epizodik" and g["part"] in OFF and dd(g["start"], w["start"]) <= 3 and dd(g["end"], w["end"]) <= 3 and 0.5 * kw(w) <= kw(g) <= 2 * kw(w)
+        comp = [c for c in (sorted([g for g in merged if g["part"] == p and near(g)], key=lambda e: -e["kwh"])[:1] for p in OFF) for c in c]
+        if not any(g["part"] == "gecə" for g in comp) or len(comp) < 2:
+            continue
+        al = [w] + comp; gone |= {id(g) for g in al}
+        rows = al[0]["rows"]
+        for g in al[1:]: rows = rows.union(g["rows"])
+        daily = df.loc[rows].groupby("dkey")["ex"].sum()
+        new = dict(w); new.update(part="bütün gün", start=min(g["start"] for g in al), end=max(g["end"] for g in al), rows=rows,
+                                  kwh=float(sum(g["kwh"] for g in al)), daily=daily.clip(lower=0).tolist(), save=float(sum(g["save"] for g in al)),
+                                  components=[(g["part"], g["start"], g["end"], g["kwh"]) for g in al])
+        merged.append(new)
+    merged = [e for e in merged if id(e) not in gone]
     merged.sort(key=lambda e: -e["kwh"])
     df.attrs["history"] = history
     df.attrs["g14"] = g14(df, clean)

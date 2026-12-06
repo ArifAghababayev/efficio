@@ -9,7 +9,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 4.1
+   "sec": 6.5
   },
   "js": {
    "waste": 35270.09,
@@ -31,7 +31,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 8.2
+   "sec": 17.8
   },
   "js": {
    "waste": 35270.09,
@@ -53,7 +53,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 4.0
+   "sec": 9.3
   },
   "js": {
    "waste": 35270.09,
@@ -75,7 +75,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.9
+   "sec": 7.2
   },
   "js": {
    "waste": 35270.09,
@@ -99,7 +99,7 @@
    "flags": [
     "temp_range:warn"
    ],
-   "sec": 6.0
+   "sec": 12.3
   },
   "js": {
    "waste": 22881.64,
@@ -123,7 +123,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.9
+   "sec": 7.4
   },
   "js": {
    "waste": 35270.09,
@@ -145,7 +145,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 4.0
+   "sec": 8.5
   },
   "js": {
    "waste": 35270.09,
@@ -167,7 +167,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.9
+   "sec": 8.7
   },
   "js": {
    "waste": 35270.09,
@@ -189,7 +189,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.8
+   "sec": 8.6
   },
   "js": {
    "waste": 35270.09,
@@ -211,7 +211,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.8
+   "sec": 8.3
   },
   "js": {
    "waste": 35270.09,
@@ -233,7 +233,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.7
+   "sec": 5.9
   },
   "js": {
    "waste": 35270.09,
@@ -255,7 +255,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.7
+   "sec": 6.9
   },
   "js": {
    "waste": 35270.09,
@@ -277,7 +277,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.6
+   "sec": 7.3
   },
   "js": {
    "waste": 35270.09,
@@ -299,7 +299,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.7
+   "sec": 6.5
   },
   "js": {
    "waste": 35270.09,
@@ -324,7 +324,7 @@
     "hourly:err",
     "day_night:warn"
    ],
-   "sec": 0.4
+   "sec": 0.5
   },
   "js": {
    "waste": 22539.44,
@@ -349,7 +349,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 5.3
+   "sec": 9.0
   },
   "js": {
    "waste": 27179.06,
@@ -371,7 +371,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.6
+   "sec": 5.7
   },
   "js": {
    "waste": 35270.09,
@@ -393,7 +393,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 3.7
+   "sec": 4.6
   },
   "js": {
    "waste": 35270.09,
@@ -415,7 +415,7 @@
    "level": "ok",
    "err": null,
    "flags": [],
-   "sec": 4.3
+   "sec": 5.4
   },
   "js": {
    "waste": 35270.09,
@@ -437,7 +437,7 @@
    "level": "err",
    "err": "Enerji sərfiyyatı sütunu tapılmadı. Sütunlar: Tarix, Saat, Daxili CO₂ (ppm), İş / qeyri-iş günü, İş / qeyri-iş saatı, Xa",
    "flags": [],
-   "sec": 0.5
+   "sec": 0.6
   },
   "js": {
    "waste": null,
@@ -462,7 +462,7 @@
     "mapping:err",
     "kwh_name:warn"
    ],
-   "sec": 3.9
+   "sec": 6.9
   },
   "js": {
    "waste": 0,
@@ -489,7 +489,7 @@
    "flags": [
     "kwh_name:warn"
    ],
-   "sec": 3.5
+   "sec": 7.1
   },
   "js": {
    "waste": 35270.09,

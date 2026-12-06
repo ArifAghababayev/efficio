@@ -1,5 +1,12 @@
 # Dəyişikliklər (30 noyabr → 6 dekabr 2026)
 
+## 6 dekabr 2026 — Silva, Kumbara
+
+- **Silva** (`tests/silva/`, `docs/SILVA.md`): hakaton səviyyəli çətin sınaq faylı + cavab açarı + jüri qaydası ilə bal + bütün dashboard səhifələrinin avtomatik yoxlaması. Əvvəl 9/11, indi 11/11 israf, hamısı ±30% daxilində; yalançı 6 → 2.
+- Qayda düzəlişləri (JS = Python): isti dalğası/şaxtada ekstrapolyasiya (0,5…2 × baza); il boyu təkrarlanan israfın içindən kəskin epizod ayrılır (bayram); "bütün gün" tapıntısı. 2025 və sintetik nəticə dəyişmədi; TEST v4 → 118 935,72 (25 sətir).
+- **Kumbara** (`engine/js/ledger.js`, İsraf necə tapıldı → "Kumbara: gün-gün"): hər qəbzin hər günü ④–⑭ addımlarla; günün qəpiyi = Σ(faktiki − norma); cəm qəbzə bərabərdir (test: 54 tapıntı, fərq < 10⁻⁶ kVt·saat).
+- İcmal: "Saat × gün xəritəsi" → "İsraf təqvimi". Simulyasiya: həftəlik qrafik, israf sahəsi, sürgü düzəldildi.
+
 ## 6 dekabr 2026 — Simulyasiya
 
 - `engine/js/simulate.js`: öyrən → iki ssenarili proqnoz ("həll olunsa / olunmasa") → canlı CUSUM xəbərdarlığı. Əsas qaydanın eyni hədləri və qəbul testləri; bir problem — bir mesaj; öyrənilməmiş şəraitdə xəbərdarlıq yoxdur; proqnoz dövründə model ~30 gündən bir yenidən öyrənir.
