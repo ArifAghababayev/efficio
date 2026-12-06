@@ -1,4 +1,6 @@
-# Dəyişikliklər (30 noyabr → 5 dekabr 2026)
+# Dəyişikliklər (30 noyabr → 6 dekabr 2026)
+
+- **Diaqnoz səhifəsi** (`dashboard/src/diag_page.js`): 5 sistem səviyyəsi üzrə 16 nasazlıqlıq kitabxana (cədvəl, keçid, setback, çiller, qazan, nasoslar, AHU, işıq, rozetka, server, split); hər qəbzin imzası (günün hissəsi, temperatur zonası və həssaslığı, kVt ölçüsü, profil forması, başlanğıc, müddət) → ən ehtimallı 3 səbəb faizlə; eyni nasazlıq + oxşar kVt → bir kök səbəb; NIST iyerarxiyası (Schein & Bushby 2006): yuxarı səviyyəli səbəb eyni vaxtdakı aşağı səviyyəli qəbzi "əlamət" kimi altına alır, kVt·saat bir dəfə sayılır; uyğunsuz imza → "naməlum anomaliya" + operator qeydi (yadda qalır). 2025: 7 qəbz → 6 kök səbəb (W-04 + W-05 = isitmə-soyutma toqquşması, 22 381 kVt·saat). TEST v4: 22 qəbz → 11 kök səbəb. Diaqnoz fərziyyədir, israf rəqəmi dəyişmir.
 
 - **Vahid sıçrayışı artıq düzəldilir:** günlük cəm ~1000 dəfə fərqlidirsə (Vt·saat / MVt·saat qarışması) o gün kVt·saata çevrilir, başqa böyük sıçrayışda gün çıxarılır. Əvvəl yalnız hesabat verilirdi və bir Vt·saat günü israfı 2,5 milyon kVt·saata qaldırırdı.
 - `tests/juri/`: təşkilatçıların TEST v4 quruluşunda 9 növ sayğac xətası olan sınaq faylı yaradan skript və cavab açarı (fayl özü public repoya qoyulmayıb). Vatora 9/9 növü tapır; israf 122 808 kVt·saat (xətasız orijinal 123 287).
