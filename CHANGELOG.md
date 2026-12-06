@@ -26,3 +26,11 @@
 - **Yüklənən fayl yadda qalır** (IndexedDB): səhifə yenilənəndə nəticə demo dataya qayıtmır.
 - Sürüşdürmə zolaqları dartılır; vizual cilalama (enerji şəbəkəsi fonu, şarj zolağı, sxem simvolları).
 - Proqnoz (walk-forward, yalnız keçmiş datadan) Python-da: `engine/python/forecast.py`.
+
+## 6 dekabr 2026 — Simulyasiya
+
+- `engine/js/simulate.js`: öyrən → iki ssenarili proqnoz ("həll olunsa / olunmasa") → canlı CUSUM xəbərdarlığı. Əsas qaydanın eyni hədləri və qəbul testləri; bir problem — bir mesaj; öyrənilməmiş şəraitdə xəbərdarlıq yoxdur; proqnoz dövründə model ~30 gündən bir yenidən öyrənir.
+- `engine_core.js`: `cfg.trainEnd` — qayda yalnız o tarixdən əvvəli öyrənir; verilməsə nəticə dəyişmir.
+- Dashboard → Simulyasiya səhifəsi (`dashboard/src/sim_page.js`, `build/patch_sim.py`): bölgü sürgüsü, üç açarlı qrafik, "Canlı oynat", xəbərdarlıq lenti, real problemlərlə tutuşdurma.
+- Testlər: `tests/sim/test_sim.js` (sızma testi, reqressiya, sintetik həqiqət 5/5, yalançı 0). Ətraflı: `docs/SIMULATION.md`.
+- Diaqnoz: mənbəli nasazlıq bazası (`dashboard/src/fault_db.js`, `docs/FAULT_DB.md`); Zonalar → Qaydalar statuslarla.

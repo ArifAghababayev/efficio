@@ -10,13 +10,14 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 |---|---|
 | `dashboard/index.html` | **İndiki Vatora** (dekabr 2026): yeni mühərrik, "İsraf necə tapıldı" xəritəsi, "Təmizləmə" səhifəsi, yüklənən faylın yadda qalması |
 | `index.html` | 30 noyabr versiyası (köhnə reqressiya mühərriki, "Həllər" səhifəsi) — tarixçə üçün saxlanılıb |
-| `engine/js/` | Brauzer mühərriki: `io.js` (Excel/CSV), `detect_robust.js` (sütunlar), `engine_core.js` (qayda), `demo.html` (minimal nümunə) |
+| `engine/js/` | Brauzer mühərriki: `io.js` (Excel/CSV), `detect_robust.js` (sütunlar), `engine_core.js` (qayda), `simulate.js` (öyrən → proqnoz → canlı xəbərdarlıq, DOM-suz), `demo.html` (minimal nümunə) |
 | `engine/python/` | Eyni qaydanın Python versiyası (`core_rule.py`, `vatora_io.py`), proqnoz və sınaqlar |
 | `dashboard/src/`, `dashboard/build/` | Yeni səhifələrin mənbəyi və dashboardu yığan `build.sh` |
 | `data/` | Sintetik test faylları |
 | `docs/PORTING.md` | **Veb sayta köçürmə bələdçisi** — haradan başlamaq lazımdır |
 | `docs/ESAS_QAYDA.md`, `docs/Vatora_tam_izah.pdf` | Metodun izahı |
 | `tests/` | "Düşmən" test paketi: `python tests/make_trap_pack.py && python tests/run_trap_pack.py` |
+| `docs/SIMULATION.md` | **Simulyasiya**: ilk dövrü öyrənib qalanını iki ssenari ilə proqnozlaşdırır, gün-gün canlı xəbərdarlıq; testlər `node tests/sim/test_sim.js` |
 | `docs/HAKATON_YOXLAMA.md` | Hakaton günü nəticəyə inanmazdan əvvəl 5 dəqiqəlik yoxlama |
 | `docs/AUDIT.md` | İsraf qaydasının tam auditi (blok-blok, davam edir) |
 | `docs/JURNAL.html` | Komandanın jurnalı: tapşırıqlar, fikirlər, mənbələr (brauzerdə açın) |

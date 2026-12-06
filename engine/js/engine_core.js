@@ -271,6 +271,14 @@ const Engine = (() => {
       r.unit = r.part + "|" + r.cls;                                    // analiz vahidi
     }
     const n = rows.length, total = rows.reduce((a, r) => a + r.kwh, 0);
+    /* Simulyasiya / proqnoz rejimi: cfg.trainEnd ("YYYY-MM-DD") verilibsə, qayda yalnız o tarixdən əvvəlki
+       günləri öyrənir və israfı yalnız orada axtarır. Sonrakı saatlar üçün istinad (r.exp) = yalnız keçmişin
+       təmiz əkiz saatlarından proqnoz. Girişlər (saat, gün tipi, temperatur, insan sayı) gələcək üçün də
+       məlum sayılır (hava proqnozu, təqvim, iş qrafiki). trainEnd yoxdursa heç nə dəyişmir. */
+    const TE = cfg && cfg.trainEnd ? String(cfg.trainEnd) : null;
+    const inTrain = Uint8Array.from(rows, (r) => (!TE || r.day < TE ? 1 : 0));
+    const trainOnly = (idx) => (TE ? idx.filter((i) => inTrain[i]) : idx);
+    const totalT = TE ? rows.reduce((a, r, i) => a + (inTrain[i] ? r.kwh : 0), 0) : total;
 
     /* ---- 2. İstinad: eyni şəraitdəki təmiz əkiz saatların kvantili ---- */
     const sortedPool = (pool) => { const o = pool.slice().sort((i, j) => rows[i].te - rows[j].te); return [Float64Array.from(o, (i) => rows[i].te), Float64Array.from(o, (i) => rows[i].kwh)]; };
@@ -279,12 +287,12 @@ const Engine = (() => {
     function reference(clean, q) {
       const ref = new Float64Array(n).fill(NaN);
       for (const idx of occGroups.values()) {
-        let pool = idx.filter((i) => clean[i]); if (pool.length < RULE.minTwins) pool = idx;
+        let pool = idx.filter((i) => clean[i]); if (pool.length < RULE.minTwins) pool = trainOnly(idx);
         const [tp, vp] = sortedPool(pool);
         for (const i of idx) ref[i] = twinQuantile(tp, vp, rows[i].te, q);
       }
       const pools = new Map();
-      for (const [p, gi] of emptyGroups) { let pool = gi.filter((i) => clean[i]); if (pool.length < Math.max(5 * RULE.minTwins, 0.3 * gi.length)) pool = gi; pools.set(p, sortedPool(pool)); }
+      for (const [p, gi] of emptyGroups) { let pool = gi.filter((i) => clean[i]); if (pool.length < Math.max(5 * RULE.minTwins, 0.3 * trainOnly(gi).length)) pool = trainOnly(gi); pools.set(p, sortedPool(pool)); }
       const night = pools.get("night");
       for (const [p, gi] of emptyGroups) {
         const [tp, vp] = pools.get(p);
@@ -298,7 +306,7 @@ const Engine = (() => {
         }
       }
       const byCls = {};
-      for (const c of ["empty", "partial", "full"]) byCls[c] = median(rows.filter((r) => r.cls === c).map((r) => r.kwh));
+      for (const c of ["empty", "partial", "full"]) byCls[c] = median(rows.filter((r, i) => r.cls === c && inTrain[i]).map((r) => r.kwh));
       for (let i = 0; i < n; i++) if (!Number.isFinite(ref[i])) ref[i] = byCls[rows[i].cls];
       return ref;
     }
@@ -318,7 +326,7 @@ const Engine = (() => {
       if (alarm && lastPos !== null) out.push([start, lastPos]);
       return out.map(([a, b]) => { while (a < b && e[a] <= kc) a++; return [a, b]; });
     }
-    let clean = new Uint8Array(n).fill(1), ref = null, ex = null, state = new Map();
+    let clean = Uint8Array.from(inTrain), ref = null, ex = null, state = new Map();
     const history = [], exHist = [];
     let cleanUsed = clean;
     for (let it = 0; it < RULE.iterations; it++) {
@@ -328,7 +336,7 @@ const Engine = (() => {
       exHist.push(ex);
       state = new Map(); const bad = new Uint8Array(n);
       for (const u of units) {
-        const idx = unitRows.get(u); if (idx.length < 48) continue;
+        const idx = trainOnly(unitRows.get(u)); if (idx.length < 48) continue;
         const byDay = new Map(); for (const i of idx) { const d = rows[i].day; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(i); }
         const dl = [...byDay.keys()].sort(), exs = dl.map((d) => mean(byDay.get(d).map((i) => ex[i]))), refs = dl.map((d) => mean(byDay.get(d).map((i) => ref[i])));
         const s = centerScale(exs)[1], k = 0.5 * RULE.minRel * median(refs);
@@ -336,9 +344,9 @@ const Engine = (() => {
         state.set(u, { dl, byDay, s, segs, exs, refs, c: centerScale(exs)[0] });
         for (const [a, b] of segs) for (let j = a; j <= b; j++) for (const i of byDay.get(dl[j])) bad[i] = 1;
       }
-      clean = Uint8Array.from(bad, (b) => 1 - b);
-      let nb = 0, eb = 0; for (let i = 0; i < n; i++) if (bad[i]) { nb++; eb += ex[i]; }
-      history.push({ it: it + 1, q: it === 0 ? 0.25 : 0.5, badHours: nb, badShare: nb / n, excess: eb });
+      clean = Uint8Array.from(bad, (b, i) => (1 - b) & inTrain[i]);
+      let nb = 0, eb = 0, nT = 0; for (let i = 0; i < n; i++) { if (bad[i]) { nb++; eb += ex[i]; } nT += inTrain[i]; }
+      history.push({ it: it + 1, q: it === 0 ? 0.25 : 0.5, badHours: nb, badShare: nb / nT, excess: eb });
     }
     // ASHRAE Guideline 14: israfsız saatlarda norma faktiki istehlakı nə qədər dəqiq izləyir
     const g14 = (() => {
@@ -364,8 +372,8 @@ const Engine = (() => {
         const dset = st.dl.slice(a, b + 1), idx = dset.flatMap((d) => st.byDay.get(d));
         const kwh = sumEx(idx), exMean = kwh / idx.length, refMean = mean(idx.map((i) => ref[i]));
         const dayMean = mean(dset.map((d) => mean(st.byDay.get(d).map((i) => ex[i]))));
-        const chk = { unit: u, start: dset[0], end: dset[dset.length - 1], days: dset.length, kwh, share: kwh / total, rel: exMean / refMean, dayMean, s: st.s,
-          okShare: kwh >= RULE.minShare * total, okRel: exMean >= RULE.minRel * refMean, okSigma: dayMean >= 2 * st.s };
+        const chk = { unit: u, start: dset[0], end: dset[dset.length - 1], days: dset.length, kwh, share: kwh / totalT, rel: exMean / refMean, dayMean, s: st.s,
+          okShare: kwh >= RULE.minShare * totalT, okRel: exMean >= RULE.minRel * refMean, okSigma: dayMean >= 2 * st.s };
         segLog.push(chk);
         if (!(chk.okShare && chk.okRel && chk.okSigma)) continue;
         F.push({ part: u.split("|")[0], unit: u, start: dset[0], end: dset[dset.length - 1], idx, recurring: dset.length / st.dl.length >= RULE.recurringShare, sigma: st.s, checks: [chk] });
@@ -377,7 +385,7 @@ const Engine = (() => {
       if (covered / st.dl.length >= RULE.recurringCover) {
         const prev = F.filter((f) => f.unit === u);
         F = F.filter((f) => f.unit !== u);
-        F.push({ part: u.split("|")[0], unit: u, start: st.dl[0], end: st.dl[st.dl.length - 1], idx: unitRows.get(u).slice(), recurring: true, sigma: st.s,
+        F.push({ part: u.split("|")[0], unit: u, start: st.dl[0], end: st.dl[st.dl.length - 1], idx: trainOnly(unitRows.get(u)).slice(), recurring: true, sigma: st.s,
           checks: prev.flatMap((f) => f.checks), cover: covered / st.dl.length, coverDays: covered, unitDays: st.dl.length });
       }
     }
@@ -407,14 +415,14 @@ const Engine = (() => {
     rows.forEach((r, i) => { r.exp = ref[i]; r.res = ex[i]; });
     D.forEach((d) => { d.exp = d.rows.reduce((a, r) => a + r.exp, 0); d.res = d.kwh - d.exp; d.ratio = d.res / Math.max(1, d.exp); });
     const occRef = Math.max(1, peak);
-    const badDays = new Set(rows.filter((r, i) => !clean[i]).map((r) => r.day));
+    const badDays = new Set(rows.filter((r, i) => inTrain[i] && !clean[i]).map((r) => r.day));
     const nightRef = median(rows.filter((r, i) => r.part === "night" && clean[i]).map((r) => r.kwh)) || median(rows.filter((r) => !r.isWork).map((r) => r.kwh));
 
     /* izləmə üçün: bir saatın əkizləri (son dövrün istinadı ilə eyni hovuz) */
     function twinDetail(i0) {
       const r = rows[i0]; let pool;
-      if (r.cls !== "empty") { const idx = occGroups.get(r.cls + "|" + r.hk); pool = idx.filter((i) => cleanUsed[i]); if (pool.length < RULE.minTwins) pool = idx; }
-      else { const gi = emptyGroups.get(r.part); pool = gi.filter((i) => cleanUsed[i]); if (pool.length < Math.max(5 * RULE.minTwins, 0.3 * gi.length)) pool = gi; }
+      if (r.cls !== "empty") { const idx = occGroups.get(r.cls + "|" + r.hk); pool = idx.filter((i) => cleanUsed[i]); if (pool.length < RULE.minTwins) pool = trainOnly(idx); }
+      else { const gi = emptyGroups.get(r.part); pool = gi.filter((i) => cleanUsed[i]); if (pool.length < Math.max(5 * RULE.minTwins, 0.3 * trainOnly(gi).length)) pool = trainOnly(gi); }
       const o = pool.slice().sort((a, b) => rows[a].te - rows[b].te), tp = Float64Array.from(o, (i) => rows[i].te), t = r.te;
       let w = WIN.w0, a, b;
       for (;;) { a = lowerBound(tp, t - w); b = upperBound(tp, t + w); if (b - a >= RULE.minTwins || w > WIN.max) break; w *= 1.5; }
@@ -489,7 +497,7 @@ const Engine = (() => {
     const cleanDays = D.filter((d) => d.work && !badDays.has(d.day));
     const mape = cleanDays.reduce((a, d) => a + Math.abs(d.res) / Math.max(1, d.kwh), 0) / Math.max(1, cleanDays.length);
     return {
-      rows, days: D, total, waste, avoid, findings, groups, months, gas, workHours: WORK_HOURS, occRef, TC: tHi, TH: tLo, hasT, hasO, src, rule: RULE, cleaning, history, g14, unitStats, segLog, win: { ...WIN }, twinDetail,
+      rows, days: D, total, waste, trainEnd: TE, inTrain, avoid, findings, groups, months, gas, workHours: WORK_HOURS, occRef, TC: tHi, TH: tLo, hasT, hasO, src, rule: RULE, cleaning, history, g14, unitStats, segLog, win: { ...WIN }, twinDetail,
       period: { from: rows[0] && dayKey(rows[0].ts), to: rows.length && dayKey(rows[rows.length - 1].ts) },
       quality: { n: rows.length, workDays: D.filter((d) => d.work).length, nonWorkDays: D.filter((d) => !d.work).length, excludedDays: badDays.size, mape, ms: Math.round(performance.now() - t0) },
     };
