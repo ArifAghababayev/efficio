@@ -15,6 +15,43 @@ function relTable(f) {
   const val = (e) => (e.v === null || e.v === undefined ? "—" : e.k === "rel" || e.k === "share" || e.k === "stab" ? nf(e.v * 100, 1) + "%" : e.k === "z" ? nf(e.v, 1) + "σ" : nf(e.v));
   return `<table class="dx-t">${r.ev.map((e) => `<tr><td>${X(...REL_EV[e.k])}</td><td>${val(e)}</td><td><b>${e.p}/${e.m}</b></td></tr>`).join("")}</table>`;
 }
+/* Diaqnoz şərtləri: hər nasazlıq bazada bir neçə şərtdən (çəki ilə) ibarətdir; qəbzin dəyəri şərti ödəyirsə ✓ */
+function dxCond(k, n) {
+  const X = (en, az) => (S.lang === "az" ? az : en), f1 = (v) => nf(v, 1), f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : "—"), pc = (v) => nf(100 * v, 0) + "%";
+  const PN = { work: X("work hours", "iş saatları"), night: X("night", "gecə"), early: X("early morning", "səhər tezdən"), evening: X("evening", "axşam"), nonwork: X("non-work day", "qeyri-iş günü"), all: X("all day", "bütün gün") };
+  const C = {
+    work: [X("During work hours", "İş saatlarındadır"), PN[n.part] || n.part],
+    offhours: [X("Outside work hours", "İş saatından kənardadır"), PN[n.part] || n.part],
+    nonwork: [X("On non-work days", "Qeyri-iş günlərindədir"), PN[n.part] || n.part],
+    allday: [X("Excess in ≥ 18 of 24 hours", "24 saatın ən az 18-ində artım var"), `${n.ad} ${X("hours", "saat")}`],
+    recurring: [X("Repeats all year", "İl boyu təkrarlanır"), n.rec ? X("yes", "bəli") : X("no", "xeyr")],
+    hotT: [X(`Hot weather (> ${f1(n.TC)} °C)`, `İsti hava (> ${f1(n.TC)} °C)`), `${f1(n.T)} °C`],
+    coldT: [X(`Cold weather (< ${f1(n.TH)} °C)`, `Soyuq hava (< ${f1(n.TH)} °C)`), `${f1(n.T)} °C`],
+    neutralT: [X(`Mild weather (${f1(n.TH)}…${f1(n.TC)} °C)`, `Mülayim hava (${f1(n.TH)}…${f1(n.TC)} °C)`), `${f1(n.T)} °C`],
+    extremeT: [X("Very hot or very cold", "Çox isti və ya çox soyuq"), `${f1(n.T)} °C`],
+    tsens: [X("Follows temperature (|r| ≥ 0.35)", "Temperaturu izləyir (|r| ≥ 0,35)"), `r = ${f2(n.tc)}`],
+    lowTsens: [X("Does not follow temperature (|r| < 0.30)", "Temperaturdan asılı deyil (|r| < 0,30)"), `r = ${f2(n.tc)}`],
+    negTsens: [X("Grows as it gets colder (r ≤ −0.30)", "Soyuduqca artır (r ≤ −0,30)"), `r = ${f2(n.tc)}`],
+    big: [X("Large: ≥ 12% of work-hour load", "Böyük: iş saatı yükünün ≥ 12%-i"), pc(n.rel)],
+    mid: [X("Medium: 4–20% of work-hour load", "Orta: iş saatı yükünün 4–20%-i"), pc(n.rel)],
+    small: [X("Small: < 6% of work-hour load", "Kiçik: iş saatı yükünün < 6%-i"), pc(n.rel)],
+    flat: [X("Flat: hour-to-hour variation < 0.35", "Düz yük: saatlar arası dəyişkənlik < 0,35"), f2(n.cv)],
+    abrupt: [X("Starts suddenly: first 3 days ≥ 75% of the mean", "Birdən başlayır: ilk 3 gün ortanın ≥ 75%-i"), pc(n.ab)],
+    ramp: [X("Grows gradually: first 3 days < 60% of the mean", "Yavaş artır: ilk 3 gün ortanın < 60%-i"), pc(n.ab)],
+    long: [X("Long: ≥ 20 days or all year", "Uzun: ≥ 20 gün və ya il boyu"), n.rec ? X("all year", "il boyu") : `${n.days} ${X("days", "gün")}`],
+    workshape: [X("≥ 60% of the excess falls in work hours", "Artımın ≥ 60%-i iş saatlarındadır"), pc(n.ws || 0)],
+    lowOcc: [X("Does not follow occupancy (corr. < 0.1)", "Adam sayını izləmir (korrelyasiya < 0,1)"), f2(n.oc)],
+    typeClash: [X("Rule's own type: heating–cooling clash", "Qaydanın öz tipi: isitmə–soyutma toqquşması"), n.type],
+    typeAhu: [X("Rule's own type: ventilation", "Qaydanın öz tipi: ventilyasiya"), n.type],
+  };
+  return C[k] || [k, ""];
+}
+function dxCondTable(m, feat) {
+  const X = (en, az) => (S.lang === "az" ? az : en), W = m.c.reduce((a, [, w]) => a + w, 0), hit = m.c.reduce((a, [k, w]) => a + (feat.F[k] ? w : 0), 0);
+  return `<table class="dx-t wo-cond"><tr><th>${X("Condition of this fault", "Bu nasazlığın şərti")}</th><th>${X("Weight", "Çəki")}</th><th>${X("This receipt", "Bu qəbzdə")}</th><th></th></tr>
+    ${m.c.map(([k, w]) => { const [lab, val] = dxCond(k, feat.num); return `<tr><td>${lab}</td><td>${w}</td><td>${val}</td><td><b style="color:${feat.F[k] ? "var(--ok)" : "var(--waste)"}">${feat.F[k] ? "✓" : "✗"}</b></td></tr>`; }).join("")}
+    <tr class="wo-ct"><td>${X("Score = matched weight ÷ total weight", "Bal = uyğun çəki ÷ ümumi çəki")}</td><td colspan="3"><b>${hit} ÷ ${W} = ${(hit / W).toFixed(2)}</b></td></tr></table>`;
+}
 function workOrder(f) {
   const R = S.R, t = L(), X = (en, az) => (S.lang === "az" ? az : en), L2 = (p) => (S.lang === "az" ? p[1] : p[0]), tf = S.cfg.tariff || 0.125, T = t.T[f.type] || { t: f.type, a: "", o: "" };
   const feat = typeof dxFeat === "function" ? dxFeat(f, R) : null, sc = feat ? dxScore(feat) : null, m = sc ? sc.top[0].m : null, LG = Ledger.build(R, f), r = relOf(f);
@@ -53,7 +90,12 @@ function workOrder(f) {
         [X("Shape", "Forma"), `${feat.F.flat ? X("flat (constant load)", "düz (sabit yük)") : X("varies by hour", "saat-saat dəyişir")}${feat.F.abrupt ? " · " + X("sudden start", "birdən başlayır") : feat.F.ramp ? " · " + X("grows gradually", "yavaş artır") : ""}`],
         [X("Duration", "Müddət"), f.recurring ? X("all year", "il boyu") : `${f.days} ${X("days", "gün")}`]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>
       <div style="margin-top:8px">${sc.top.map((x) => `<div class="dx-h"><span>${L2(x.m.n)}</span><i style="--w:${Math.round(100 * x.p)}%"></i><b>${Math.round(100 * x.p)}%</b></div>`).join("")}</div>
-      <div class="small muted">${X("The receipt's signature is compared with each fault in the database; the share of matching evidence gives the probability.", "Qəbzin imzası bazadakı hər nasazlıqla tutuşdurulur; uyğun gələn sübutların payı ehtimalı verir.")}</div></details>` : ""}
+      <div class="small muted">${X("The receipt's signature is compared with each fault in the database; the share of matching evidence gives the probability.", "Qəbzin imzası bazadakı hər nasazlıqla tutuşdurulur; uyğun gələn sübutların payı ehtimalı verir.")}</div></details>
+    <details class="wo-d"><summary>${X("What each cause depends on — conditions and this receipt's values", "Hər səbəb hansı dəyərlərdən asılıdır — şərtlər və bu qəbzin dəyərləri")}</summary>
+      ${sc.top.map((x, i) => `<div class="wo-cc"><div class="wo-cn">${i + 1}. <b>${L2(x.m.n)}</b> · ${X("probability", "ehtimal")} ${Math.round(100 * x.p)}%</div>${dxCondTable(x.m, feat)}</div>`).join("")}
+      <div class="small muted">${X("Probability: each of the 5 best scores is raised to the 4th power and divided by their sum — so the clearly better match gets most of the weight. Below 0.55 the receipt is shown as “unknown”.", "Ehtimal: ən yaxşı 5 nasazlığın balı 4-cü dərəcəyə yüksəldilib onların cəminə bölünür — aydın şəkildə daha yaxşı uyğun gələn çəkinin çoxunu alır. Ən yaxşı bal 0,55-dən azdırsa, qəbz “naməlum” sayılır.")}</div>
+      <details class="wo-d"><summary>${X("All faults in the database — score for this receipt", "Bazadakı bütün nasazlıqlar — bu qəbz üçün bal")}</summary>
+        <table class="dx-t">${DX_LIB.filter((q) => q.meter).map((q) => { const W = q.c.reduce((a, [, w]) => a + w, 0), h = q.c.reduce((a, [k, w]) => a + (feat.F[k] ? w : 0), 0); return [q, h, W]; }).sort((a, b) => b[1] / b[2] - a[1] / a[2]).map(([q, h, W]) => `<tr><td>${L2(q.n)}</td><td>${h} ÷ ${W}</td><td><b>${(h / W).toFixed(2)}</b></td><td class="muted">${q.c.map(([k]) => (feat.F[k] ? "✓" : "✗")).join(" ")}</td></tr>`).join("")}</table></details></details>` : ""}
     ${m ? `<details class="wo-d"><summary>${X("Fault database entry and sources", "Nasazlıq bazası və mənbələr")}</summary>
       <table class="dx-db">${[[X("Equipment", "Avadanlıq"), L2(m.eq)], [X("Seen on the main meter as", "Əsas sayğacda imzası"), m.sym ? L2(m.sym) : "—"], [X("Limit of the main meter", "Əsas sayğacın məhdudiyyəti"), m.lim ? L2(m.lim) : "—"],
         [X("Direct measurement (sensor)", "Birbaşa ölçmə (sensor)"), `<b>${L2(m.ind)}</b>`], [X("Physical proof", "Fiziki sübut"), m.proof ? L2(m.proof) : "—"], [X("Energy impact (source)", "Enerji təsiri (mənbə)"), m.impact ? L2(m.impact) : "—"],

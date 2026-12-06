@@ -12,6 +12,7 @@ CSS = """
 .wo-t{width:100%;border-collapse:collapse}.wo-t td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.wo-t td:first-child{width:180px;color:var(--ink3);font-weight:600}.wo-t ol{margin:0;padding-left:18px}
 .wo-sig{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:18px 0 6px;font-size:13px}.wo-btn{display:flex;gap:10px;margin:16px 0 8px}
 .wo-d{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#FCFBF8}.wo-d>summary{cursor:pointer;font-weight:600;color:var(--petrol2);font-size:13px}.wo-d[open]>summary{margin-bottom:8px}
+.wo-cc{margin:8px 0 14px}.wo-cn{margin-bottom:4px}.wo-cond th{text-align:left;font:600 11px var(--ui);color:var(--ink3);padding:4px 14px 4px 0}.wo-ct td{border-top:1px solid var(--line);padding-top:6px}
 @media print{body.wo-printing .wo-d{border:0;padding:0}body.wo-printing .wo-d>summary{color:#000}body.wo-printing>*:not(#wo){display:none!important}body.wo-printing #wo{position:static;background:none;padding:0}body.wo-printing .wo{box-shadow:none;max-width:none}body.wo-printing .wo-btn{display:none}}
 """
 def rep(s, a, b, c=1):

@@ -42,7 +42,7 @@ function dxFeat(f, R) {
     flat: cv < 0.35, abrupt: all > 0 && first >= 0.75 * all, ramp: all > 0 && first < 0.6 * all, long: f.days >= 20 || !!f.recurring,
     workshape: f.workShare >= 0.6, lowOcc: f.occCorr < 0.1, typeClash: f.type === "clash", typeAhu: f.type === "ahu",
   };
-  return { F, num: { tc, rel, cv, T, kw: f.avgKw, days: f.days } };
+  return { F, num: { tc, rel, cv, T, kw: f.avgKw, days: f.days, ab: all > 0 ? first / all : 0, ad: pos.filter((v) => v > 0.2 * Math.max(...pos)).length, ws: f.workShare, oc: f.occCorr, TC: R.TC, TH: R.TH, rec: !!f.recurring, part: f.part, type: f.type } };
 }
 function dxScore(feat) {
   const out = DX_LIB.filter((m) => m.meter).map((m) => { const W = m.c.reduce((a, [, w]) => a + w, 0), hit = m.c.reduce((a, [k, w]) => a + (feat.F[k] ? w : 0), 0); return { m, s: hit / W, hit }; })
