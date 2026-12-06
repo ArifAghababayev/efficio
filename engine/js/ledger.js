@@ -13,13 +13,13 @@ const Ledger = (() => {
     const k = 0.5 * RULE.minRel * median(us.ref), h = RULE.sigmaK * us.sigma + k, kc = 2 * k, out = [];
     let S = 0, alarm = false, last = null;
     for (let j = 0; j < us.days.length; j++) {
-      const x = us.ex[j]; S = Math.max(0, S + x - k);
+      const x = us.ex[j], Sp = S; S = Math.max(0, S + x - k);
       let ev = "";
       if (!alarm && S > h) { alarm = true; last = j; ev = "alarm"; }
-      if (alarm) { if (x > kc) last = j; if (j - last > RULE.maxGap) { alarm = false; ev = "close"; out.push({ day: us.days[j], x, S, alarm: false, ev }); S = 0; last = null; continue; } }
-      out.push({ day: us.days[j], x, S, alarm, ev });
+      if (alarm) { if (x > kc) last = j; if (j - last > RULE.maxGap) { alarm = false; ev = "close"; out.push({ day: us.days[j], x, S, Sp, alarm: false, ev }); S = 0; last = null; continue; } }
+      out.push({ day: us.days[j], x, S, Sp, alarm, ev });
     }
-    return { k, h, kc, sigma: us.sigma, trail: out };
+    return { k, h, kc, sigma: us.sigma, refMed: median(us.ref), minRel: RULE.minRel, sigmaK: RULE.sigmaK, trail: out };
   }
 
   function build(R, f) {
@@ -55,10 +55,10 @@ const Ledger = (() => {
       const peak = ii.length ? ii.reduce((b, i) => (rows[i].res > rows[b].res ? i : b), ii[0]) : null;
       return { day: d, wd: new Date(dn(d) * 864e5).getUTCDay(), work: all.length ? all[0].isWork : null, tday: all.length ? all[0].tday : null,
         occ: all.length ? Math.max(...all.map((r) => r.occ)) : null, hours: ii.length, hoursList: ii.map((i) => rows[i].h), units: [...new Set(ii.map((i) => rows[i].unit))],
-        act, norm, coin, total, status, peak, S: c ? c.S : null, x: c ? c.x : null, alarm: c ? c.alarm : false };
+        act, norm, coin, total, status, peak, S: c ? c.S : null, Sp: c ? c.Sp : null, x: c ? c.x : null, alarm: c ? c.alarm : false };
     });
     const firstAlarm = days.find((x) => x.status === "alarm" || (x.S !== null && C && x.S > C.h && x.hours));
-    return { id: f.id, part: f.part, type: f.type, start: f.start, end: f.end, recurring: f.recurring, units, cusum: C ? { k: C.k, h: C.h, kc: C.kc, sigma: C.sigma } : null,
+    return { id: f.id, part: f.part, type: f.type, start: f.start, end: f.end, recurring: f.recurring, units, cusum: C ? { k: C.k, h: C.h, kc: C.kc, sigma: C.sigma, refMed: C.refMed, minRel: C.minRel, sigmaK: C.sigmaK } : null,
       days, alarmDay: firstAlarm ? firstAlarm.day : null, checks: (f.trace && f.trace.checks) || [], trim: trim || null, components: (f.trace && f.trace.components) || null,
       coins: total, excess: f.excess, diff: total - f.excess, iters: f.trace ? f.trace.iters : null };
   }

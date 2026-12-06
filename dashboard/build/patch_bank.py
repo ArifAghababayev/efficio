@@ -16,6 +16,11 @@ CSS = """
 .bk-tw{max-height:420px;overflow:auto}.bk-t{width:100%;border-collapse:collapse;font-size:12.5px}.bk-t th{position:sticky;top:0;background:#fff;text-align:right;font:600 11px var(--ui);text-transform:uppercase;color:var(--ink3);padding:6px 8px;border-bottom:1px solid var(--line)}
 .bk-t th:nth-child(-n+2),.bk-t td:nth-child(-n+2){text-align:left}.bk-t td{padding:5px 8px;text-align:right;border-bottom:1px solid #F1EEE8;font-variant-numeric:tabular-nums}.bk-r{cursor:pointer}.bk-r.dim{color:var(--ink3)}.bk-r.cur{background:#FDF3D6}.bk-t td.neg{color:var(--ok)}
 .bk-tot td{font-weight:700;border-top:2px solid var(--ink);background:#FBFAF7}.bk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.fx-i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--petrol2);color:var(--petrol2);background:#fff;font:700 12px Georgia,serif;font-style:italic;cursor:pointer;margin-left:6px;vertical-align:1px;padding:0}.fx-i:hover{background:var(--petrol2);color:#fff}
+.fx-card{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#FCFBF8}.fx-t{font:700 13px var(--ui);margin-bottom:8px}
+.fx-c{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.5}.fx-c:first-of-type{border-top:0}
+.fx-s{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:var(--c);color:#fff;font:700 14px Georgia,serif;font-style:italic;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.fx-eq{font:15px Georgia,serif;margin:6px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.fx-eq .fx-s{min-width:28px;height:28px;font-size:13px}.fx-eq.num{font:600 13px var(--mono);color:var(--ink2)}
 @media (max-width:1000px){.bk-main{grid-template-columns:1fr}}
 """
 def rep(s, a, b):
