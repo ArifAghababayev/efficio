@@ -18,7 +18,7 @@ Vatora finds energy waste in a building's hourly meter data and turns it into a 
 | `docs/ESAS_QAYDA.md`, `docs/Vatora_tam_izah.pdf` | Metodun izahı |
 | `tests/` | "Düşmən" test paketi: `python tests/make_trap_pack.py && python tests/run_trap_pack.py` |
 | `docs/SILVA.md` | **Silva**: bütün limitləri zorlayan sınaq faylı (11 israf, 5 tələ, sayğac və format xətaları) və tapdığı 3 zəifliyin düzəlişi |
-| `engine/js/ledger.js` | **Kumbara**: hər qəbzin israfı gün-gün, addım-addım; cəm qəbzə bərabərdir (`node tests/ledger/test_ledger.js`) |
+| `engine/js/ledger.js` | **Gün-gün sübut**: hər qəbzin israfı gün-gün, addım-addım; cəm qəbzə bərabərdir (`node tests/ledger/test_ledger.js`) |
 | `engine/js/reliability.js` | Hər tapıntıya etibarlılıq (yüksək/orta/aşağı, 6 dəlil); yoxlama: `node tests/reliability/calibrate.js` |
 | `dashboard/src/workorder.js` | Qəbzdən çap olunan **iş tapşırığı** (diaqnoz, yoxlama, ölçmə, həll, qənaət; LLM/internet lazım deyil) |
 | `device/`, `docs/VATORA_DUYUNU.md` | **Vatora Düyünü**: ESP32 proşivkası, cihazdakı qaydalar (test: `g++ device/test/test_logic.cpp`) |

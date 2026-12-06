@@ -1,6 +1,6 @@
 /* ===================== Etibarlılıq nişanı və İş tapşırığı =====================
    Etibarlılıq: engine/js/reliability.js. İş tapşırığı qaydadan yaranır (LLM lazım deyil, oflayn işləyir):
-   qəbz + diaqnoz (ən ehtimallı səbəb, yoxlama, birbaşa ölçmə, həll) + kumbara (gündəlik itki) + etibarlılıq. */
+   qəbz + diaqnoz (ən ehtimallı səbəb, yoxlama, birbaşa ölçmə, həll) + gün-gün sübut (gündəlik itki) + etibarlılıq. */
 const REL_L = { high: ["High", "Yüksək", "#1C7A4E", "#E3F2EA"], mid: ["Medium", "Orta", "#8A6400", "#FDF3D6"], low: ["Low", "Aşağı", "#B33A23", "#FBE4DF"] };
 const REL_EV = { z: ["Signal vs normal noise", "Siqnal / normal tərəddüd (σ)"], rel: ["Size vs norm", "Normaya nisbətən böyüklük"], days: ["Wasteful days", "İsraflı gün sayı"],
   stab: ["Stable across self-cleaning", "Təmizləmə dövrlərində sabitlik"], twins: ["Enough twin hours (no extrapolation)", "Kifayət qədər əkiz saat (ekstrapolyasiya yox)"], share: ["Share of annual use", "İllik istehlakdakı payı"] };
@@ -36,7 +36,7 @@ function workOrder(f) {
       ${row(X("Fix", "Həll"), m ? L2(m.fix) : T.a)}
       ${row(X("Saving if fixed", "Düzəldilsə qənaət"), `${X("about", "təxminən")} ${nf(perDay)} ${U().kwh} ${X("per affected day", "hər təsirli gündə")}; ${X("in this file", "bu faylda")} ${nf(f.avoidable)} ${U().kwh} ≈ ${nf(f.avoidable * tf)} AZN ${X("could have been avoided (caught on day 2)", "qarşısı alına bilərdi (2-ci gündə tutulsaydı)")}`)}
       ${row(X("Closing", "Bağlanma"), X("Vatora closes the receipt automatically after 3 consecutive normal days. If it stays open after the fix, the cause was different — check the alternatives.", "Vatora qəbzi 3 ardıcıl normal gündən sonra avtomatik bağlayır. Düzəlişdən sonra da açıq qalırsa, səbəb başqadır — alternativləri yoxlayın."))}
-      ${row(X("Evidence", "Sübut"), `${X("Kumbara: day-by-day sum", "Kumbara: gün-gün cəm")} ${nf(LG.coins, 2)} = ${X("receipt", "qəbz")} ${nf(LG.excess, 2)} ✓ · ${X("reliability", "etibarlılıq")} ${r.score}/${r.max}`)}
+      ${row(X("Evidence", "Sübut"), `${X("Day-by-day proof: sum", "Gün-gün sübut: cəm")} ${nf(LG.coins, 2)} = ${X("receipt", "qəbz")} ${nf(LG.excess, 2)} ✓ · ${X("reliability", "etibarlılıq")} ${r.score}/${r.max}`)}
     </table>
     <div class="wo-sig"><div>${X("Accepted by", "Qəbul etdi")}: ____________________</div><div>${X("Done on", "İcra tarixi")}: ____________</div><div>${X("Finding on site", "Yerində tapılan")}: ____________________________</div></div>
     <div class="wo-btn"><button class="btn volt" id="woprint">${X("Print", "Çap et")}</button><button class="btn" id="woclose">${X("Close", "Bağla")}</button></div>

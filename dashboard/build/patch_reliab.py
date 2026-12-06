@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Etibarlılıq nişanı (engine/js/reliability.js) və İş tapşırığı (src/workorder.js): qəbz kartlarında, Kumbarada, Diaqnozda."""
+"""Etibarlılıq nişanı (engine/js/reliability.js) və İş tapşırığı (src/workorder.js): qəbz kartlarında, Gün-gün sübutda, Diaqnozda."""
 import os, sys
 d = os.path.dirname(os.path.abspath(__file__))
 JS = open(os.path.join(d, "../../engine/js/reliability.js"), encoding="utf-8").read() + "\n" + open(os.path.join(d, "../src/workorder.js"), encoding="utf-8").read()
@@ -23,7 +23,7 @@ for p in sys.argv[1:]:
             '<button class="btn ghost sm" style="margin-left:auto" data-wo="${f.id}">${S.lang === "az" ? "İş tapşırığı" : S.lang === "ru" ? "Наряд" : "Work order"}</button><button class="btn ghost sm" data-pdf="${f.id}">${t.r_print}</button>')
     s = rep(s, '  P.querySelectorAll("[data-pdf]").forEach((b) => (b.onclick = () => Export.receipts([R.findings.find((x) => x.id === b.dataset.pdf)])));',
             '  P.querySelectorAll("[data-pdf]").forEach((b) => (b.onclick = () => Export.receipts([R.findings.find((x) => x.id === b.dataset.pdf)])));\n  P.querySelectorAll("[data-wo]").forEach((b) => (b.onclick = () => workOrder(R.findings.find((x) => x.id === b.dataset.wo))));')
-    # Kumbara: etibarlılıq cədvəli və iş tapşırığı düyməsi
+    # Gün-gün sübut: etibarlılıq cədvəli və iş tapşırığı düyməsi
     s = rep(s, '<div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>',
             '<div style="text-align:center">${relBadge(f, true)}</div><details class="dx-more"><summary>${X("Why this reliability?", "Etibarlılıq niyə belədir?")}</summary>${relTable(f)}</details><div style="text-align:center;margin-top:8px"><button class="btn" id="bkwo">${X("Work order", "İş tapşırığı")}</button></div><div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>')
     s = rep(s, '  $("#bkpause").onclick = stop;', '  $("#bkpause").onclick = stop;\n  $("#bkwo").onclick = () => workOrder(f);')

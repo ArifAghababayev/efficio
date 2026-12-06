@@ -333,7 +333,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 
 .bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bk-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:12.5px var(--ui);cursor:pointer}.bk-chip b{font-family:var(--mono)}.bk-chip.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
 .bk-main{grid-template-columns:minmax(260px,330px) minmax(0,1fr);align-items:start}
-.bk-jar{width:190px;display:block;margin:0 auto}.bk-glass{fill:rgba(230,240,244,.35);stroke:#9AB3BE;stroke-width:3}.bk-lid{fill:#9AB3BE}.bk-fill{fill:rgba(210,69,46,.22);transition:y .4s}.bk-coin{fill:#E3B341;stroke:#B98A1E;stroke-width:1}.bk-pct{font:700 15px var(--ui);fill:#22313A}
+.bk-jar{width:190px;display:block;margin:0 auto}.bk-glass{fill:rgba(230,240,244,.35);stroke:#9AB3BE;stroke-width:3}.bk-lid{fill:#9AB3BE}.bk-fill{fill:rgba(210,69,46,.35);transition:y .4s}.bk-coin{fill:#E3B341;stroke:#B98A1E;stroke-width:1}.bk-pct{font:700 15px var(--ui);fill:#22313A}
 .bk-sum{text-align:center;margin-top:6px}.bk-sum .disp{font-size:30px}.bk-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.bk-ctl .btn:disabled{opacity:.45;cursor:default}
 .bk-proof{font-size:12.5px;padding:8px 10px;border-radius:10px;text-align:center}.bk-proof.ok{background:#E3F2EA;color:#1C7A4E}.bk-proof.bad{background:#FBE4DF;color:#B33A23}
 .bk-per{font-size:12.5px;line-height:1.6;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--ink2)}
@@ -366,7 +366,7 @@ const I18N = {
     tagline: "Binalar üçün enerji intellekti", login_title: "Xoş gəldiniz", login_sub: "Enerji menecerinin iş masası. İsrafı görünən edir, sahibinə çatdırır, qənaəti sübut edir.",
     user: "İstifadəçi", pass: "Şifrə", enter: "Daxil ol", demo_enter: "Demo ilə daxil ol", login_hint: "Şifrə yalnız bu kompüterdə, şifrələnmiş (SHA-256) saxlanılır.", reg_title: "Hesabınızı yaradın", reg_sub: "İlk dəfə: öz istifadəçi adınızı və şifrənizi seçin.", pass2: "Şifrəni təkrarlayın", reg_btn: "Hesab yarat", reg_err_len: "Şifrə ən azı 6 simvol olmalıdır", reg_err_match: "Şifrələr eyni deyil", reg_err_user: "İstifadəçi adını yazın", set_pass: "Şifrəni dəyiş", set_pass_ok: "Şifrə dəyişdi", login_err: "İstifadəçi və ya şifrə yanlışdır",
     offline_badge: "Tam oflayn · data kompüterdən çıxmır",
-    p_overview: "İcmal", p_receipts: "İsraf qəbzləri", p_diag: "Diaqnoz", p_equipment: "Avadanlıq", p_zones: "Zonalar", p_reports: "Hesabatlar", p_data: "Data", p_flow: "İsraf necə tapıldı", s_flowmap: "16 addım", s_bank: "Kumbara: gün-gün", p_clean: "Təmizləmə", s_meter: "Sayğac yoxlaması", s_self: "Qaydanın özünü təmizləməsi", s_g14: "Model keyfiyyəti (ASHRAE G14)", p_settings: "Ayarlar",
+    p_overview: "İcmal", p_receipts: "İsraf qəbzləri", p_diag: "Diaqnoz", p_equipment: "Avadanlıq", p_zones: "Zonalar", p_reports: "Hesabatlar", p_data: "Data", p_flow: "İsraf necə tapıldı", s_flowmap: "16 addım", s_bank: "Gün-gün sübut", p_clean: "Təmizləmə", s_meter: "Sayğac yoxlaması", s_self: "Qaydanın özünü təmizləməsi", s_g14: "Model keyfiyyəti (ASHRAE G14)", p_settings: "Ayarlar",
     s_pulse: "Baxış", s_twin: "Enerji əkizi", s_months: "Aylar", s_open: "Açıq", s_closed: "Bağlanmış", s_owners: "Sahiblər", s_groups: "Qruplar", s_finger: "Barmaq izləri", s_sched: "Qrafiklər",
     s_map: "Open space xəritəsi", s_duty: "Növbətçi zonası", s_rules: "Qaydalar", s_files: "Fayllar", s_eis: "EİS hesabatı", s_method: "Metodologiya", s_upload: "Yüklə", s_columns: "Sütunlar", s_quality: "Keyfiyyət",
     k_total: "İllik istehlak", k_waste: "Aşkarlanan israf", k_money: "İtirilən məbləğ", k_open: "Açıq israflar", of_total: "ümumi istehlakın", co2: "CO₂", per_year: "il", findings_n: "tapıntı",
@@ -441,7 +441,7 @@ const I18N = {
     tagline: "Building Energy Intelligence", login_title: "Welcome back", login_sub: "The energy manager's desk. It makes waste visible, routes it to an owner and proves the savings.",
     user: "Username", pass: "Password", enter: "Sign in", demo_enter: "Enter with demo", login_hint: "The password is stored only on this computer, hashed (SHA-256).", reg_title: "Create your account", reg_sub: "First time: choose your own username and password.", pass2: "Repeat password", reg_btn: "Create account", reg_err_len: "Password must be at least 6 characters", reg_err_match: "Passwords do not match", reg_err_user: "Enter a username", set_pass: "Change password", set_pass_ok: "Password changed", login_err: "Wrong username or password",
     offline_badge: "Fully offline · data never leaves this computer",
-    p_overview: "Overview", p_receipts: "Waste receipts", p_diag: "Diagnosis", p_equipment: "Equipment", p_zones: "Zones", p_reports: "Reports", p_data: "Data", p_flow: "How the waste was found", s_flowmap: "16 steps", s_bank: "The jar: day by day", p_clean: "Cleaning", s_meter: "Meter checks", s_self: "Rule self-cleaning", s_g14: "Model quality (ASHRAE G14)", p_settings: "Settings",
+    p_overview: "Overview", p_receipts: "Waste receipts", p_diag: "Diagnosis", p_equipment: "Equipment", p_zones: "Zones", p_reports: "Reports", p_data: "Data", p_flow: "How the waste was found", s_flowmap: "16 steps", s_bank: "Day-by-day proof", p_clean: "Cleaning", s_meter: "Meter checks", s_self: "Rule self-cleaning", s_g14: "Model quality (ASHRAE G14)", p_settings: "Settings",
     s_pulse: "At a glance", s_twin: "Energy twin", s_months: "Months", s_open: "Open", s_closed: "Closed", s_owners: "Owners", s_groups: "Groups", s_finger: "Fingerprints", s_sched: "Schedules",
     s_map: "Open-space map", s_duty: "Duty zone", s_rules: "Rules", s_files: "Files", s_eis: "EIS report", s_method: "Method", s_upload: "Upload", s_columns: "Columns", s_quality: "Quality",
     k_total: "Annual consumption", k_waste: "Detected waste", k_money: "Money lost", k_open: "Open issues", of_total: "of total use", co2: "CO₂", per_year: "yr", findings_n: "findings",
@@ -515,7 +515,7 @@ const I18N = {
     tagline: "Энергетический интеллект зданий", login_title: "Добро пожаловать", login_sub: "Рабочий стол энергоменеджера. Делает потери видимыми, передаёт их ответственному и доказывает экономию.",
     user: "Пользователь", pass: "Пароль", enter: "Войти", demo_enter: "Войти в демо", login_hint: "Пароль хранится только на этом компьютере в виде хэша (SHA-256).", reg_title: "Создайте учётную запись", reg_sub: "Впервые: выберите своё имя пользователя и пароль.", pass2: "Повторите пароль", reg_btn: "Создать", reg_err_len: "Пароль — минимум 6 символов", reg_err_match: "Пароли не совпадают", reg_err_user: "Введите имя пользователя", set_pass: "Сменить пароль", set_pass_ok: "Пароль изменён", login_err: "Неверный пользователь или пароль",
     offline_badge: "Полностью офлайн · данные не покидают компьютер",
-    p_overview: "Обзор", p_receipts: "Квитанции потерь", p_diag: "Диагностика", p_equipment: "Оборудование", p_zones: "Зоны", p_reports: "Отчёты", p_data: "Данные", s_flowmap: "16 шагов", s_bank: "Копилка: по дням", p_flow: "Как найдены потери", p_clean: "Очистка", s_meter: "Проверка счётчика", s_self: "Самоочистка правила", s_g14: "Качество модели (ASHRAE G14)", p_settings: "Настройки",
+    p_overview: "Обзор", p_receipts: "Квитанции потерь", p_diag: "Диагностика", p_equipment: "Оборудование", p_zones: "Зоны", p_reports: "Отчёты", p_data: "Данные", s_flowmap: "16 шагов", s_bank: "Доказательство по дням", p_flow: "Как найдены потери", p_clean: "Очистка", s_meter: "Проверка счётчика", s_self: "Самоочистка правила", s_g14: "Качество модели (ASHRAE G14)", p_settings: "Настройки",
     s_pulse: "Сводка", s_twin: "Энергодвойник", s_months: "Месяцы", s_open: "Открытые", s_closed: "Закрытые", s_owners: "Ответственные", s_groups: "Группы", s_finger: "Отпечатки", s_sched: "Графики",
     s_map: "Карта open space", s_duty: "Зона дежурных", s_rules: "Правила", s_files: "Файлы", s_eis: "Отчёт EİS", s_method: "Методология", s_upload: "Загрузка", s_columns: "Столбцы", s_quality: "Качество",
     k_total: "Годовое потребление", k_waste: "Выявленные потери", k_money: "Потерянная сумма", k_open: "Открытые потери", of_total: "от общего", co2: "CO₂", per_year: "год", findings_n: "находок",
@@ -2976,7 +2976,7 @@ const Ledger = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Ledger;
 
-/* ===================== İsraf necə tapıldı → Kumbara: hər qəbz gün-gün, addım-addım =====================
+/* ===================== İsraf necə tapıldı → Gün-gün sübut: hər qəbz gün-gün, addım-addım =====================
    Hesablama engine/js/ledger.js-dədir (DOM-suz, test: tests/ledger/test_ledger.js). Bu fayl yalnız göstərir. */
 const BANK = { id: null, i: null, timer: null };
 function pBank(P) {
@@ -3032,29 +3032,29 @@ function pBank(P) {
       ${C && d.S !== null ? step("⑩", `CUSUM ${info("cu")}`, `S = max(0; ${kw(d.Sp, 1)} + ${kw(d.x, 1)} − ${kw(C.k, 1)}) = <b>${kw(d.S, 1)}</b> ${d.S > C.h ? `> h = ${kw(C.h, 1)} ✓` : `≤ h = ${kw(C.h, 1)}`}<div class="bk-bar"><i style="width:${Math.min(100, (100 * d.S) / Math.max(1e-9, 1.5 * C.h))}%"></i><em style="left:${100 / 1.5}%"></em></div>${card("cu", d)}`) : ""}
       ${d.hours ? step("⑪", X("Clean and repeat", "Təmizləyib təkrarlamaq"), X("this day is marked wasteful, so it is excluded from the twin pool of every other day (the norm is not learned from waste).", "bu gün israflı sayıldığı üçün başqa günlərin əkiz hovuzundan çıxarılır (norma israfdan öyrənilmir).")) : ""}
       ${step("⑬", X("Merge and trim", "Birləşdirmək və kəsmək"), d.status === "trim" ? X("an edge day whose increase is below half of the period's typical increase — cut off so that the start and end dates are exact.", "artımı dövrün tipik artımının yarısından az olan kənar gün — başlanğıc və son tarix dəqiq olsun deyə kəsilir.") : d.hours ? X("inside the period", "dövrün içindədir") : d.status === "build" ? X("not yet proven — the sum has not crossed the threshold", "hələ sübut olunmayıb — cəm həddi keçməyib") : X("outside the period", "dövrdən kənardadır"))}
-      ${step("⑭", X("Coin into the jar", "Kumbaraya qəpik"), `<b style="font-size:16px;color:${d.coin >= 0 ? "var(--waste)" : "var(--ok)"}">${d.coin >= 0 ? "+" : "−"}${kw(Math.abs(d.coin), 2)}</b> ${U().kwh} → ${X("in the jar", "kumbarada")} <b>${kw(d.total, 2)}</b> / ${kw(LG.excess, 2)}`)}
+      ${step("⑭", X("Day's share", "Günün payı"), `<b style="font-size:16px;color:${d.coin >= 0 ? "var(--waste)" : "var(--ok)"}">${d.coin >= 0 ? "+" : "−"}${kw(Math.abs(d.coin), 2)}</b> ${U().kwh} → ${X("collected", "yığılan")} <b>${kw(d.total, 2)}</b> / ${kw(LG.excess, 2)}`)}
     </div>`;
   };
   /* ---------- kumbara ---------- */
-  const jar = (total) => {
+  const jar = (total) => {   // ölçü silindri: qəbzin neçə faizi artıq yığılıb
     const fr = Math.max(0, Math.min(1, total / Math.max(1e-9, LG.excess))), H = 190, y = 40 + (1 - fr) * H;
-    return `<svg viewBox="0 0 200 260" class="bk-jar"><defs><clipPath id="bkc"><path d="M40 40 h120 v170 q0 30 -30 30 h-60 q-30 0 -30 -30z"/></clipPath></defs>
-      <rect x="70" y="18" width="60" height="14" rx="4" class="bk-lid"/><rect x="90" y="22" width="20" height="4" rx="2" fill="#fff"/>
-      <g clip-path="url(#bkc)"><rect x="40" y="${y}" width="120" height="${260 - y}" class="bk-fill"/>${Array.from({ length: Math.round(fr * 14) }, (_, k) => `<ellipse cx="${60 + ((k * 37) % 80)}" cy="${236 - (k * 13) % (H - 10)}" rx="9" ry="3.5" class="bk-coin"/>`).join("")}</g>
-      <path d="M40 40 h120 v170 q0 30 -30 30 h-60 q-30 0 -30 -30z" class="bk-glass"/>
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map((q) => { const yy = 40 + (1 - q) * H; return `<line x1="150" x2="164" y1="${yy}" y2="${yy}" stroke="#9AB3BE" stroke-width="2"/><text x="170" y="${yy + 4}" font-size="11" fill="#8A96A1">${Math.round(q * 100)}%</text>`; }).join("");
+    return `<svg viewBox="0 0 210 250" class="bk-jar"><defs><clipPath id="bkc"><rect x="50" y="40" width="100" height="${H}" rx="10"/></clipPath></defs>
+      <g clip-path="url(#bkc)"><rect x="50" y="${y}" width="100" height="${250 - y}" class="bk-fill"/></g>
+      <rect x="50" y="40" width="100" height="${H}" rx="10" class="bk-glass"/>${ticks}
       <text x="100" y="${Math.max(62, y - 8)}" text-anchor="middle" class="bk-pct">${Math.round(fr * 100)}%</text></svg>`;
   };
   const ix = BANK.i === null ? D.length - 1 : Math.min(BANK.i, D.length - 1);
   const rowsT = D.map((d, j) => `<tr class="bk-r ${d.hours ? "" : "dim"}${j === ix ? " cur" : ""}" data-j="${j}"><td>${fmtD(d.day)}</td><td><span class="bk-dot" style="background:${ST[d.status][1]}"></span>${ST[d.status][0]}</td><td>${d.hours || ""}</td><td>${d.tday === null ? "" : kw(d.tday, 1)}</td><td>${d.hours ? kw(d.act) : ""}</td><td>${d.hours ? kw(d.norm) : ""}</td><td>${d.S === null ? "" : kw(d.S, 1)}</td><td class="${d.coin < 0 ? "neg" : ""}">${d.hours ? (d.coin >= 0 ? "+" : "") + kw(d.coin, 2) : ""}</td><td><b>${kw(d.total, 2)}</b></td></tr>`).join("");
   P.innerHTML = `
-  <div class="card"><h3>${X("The jar: how every receipt fills up, day by day", "Kumbara: hər qəbz gün-gün necə dolur")}</h3>
-    <div class="sub">${X("Pick a receipt. Every day of its period goes through the same steps of the rule; the day's difference (actual − norm over the receipt's hours) is the coin that drops into the jar. When the last day is counted, the jar equals the receipt — to the hundredth of a kWh.", "Qəbzi seçin. Dövrün hər günü qaydanın eyni addımlarından keçir; günün fərqi (qəbzin saatları üzrə faktiki − norma) kumbaraya düşən qəpikdir. Son gün sayılanda kumbara qəbzə bərabər olur — kVt·saatın yüzdə birinə qədər.")}</div>
+  <div class="card"><h3>${X("Day-by-day proof: how every receipt adds up", "Gün-gün sübut: hər qəbz necə yığılır")}</h3>
+    <div class="sub">${X("Pick a receipt. Every day of its period goes through the same steps of the rule; the day's difference (actual − norm over the receipt's hours) is that day's share. When the last day is counted, the running total equals the receipt — to the hundredth of a kWh.", "Qəbzi seçin. Dövrün hər günü qaydanın eyni addımlarından keçir; günün fərqi (qəbzin saatları üzrə faktiki − norma) həmin günün payıdır. Son gün sayılanda yığılan cəm qəbzə bərabər olur — kVt·saatın yüzdə birinə qədər.")}</div>
     <div class="bk-chips">${F.map((x) => `<button class="bk-chip${x.id === f.id ? " on" : ""}" data-id="${x.id}"><b>${x.id}</b> ${PN[x.part] || x.part} · ${kw(x.excess)}</button>`).join("")}</div></div>
   <div class="grid bk-main" style="margin-top:16px">
     <div class="card bk-left">${jar(D[ix] ? D[ix].total : 0)}
-      <div class="bk-sum"><div class="tiny">${X("In the jar", "Kumbarada")}</div><div class="disp num" id="bktot">${kw(D[ix] ? D[ix].total : 0, 2)}</div><div class="small muted">${X("receipt", "qəbz")} ${f.id}: ${kw(LG.excess, 2)} ${U().kwh} ≈ ${kw(LG.excess * tf)} AZN</div></div>
+      <div class="bk-sum"><div class="tiny">${X("Collected", "Yığılan")}</div><div class="disp num" id="bktot">${kw(D[ix] ? D[ix].total : 0, 2)}</div><div class="small muted">${X("receipt", "qəbz")} ${f.id}: ${kw(LG.excess, 2)} ${U().kwh} ≈ ${kw(LG.excess * tf)} AZN</div></div>
       <div class="bk-ctl"><button class="btn" id="bkprev">◀</button><button class="btn volt" id="bkplay">▶ ${X("Play", "Oynat")}</button><button class="btn" id="bkpause" disabled title="${X("Pause — like the campaign: switch off", "Kampaniyanın adı ilə: söndür və qazan")}">⏸ ${X("Switch off", "Söndür")}</button><button class="btn" id="bknext">▶|</button><button class="btn" id="bkstart">⟲</button></div>
-      <div class="bk-proof ${Math.abs(LG.diff) < 0.005 ? "ok" : "bad"}">${X("Σ coins", "Σ qəpiklər")} = ${kw(LG.coins, 2)} · ${X("receipt", "qəbz")} = ${kw(LG.excess, 2)} · ${X("difference", "fərq")} = ${kw(Math.abs(LG.diff), 2)} ${Math.abs(LG.diff) < 0.005 ? "✓" : "✗"}</div>
+      <div class="bk-proof ${Math.abs(LG.diff) < 0.005 ? "ok" : "bad"}">${X("Σ daily shares", "Σ günlük paylar")} = ${kw(LG.coins, 2)} · ${X("receipt", "qəbz")} = ${kw(LG.excess, 2)} · ${X("difference", "fərq")} = ${kw(Math.abs(LG.diff), 2)} ${Math.abs(LG.diff) < 0.005 ? "✓" : "✗"}</div>
       <div style="text-align:center">${relBadge(f, true)}</div><details class="dx-more"><summary>${X("Why this reliability?", "Etibarlılıq niyə belədir?")}</summary>${relTable(f)}</details><div style="text-align:center;margin-top:8px"><button class="btn" id="bkwo">${X("Work order", "İş tapşırığı")}</button></div><div class="bk-per"><div class="tiny">${X("Period-level steps", "Dövr səviyyəsində addımlar")}</div>
         <div>⑫ ${X("Acceptance tests", "Qəbul şərtləri")}: ${chk.length ? chk.slice(0, 3).map((c) => `${fmtD(c.start)}–${fmtD(c.end)}: ${X("share", "pay")} ${ok(c.okShare)} · ≥8% ${ok(c.okRel)} · ≥2σ ${ok(c.okSigma)}`).join("<br>") : "—"}</div>
         ${LG.trim ? `<div>⑬ ${X("Trimmed", "Kəsildi")}: ${LG.trim.removedStart.length + LG.trim.removedEnd.length} ${X("edge day(s)", "kənar gün")} (${X("cut-off", "hədd")} ${kw(LG.trim.cut * 100)}% ${X("of the norm", "norma")})</div>` : ""}
@@ -3064,7 +3064,7 @@ function pBank(P) {
     <div class="card" id="bkday">${dayCard(ix)}</div>
   </div>
   <div class="card" style="margin-top:16px"><h3>${X("Every day of the period", "Dövrün bütün günləri")}</h3>
-    <div class="bk-tw"><table class="bk-t"><tr><th>${X("Date", "Tarix")}</th><th>${X("Status", "Vəziyyət")}</th><th>${X("Hours", "Saat")}</th><th>°C</th><th>${X("Actual", "Faktiki")}</th><th>${X("Norm", "Norma")}</th><th>CUSUM S</th><th>${X("Coin", "Qəpik")}</th><th>${X("Jar", "Kumbara")}</th></tr>${rowsT}
+    <div class="bk-tw"><table class="bk-t"><tr><th>${X("Date", "Tarix")}</th><th>${X("Status", "Vəziyyət")}</th><th>${X("Hours", "Saat")}</th><th>°C</th><th>${X("Actual", "Faktiki")}</th><th>${X("Norm", "Norma")}</th><th>CUSUM S</th><th>${X("Day's share", "Günün payı")}</th><th>${X("Running total", "Yığılan")}</th></tr>${rowsT}
     <tr class="bk-tot"><td colspan="7">${X("Total = receipt", "Cəm = qəbz")} ${f.id}</td><td>${kw(LG.coins, 2)}</td><td>${kw(LG.excess, 2)} ${Math.abs(LG.diff) < 0.005 ? "✓" : "✗"}</td></tr></table></div></div>`;
   /* ---------- hadisələr ---------- */
   const go = (j) => { BANK.i = Math.max(0, Math.min(D.length - 1, j)); const L0 = P.querySelector(".bk-left svg"); if (L0) L0.outerHTML = jar(D[BANK.i].total);
@@ -3594,7 +3594,7 @@ if (typeof module !== "undefined") module.exports = Reliability;
 
 /* ===================== Etibarlılıq nişanı və İş tapşırığı =====================
    Etibarlılıq: engine/js/reliability.js. İş tapşırığı qaydadan yaranır (LLM lazım deyil, oflayn işləyir):
-   qəbz + diaqnoz (ən ehtimallı səbəb, yoxlama, birbaşa ölçmə, həll) + kumbara (gündəlik itki) + etibarlılıq. */
+   qəbz + diaqnoz (ən ehtimallı səbəb, yoxlama, birbaşa ölçmə, həll) + gün-gün sübut (gündəlik itki) + etibarlılıq. */
 const REL_L = { high: ["High", "Yüksək", "#1C7A4E", "#E3F2EA"], mid: ["Medium", "Orta", "#8A6400", "#FDF3D6"], low: ["Low", "Aşağı", "#B33A23", "#FBE4DF"] };
 const REL_EV = { z: ["Signal vs normal noise", "Siqnal / normal tərəddüd (σ)"], rel: ["Size vs norm", "Normaya nisbətən böyüklük"], days: ["Wasteful days", "İsraflı gün sayı"],
   stab: ["Stable across self-cleaning", "Təmizləmə dövrlərində sabitlik"], twins: ["Enough twin hours (no extrapolation)", "Kifayət qədər əkiz saat (ekstrapolyasiya yox)"], share: ["Share of annual use", "İllik istehlakdakı payı"] };
@@ -3630,7 +3630,7 @@ function workOrder(f) {
       ${row(X("Fix", "Həll"), m ? L2(m.fix) : T.a)}
       ${row(X("Saving if fixed", "Düzəldilsə qənaət"), `${X("about", "təxminən")} ${nf(perDay)} ${U().kwh} ${X("per affected day", "hər təsirli gündə")}; ${X("in this file", "bu faylda")} ${nf(f.avoidable)} ${U().kwh} ≈ ${nf(f.avoidable * tf)} AZN ${X("could have been avoided (caught on day 2)", "qarşısı alına bilərdi (2-ci gündə tutulsaydı)")}`)}
       ${row(X("Closing", "Bağlanma"), X("Vatora closes the receipt automatically after 3 consecutive normal days. If it stays open after the fix, the cause was different — check the alternatives.", "Vatora qəbzi 3 ardıcıl normal gündən sonra avtomatik bağlayır. Düzəlişdən sonra da açıq qalırsa, səbəb başqadır — alternativləri yoxlayın."))}
-      ${row(X("Evidence", "Sübut"), `${X("Kumbara: day-by-day sum", "Kumbara: gün-gün cəm")} ${nf(LG.coins, 2)} = ${X("receipt", "qəbz")} ${nf(LG.excess, 2)} ✓ · ${X("reliability", "etibarlılıq")} ${r.score}/${r.max}`)}
+      ${row(X("Evidence", "Sübut"), `${X("Day-by-day proof: sum", "Gün-gün sübut: cəm")} ${nf(LG.coins, 2)} = ${X("receipt", "qəbz")} ${nf(LG.excess, 2)} ✓ · ${X("reliability", "etibarlılıq")} ${r.score}/${r.max}`)}
     </table>
     <div class="wo-sig"><div>${X("Accepted by", "Qəbul etdi")}: ____________________</div><div>${X("Done on", "İcra tarixi")}: ____________</div><div>${X("Finding on site", "Yerində tapılan")}: ____________________________</div></div>
     <div class="wo-btn"><button class="btn volt" id="woprint">${X("Print", "Çap et")}</button><button class="btn" id="woclose">${X("Close", "Bağla")}</button></div>
@@ -3724,12 +3724,12 @@ function answer(q) {
     const f = F.find((x) => x.id === idm[1].toUpperCase() + "-" + idm[2].padStart(2, "0"));
     if (!f) return X("No receipt with this number.", "Bu nömrədə qəbz yoxdur.") + " " + F.map((x) => x.id).join(", ");
     const sc = typeof dxScore === "function" ? dxScore(dxFeat(f, R)) : null, r = typeof relOf === "function" ? relOf(f) : null;
-    return line(f) + (sc ? `<br>${X("Most likely cause", "Ən ehtimallı səbəb")}: <b>${L2(sc.top[0].m.n)}</b> (${Math.round(100 * sc.top[0].p)}%)` : "") + (r ? `<br>${X("Reliability", "Etibarlılıq")}: ${r.score}/${r.max}` : "") + `<br><span class="muted">${X("Day-by-day proof: How the waste was found → Jar.", "Gün-gün sübut: İsraf necə tapıldı → Kumbara.")}</span>`;
+    return line(f) + (sc ? `<br>${X("Most likely cause", "Ən ehtimallı səbəb")}: <b>${L2(sc.top[0].m.n)}</b> (${Math.round(100 * sc.top[0].p)}%)` : "") + (r ? `<br>${X("Reliability", "Etibarlılıq")}: ${r.score}/${r.max}` : "") + `<br><span class="muted">${X("Day-by-day proof: How the waste was found → Day-by-day proof.", "Gün-gün sübut: İsraf necə tapıldı → Gün-gün sübut.")}</span>`;
   }
   if (/niyə|niye|səbəb|sebeb|why|cause|почему|причин/.test(s)) return F.slice(0, 3).map((f) => { const sc = typeof dxScore === "function" ? dxScore(dxFeat(f, R)) : null; return `<b>${f.id}</b> (${kwh(f.excess)}): ${sc ? L2(sc.top[0].m.n) + " — " + Math.round(100 * sc.top[0].p) + "%" : t.T[f.type].t}`; }).join("<br>") + `<br><span class="muted">${X("Details: Diagnosis page.", "Ətraflı: Diaqnoz səhifəsi.")}</span>`;
   if (/etibar|reliab|надёж|надеж|güvən|guven/.test(s) && typeof relOf === "function") return F.map((f) => { const r = relOf(f); return `<b>${f.id}</b>: ${X({ high: "high", mid: "medium", low: "low" }[r.level], { high: "yüksək", mid: "orta", low: "aşağı" }[r.level])} (${r.score}/${r.max})`; }).join("<br>");
   if (/neçə|nece|how many|сколько квит|qəbz|qebz|receipt|tapınt|tapint/.test(s)) return `${X("Receipts", "Qəbz")}: <b>${F.length}</b> · ${X("total", "cəmi")} ${kwh(R.waste)} = ${azn(R.waste * S.cfg.tariff)}<br>` + F.map((f) => `${f.id} · ${kwh(f.excess)}`).join("<br>");
-  if (/cusum|sigma|σ|siqma|hədd|hedd|threshold|kumbara|qumbara|jar/.test(s)) return X("Every day the mean difference x = actual − norm is added: S = max(0; S₋₁ + x − k). k = ½·8%·norm is forgiven daily, so noise never accumulates. When S exceeds h = 3σ + k (σ = normal daily noise), the period opens; 3 normal days close it. See it day by day: How the waste was found → Jar (ⓘ).", "Hər gün orta fərq x = faktiki − norma toplanır: S = max(0; S₋₁ + x − k). k = ½·8%·norma hər gün bağışlanır, ona görə dalğalanma yığılmır. S h = 3σ + k həddini keçəndə (σ — normal gündəlik tərəddüd) dövr açılır, 3 normal gün onu bağlayır. Gün-gün görmək üçün: İsraf necə tapıldı → Kumbara (ⓘ).");
+  if (/cusum|sigma|σ|siqma|hədd|hedd|threshold|kumbara|qumbara|jar/.test(s)) return X("Every day the mean difference x = actual − norm is added: S = max(0; S₋₁ + x − k). k = ½·8%·norm is forgiven daily, so noise never accumulates. When S exceeds h = 3σ + k (σ = normal daily noise), the period opens; 3 normal days close it. See it day by day: How the waste was found → Day-by-day proof (ⓘ).", "Hər gün orta fərq x = faktiki − norma toplanır: S = max(0; S₋₁ + x − k). k = ½·8%·norma hər gün bağışlanır, ona görə dalğalanma yığılmır. S h = 3σ + k həddini keçəndə (σ — normal gündəlik tərəddüd) dövr açılır, 3 normal gün onu bağlayır. Gün-gün görmək üçün: İsraf necə tapıldı → Gün-gün sübut (ⓘ).");
   if (/^(salam|hello|hi|привет|sağ ol|sag ol|təşəkkür|tesekkur|thanks)/.test(s.trim())) return t.chat_hello;
   return X("I did not understand. You can ask: the biggest waste · how much money was lost · weekends · any month (e.g. “July”) · a receipt number (“W-04”) · why · reliability · how many receipts · what to do · savings · how CUSUM works.",
     "Başa düşmədim. Belə soruşa bilərsiniz: ən böyük israf · neçə manat itirdik · həftəsonu · istənilən ay (məs. “iyul”) · qəbz nömrəsi (“W-04”) · niyə / səbəb · etibarlılıq · neçə qəbz var · nə etməliyik · qənaət · CUSUM necə işləyir.");
