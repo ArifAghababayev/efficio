@@ -58,12 +58,12 @@ function pBank(P) {
     </div>`;
   };
   /* ---------- kumbara ---------- */
-  const jar = (total) => {   // ölçü silindri: qəbzin neçə faizi artıq yığılıb
+  const jar = (total) => {
     const fr = Math.max(0, Math.min(1, total / Math.max(1e-9, LG.excess))), H = 190, y = 40 + (1 - fr) * H;
-    const ticks = [0, 0.25, 0.5, 0.75, 1].map((q) => { const yy = 40 + (1 - q) * H; return `<line x1="150" x2="164" y1="${yy}" y2="${yy}" stroke="#9AB3BE" stroke-width="2"/><text x="170" y="${yy + 4}" font-size="11" fill="#8A96A1">${Math.round(q * 100)}%</text>`; }).join("");
-    return `<svg viewBox="0 0 210 250" class="bk-jar"><defs><clipPath id="bkc"><rect x="50" y="40" width="100" height="${H}" rx="10"/></clipPath></defs>
-      <g clip-path="url(#bkc)"><rect x="50" y="${y}" width="100" height="${250 - y}" class="bk-fill"/></g>
-      <rect x="50" y="40" width="100" height="${H}" rx="10" class="bk-glass"/>${ticks}
+    return `<svg viewBox="0 0 200 260" class="bk-jar"><defs><clipPath id="bkc"><path d="M40 40 h120 v170 q0 30 -30 30 h-60 q-30 0 -30 -30z"/></clipPath></defs>
+      <rect x="70" y="18" width="60" height="14" rx="4" class="bk-lid"/><rect x="90" y="22" width="20" height="4" rx="2" fill="#fff"/>
+      <g clip-path="url(#bkc)"><rect x="40" y="${y}" width="120" height="${260 - y}" class="bk-fill"/>${Array.from({ length: Math.round(fr * 14) }, (_, k) => `<ellipse cx="${60 + ((k * 37) % 80)}" cy="${236 - (k * 13) % (H - 10)}" rx="9" ry="3.5" class="bk-coin"/>`).join("")}</g>
+      <path d="M40 40 h120 v170 q0 30 -30 30 h-60 q-30 0 -30 -30z" class="bk-glass"/>
       <text x="100" y="${Math.max(62, y - 8)}" text-anchor="middle" class="bk-pct">${Math.round(fr * 100)}%</text></svg>`;
   };
   const ix = BANK.i === null ? D.length - 1 : Math.min(BANK.i, D.length - 1);

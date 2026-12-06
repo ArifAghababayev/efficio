@@ -6,7 +6,7 @@ JS = open(os.path.join(d, "../../engine/js/ledger.js"), encoding="utf-8").read()
 CSS = """
 .bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bk-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:12.5px var(--ui);cursor:pointer}.bk-chip b{font-family:var(--mono)}.bk-chip.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
 .bk-main{grid-template-columns:minmax(260px,330px) minmax(0,1fr);align-items:start}
-.bk-jar{width:190px;display:block;margin:0 auto}.bk-glass{fill:rgba(230,240,244,.35);stroke:#9AB3BE;stroke-width:3}.bk-lid{fill:#9AB3BE}.bk-fill{fill:rgba(210,69,46,.35);transition:y .4s}.bk-coin{fill:#E3B341;stroke:#B98A1E;stroke-width:1}.bk-pct{font:700 15px var(--ui);fill:#22313A}
+.bk-jar{width:190px;display:block;margin:0 auto}.bk-glass{fill:rgba(230,240,244,.35);stroke:#9AB3BE;stroke-width:3}.bk-lid{fill:#9AB3BE}.bk-fill{fill:rgba(210,69,46,.22);transition:y .4s}.bk-coin{fill:#E3B341;stroke:#B98A1E;stroke-width:1}.bk-pct{font:700 15px var(--ui);fill:#22313A}
 .bk-sum{text-align:center;margin-top:6px}.bk-sum .disp{font-size:30px}.bk-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.bk-ctl .btn:disabled{opacity:.45;cursor:default}
 .bk-proof{font-size:12.5px;padding:8px 10px;border-radius:10px;text-align:center}.bk-proof.ok{background:#E3F2EA;color:#1C7A4E}.bk-proof.bad{background:#FBE4DF;color:#B33A23}
 .bk-per{font-size:12.5px;line-height:1.6;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--ink2)}
