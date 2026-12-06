@@ -515,7 +515,9 @@ const Engine = (() => {
       const near = (g) => !gone.has(g) && !g.recurring && OFF.includes(g.part) && Math.abs(dnum(g.start) - dnum(w.start)) <= 3 && Math.abs(dnum(g.end) - dnum(w.end)) <= 3 && g.avgKw >= 0.5 * w.avgKw && g.avgKw <= 2 * w.avgKw;
       const comp = OFF.map((p) => findings.filter((g) => g.part === p && near(g)).sort((a, b) => b.excess - a.excess)[0]).filter(Boolean);
       if (!comp.some((g) => g.part === "night") || comp.length < 2) continue;
-      const all = [w, ...comp]; all.forEach((g) => gone.add(g));
+      // həmin günlərə düşən qeyri-iş günü epizodu (həftəsonu) da 24 saatlıq səbəbin hissəsidir
+      const nw = findings.filter((g) => !gone.has(g) && !g.recurring && g.part === "nonwork" && dnum(g.start) >= dnum(w.start) - 3 && dnum(g.end) <= dnum(w.end) + 3);
+      const all = [w, ...comp, ...nw]; all.forEach((g) => gone.add(g));
       const idx = [...new Set(all.flatMap((g) => g.idx))].sort((a, b) => a - b), dl = [...new Set(idx.map((i) => rows[i].day))].sort();
       const refSum = all.reduce((a, g) => a + g.trace.refSum, 0), exc = all.reduce((a, g) => a + g.excess, 0);
       const prof = Array(24).fill(0), cnt = Array(24).fill(0), daySet = new Set(dl);

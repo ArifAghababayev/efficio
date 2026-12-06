@@ -7,7 +7,7 @@ const FL_STEPS = [
   ["Find the period (CUSUM)", "Dövrü tapmaq (CUSUM)"], ["Clean and repeat ×5", "Təmizləyib təkrarlamaq"], ["Acceptance tests", "Qəbul şərtləri"],
   ["Merge and trim edges", "Birləşdirmək və kənarları kəsmək"], ["kWh and savings", "kVt·saat və qənaət"], ["Cause fingerprint", "Səbəbin barmaq izi"], ["Evidence and result", "Sübut və nəticə"],
 ];
-const FL_PART = { work: ["work hours", "iş saatları"], nonwork: ["non-work day", "qeyri-iş günü"], night: ["night", "gecə"], early: ["early morning", "səhər tezdən"], evening: ["evening", "axşam"] };
+const FL_PART = { work: ["work hours", "iş saatları"], nonwork: ["non-work day", "qeyri-iş günü"], night: ["night", "gecə"], early: ["early morning", "səhər tezdən"], evening: ["evening", "axşam"], all: ["all day", "bütün gün"] };
 const FL_CLS = { full: ["occupied", "dolu"], partial: ["partly occupied", "qismən dolu"], empty: ["empty", "boş"] };
 const pl = (p) => X(...(FL_PART[p] || [p, p])), cl = (c) => X(...(FL_CLS[c] || [c, c]));
 const flType = (f) => { const v = L().T && L().T[f.type]; return typeof v === "object" ? v.t : v || f.type; };

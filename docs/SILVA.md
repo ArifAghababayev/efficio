@@ -58,7 +58,7 @@ Silva indi təşkilatçıların iki faylının **eyni formasındadır**: şablon
 
 | Seed 7 | Nəticə |
 |---|---|
-| Tapılan israf | 10 / 11 |
+| Tapılan israf | 10 / 11 (10 sətir; "bütün gün" həftəsonu hissəsi ilə birlikdə +0%) |
 | ±30% daxilində | 9 |
 | Yalançı sətir | 0 |
 | Tapılmayan | S1: temperaturla yavaş artan çiller (11 325 kVt·saat) — isti dalğası ilə üst-üstə düşür |

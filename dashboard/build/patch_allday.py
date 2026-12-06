@@ -17,5 +17,9 @@ for p in sys.argv[1:]:
         assert s.count(a) >= 1, a; s = s.replace(a, b)
     a = 'evening: "axşam" }, en = { work: "work hours", nonwork: "non-work day", night: "night", early: "early morning", evening: "evening" }'
     assert s.count(a) == 1; s = s.replace(a, 'evening: "axşam", all: "bütün gün" }, en = { work: "work hours", nonwork: "non-work day", night: "night", early: "early morning", evening: "evening", all: "all day" }')
+    # qrafikdə üst-üstə düşən dövrlərin adları bir-birinin üstünə yazılmasın: iki sətrə paylanır
+    OLDL = """    for (const f of R.findings.filter((f) => !f.recurring)) { const a = X(Date.parse(f.start)) - 3, b = X(Date.parse(f.end)) + 3; s += `<g class="band" data-id="${f.id}"><rect x="${a}" y="${m.t - 6}" width="${b - a}" height="${H - m.t - m.b + 6}" fill="#E4572E" fill-opacity=".1" rx="6"/><text x="${(a + b) / 2}" y="${m.t - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B93A17">${f.id}</text></g>`; }"""
+    NEWL = """    { const rowEnd = [-1e9, -1e9]; for (const f of R.findings.filter((f) => !f.recurring).sort((p, q) => (p.start < q.start ? -1 : 1))) { const a = X(Date.parse(f.start)) - 3, b = X(Date.parse(f.end)) + 3, cx = (a + b) / 2, r = cx - 22 > rowEnd[0] ? 0 : cx - 22 > rowEnd[1] ? 1 : 0; rowEnd[r] = cx + 22; s += `<g class="band" data-id="${f.id}"><rect x="${a}" y="${m.t - 6}" width="${b - a}" height="${H - m.t - m.b + 6}" fill="#E4572E" fill-opacity=".1" rx="6"/><text x="${cx}" y="${m.t - 10 - r * 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B93A17">${f.id}</text></g>`; } }"""
+    assert s.count(OLDL) == 1, "labels"; s = s.replace(OLDL, NEWL)
     open(p, "w", encoding="utf-8").write(s)
 print("ok")

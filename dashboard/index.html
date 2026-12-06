@@ -1696,7 +1696,9 @@ const Engine = (() => {
       const near = (g) => !gone.has(g) && !g.recurring && OFF.includes(g.part) && Math.abs(dnum(g.start) - dnum(w.start)) <= 3 && Math.abs(dnum(g.end) - dnum(w.end)) <= 3 && g.avgKw >= 0.5 * w.avgKw && g.avgKw <= 2 * w.avgKw;
       const comp = OFF.map((p) => findings.filter((g) => g.part === p && near(g)).sort((a, b) => b.excess - a.excess)[0]).filter(Boolean);
       if (!comp.some((g) => g.part === "night") || comp.length < 2) continue;
-      const all = [w, ...comp]; all.forEach((g) => gone.add(g));
+      // həmin günlərə düşən qeyri-iş günü epizodu (həftəsonu) da 24 saatlıq səbəbin hissəsidir
+      const nw = findings.filter((g) => !gone.has(g) && !g.recurring && g.part === "nonwork" && dnum(g.start) >= dnum(w.start) - 3 && dnum(g.end) <= dnum(w.end) + 3);
+      const all = [w, ...comp, ...nw]; all.forEach((g) => gone.add(g));
       const idx = [...new Set(all.flatMap((g) => g.idx))].sort((a, b) => a - b), dl = [...new Set(idx.map((i) => rows[i].day))].sort();
       const refSum = all.reduce((a, g) => a + g.trace.refSum, 0), exc = all.reduce((a, g) => a + g.excess, 0);
       const prof = Array(24).fill(0), cnt = Array(24).fill(0), daySet = new Set(dl);
@@ -2162,7 +2164,7 @@ function twinChart(el) {
   for (let i = 0; i <= 4; i++) { const v = (ymax / 4) * i; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEE8DC"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#8A96A1">${nf(v)}</text>`; }
   if (!isHourly) {
     for (let mo = 0; mo < 12; mo++) { const d = Date.UTC(new Date(x0).getUTCFullYear(), mo, 15); if (d < x0 || d > x1) continue; s += `<text x="${X(d)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8A96A1">${t.months[mo]}</text>`; }
-    for (const f of R.findings.filter((f) => !f.recurring)) { const a = X(Date.parse(f.start)) - 3, b = X(Date.parse(f.end)) + 3; s += `<g class="band" data-id="${f.id}"><rect x="${a}" y="${m.t - 6}" width="${b - a}" height="${H - m.t - m.b + 6}" fill="#E4572E" fill-opacity=".1" rx="6"/><text x="${(a + b) / 2}" y="${m.t - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B93A17">${f.id}</text></g>`; }
+    { const rowEnd = [-1e9, -1e9]; for (const f of R.findings.filter((f) => !f.recurring).sort((p, q) => (p.start < q.start ? -1 : 1))) { const a = X(Date.parse(f.start)) - 3, b = X(Date.parse(f.end)) + 3, cx = (a + b) / 2, r = cx - 22 > rowEnd[0] ? 0 : cx - 22 > rowEnd[1] ? 1 : 0; rowEnd[r] = cx + 22; s += `<g class="band" data-id="${f.id}"><rect x="${a}" y="${m.t - 6}" width="${b - a}" height="${H - m.t - m.b + 6}" fill="#E4572E" fill-opacity=".1" rx="6"/><text x="${cx}" y="${m.t - 10 - r * 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B93A17">${f.id}</text></g>`; } }
   } else {
     const ds = [...new Set(pts.map((p) => p.d))];
     ds.forEach((d, i) => { const xx = X(Date.parse(d)); s += `<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}" stroke="#F1ECE2"/>`; if (i % Math.ceil(ds.length / 12) === 0) s += `<text x="${xx + 2}" y="${H - 8}" font-size="10.5" fill="#8A96A1">${dshort(d)}</text>`; const dd = R.days.find((q) => q.day === d); if (dd && !dd.work) s += `<rect x="${xx}" y="${m.t}" width="${X(Date.parse(d) + 864e5) - xx}" height="${H - m.t - m.b}" fill="#0B3B4F" fill-opacity=".04"/>`; });
@@ -2757,7 +2759,7 @@ const FL_STEPS = [
   ["Find the period (CUSUM)", "Dövrü tapmaq (CUSUM)"], ["Clean and repeat ×5", "Təmizləyib təkrarlamaq"], ["Acceptance tests", "Qəbul şərtləri"],
   ["Merge and trim edges", "Birləşdirmək və kənarları kəsmək"], ["kWh and savings", "kVt·saat və qənaət"], ["Cause fingerprint", "Səbəbin barmaq izi"], ["Evidence and result", "Sübut və nəticə"],
 ];
-const FL_PART = { work: ["work hours", "iş saatları"], nonwork: ["non-work day", "qeyri-iş günü"], night: ["night", "gecə"], early: ["early morning", "səhər tezdən"], evening: ["evening", "axşam"] };
+const FL_PART = { work: ["work hours", "iş saatları"], nonwork: ["non-work day", "qeyri-iş günü"], night: ["night", "gecə"], early: ["early morning", "səhər tezdən"], evening: ["evening", "axşam"], all: ["all day", "bütün gün"] };
 const FL_CLS = { full: ["occupied", "dolu"], partial: ["partly occupied", "qismən dolu"], empty: ["empty", "boş"] };
 const pl = (p) => X(...(FL_PART[p] || [p, p])), cl = (c) => X(...(FL_CLS[c] || [c, c]));
 const flType = (f) => { const v = L().T && L().T[f.type]; return typeof v === "object" ? v.t : v || f.type; };

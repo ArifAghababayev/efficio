@@ -348,7 +348,9 @@ def detect(df, R=RULE):
         comp = [c for c in (sorted([g for g in merged if g["part"] == p and near(g)], key=lambda e: -e["kwh"])[:1] for p in OFF) for c in c]
         if not any(g["part"] == "gecə" for g in comp) or len(comp) < 2:
             continue
-        al = [w] + comp; gone |= {id(g) for g in al}
+        nw = [g for g in merged if id(g) not in gone and g["type"] == "epizodik" and g["part"] == "qeyri-iş günü"
+              and (pd.Timestamp(g["start"]) - pd.Timestamp(w["start"])).days >= -3 and (pd.Timestamp(g["end"]) - pd.Timestamp(w["end"])).days <= 3]
+        al = [w] + comp + nw; gone |= {id(g) for g in al}
         rows = al[0]["rows"]
         for g in al[1:]: rows = rows.union(g["rows"])
         daily = df.loc[rows].groupby("dkey")["ex"].sum()
