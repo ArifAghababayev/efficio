@@ -67,7 +67,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px}
 <main id="main"></main>
 <footer>Hər yeni fikir və tapşırıqdan sonra yenilənir · Efficio</footer>
 <script>
-const UPDATED = "6 dekabr 2026, 19:30";
+const UPDATED = "6 dekabr 2026, 19:40";
 const ST = { ok: ["Edildi", "s-ok", "var(--ok)"], wait: ["Qərar gözləyir", "s-wait", "var(--wait)"], todo: ["Başlanmayıb", "s-todo", "var(--todo)"],
   urgent: ["Ən təcili", "s-urgent", "var(--q)"], idea: ["Fikir", "s-idea", "var(--idea)"], q: ["Açıq sual", "s-q", "var(--q)"], rule: ["Qayda", "s-todo", "var(--todo)"] };
 const L = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -114,6 +114,7 @@ const GROUPS = [
   [34, "“İsraf necə tapıldı” xəritəsi (dashboard)", "Mərkəzdə ümumi israf, ətrafında 16 addım; hər addımda hər dövr üçün açılan izah (əkiz saatlar, CUSUM qrafiki, qəbul şərtləri, kəsilən günlər…). Yeni fayl yüklənəndə özü yenidən qurulur.", "Hüseyn (lövhə sxemi)"],
  ]},
  { id: "wait", title: "Qərar gözləyənlər", st: "wait", items: [
+  [61, "Simulyasiya bölməsi: 6 ay öyrən → 6 ay proqnoz → canlı xəbərdarlıq (Hüseynin ideyası)", "Yüklənən faylın ilk 6 ayında bütün qaydalar işləyir (israf, səbəb, həll). Sonra növbəti 6 ay üçün iki proqnoz: problemlər düzəldilsə / düzəldilməsə; bir qrafikdə iki açarla, üstündə faktiki data. Sonra ikinci yarı gün-gün canlı oynadılır: faktiki istehlak proqnozun təhlükəsizlik zolağından çıxanda tək saata görə yox, CUSUM həddi keçəndə məsul şəxsə xəbərdarlıq gedir. 2025 yoxlaması: ilk yarının temperaturu −2…31,6 °C, ikinci yarıda bundan isti cəmi 69 saat var — əkiz saatlar tapılır. Yaz keçid mövsümündə öyrənilən isitmə–soyutma toqquşması (W-04) payızda təkrarlanır (W-05) — \"düzəldilməsə\" proqnozunun sınağı. №60-ı əvəz edir. Qərar gözləyir.", "Hüseyn"],
   [60, "Canlı xəbərdarlıq rejimi (Addım 3: xəbərdarlıq sistemi + idarəetmə alqoritmi)", "İli saat-saat \"canlı\" oynatmaq: Vatora hər gün yalnız o günə qədərki datanı görür, CUSUM həddi keçəndə xəbərdarlıq kartı çıxır (nə, harada, ehtimal səbəb, növbəti ölçmə, məsul). Xəbərdarlıqdan sonra israfın dayandırıldığı fərz olunur və qarşısı alınan kVt·saat sayılır — bu Addım 4-ün qənaət rəqəmini verir. İkinci hissə: qeyri-iş saatları üçün idarəetmə qaydası (adam sayı 0 → qənaət rejimi) 2025 datasında geriyə tətbiq olunur. Qərar gözləyir.", "Hüseyn"],
   [58, "Növbəti ölçmə: AI hansı sensoru istəməlidir", "Bazaya iki sahə əlavə olunur. Birincisi \"nəyi ayırır\": hər ölçmənin bir-birindən ayırdığı namizəd nasazlıqlar. İkincisi \"xərc\": BMS trendi (pulsuz), portativ cihaz (ucuz) və ya daimi sensor. Vatora hər kök səbəb kartında ilk 3 namizədi götürür, onları ən yaxşı ayıran ən ucuz ölçməni seçir və \"Növbəti ölçmə\" kimi göstərir. Operator nəticəni daxil edəndə namizədlər daralır. Haystack/Brick teqləri sonraya saxlanılır. Düzəliş: podşipnik aşınması enerjidə görünmür; filtr çeviricili sistemdə yükü artırır, çeviricisizdə azalda bilər. Qərar gözləyir.", "Hüseyn"],
   [54, "İnnovativ həll: Diaqnoz kitabxanası + AI beyni + Vatora Düyünü", "1) Avadanlıq → nasazlıq növü → datadakı imza → yoxlama → həll (bilik bazası). 2) Hər dövrün imzasını kitabxana ilə tutuşdurub ən ehtimallı 3 səbəb, eyni kökdən gələn dövrləri qruplaşdırmaq (2025: W-04 və W-05 eyni isitmə-soyutma toqquşması, 55–59 kVt → bir düzəliş ≈ 22 382 kVt·saat), uyğun gəlməyəni “naməlum” kimi göstərib operatordan soruşmaq və kitabxanaya əlavə etmək; LLM yalnız izah və iş tapşırığı yazır, diaqnoz qaydadan gəlir. 3) Fiziki cihaz: ESP32 + cərəyan sıxacları (CT) + temperatur/CO₂/hərəkət sensoru + rele — hansı xəttin israf etdiyini göstərir və boş binada avtomatik söndürə bilər. Qərar gözləyir.", "Hüseyn"],
@@ -188,6 +189,7 @@ const SRC = [
 ];
 
 const LOG = [
+ ["06.12", "Hüseynin təklifi №61: simulyasiya bölməsi (6 ay öyrən → 6 ay proqnoz, iki ssenari → canlı xəbərdarlıq)."],
  ["06.12", "Təklif №60: canlı xəbərdarlıq rejimi və idarəetmə alqoritminin 2025 datasında geriyə sınağı."],
  ["06.12", "Texniki tapşırığın 4 addımı üzrə vəziyyət: israf ~90%, ideya ~40%, prototip ~80%, qənaət ~45%, slaydlar başlanmayıb. Prioritet: vahid ideya + qənaət cədvəli."],
  ["06.12", "Ümumi vəziyyət xülasəsi hazırlandı: edilənlər, çıxarılanlar, hakatonda təqdim ediləcəklər, qalan işlər (5 gün qalıb)."],
