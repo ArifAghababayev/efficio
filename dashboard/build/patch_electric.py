@@ -29,7 +29,7 @@ document.addEventListener("scroll", (e) => { const m = e.target; if (!m || m.tag
 rep('''/* ---------- KPI row ---------- */''', JS + '''
 /* ---------- KPI row ---------- */''')
 # osilloqraf Hüseynin istəyi ilə göstərilmir
-rep('''<main><div class="top">''', '''<main><div class="chg"><i></i></div><div class="top">''')
+# scroll 'charge' bar removed at user's request (6 Dec)
 
 # 2. fon xətlərində sxem simvolları
 SYM = r'''${[

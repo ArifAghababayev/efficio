@@ -1931,7 +1931,7 @@ function render() {
   app.innerHTML = `<aside class="side"><nav class="rail">${LOGO(false)}
       ${PAGES.map(([k]) => `<button class="navb ${S.page === k ? "on" : ""}" data-p="${k}">${svgI(k)}<span class="tip">${t["p_" + k]}</span>${k === "receipts" && openN ? `<span class="badge">${openN}</span>` : ""}</button>`).join("")}
       <div class="sp"></div><button class="navb ${S.page === "settings" ? "on" : ""}" data-p="settings">${svgI("settings")}<span class="tip">${t.p_settings}</span></button></nav></aside>
-    <main><div class="chg"><i></i></div><div class="top"><div><h1>${t["p_" + S.page]}</h1><div class="bname">${S.cfg.building} · ${dfmt(R.period.from)} – ${dfmt(R.period.to)}</div></div>
+    <main><div class="top"><div><h1>${t["p_" + S.page]}</h1><div class="bname">${S.cfg.building} · ${dfmt(R.period.from)} – ${dfmt(R.period.to)}</div></div>
       ${pg ? `<div class="subs">${pg[1].map((k, i) => `<button class="${S.sub === i ? "on" : ""}" data-s="${i}"><i></i>${t[k]}</button>`).join("")}</div>` : `<div style="margin-left:auto"></div>`}
       <div class="tl" title="${t["st_" + { g: "green", y: "yellow", r: "red" }[st]]}"><span class="lamp"><i class="r ${st === "r" ? "on" : ""}"></i><i class="y ${st === "y" ? "on" : ""}"></i><i class="g ${st === "g" ? "on" : ""}"></i></span><b class="small">${t["st_" + { g: "green", y: "yellow", r: "red" }[st]]}</b></div>
       <div class="lang">${["az", "en", "ru"].map((l) => `<button data-l="${l}" class="${S.lang === l ? "on" : ""}">${l.toUpperCase()}</button>`).join("")}</div></div>
