@@ -161,6 +161,7 @@ Dashboard baza HTML-dən və patch-lardan yığılır: `bash dashboard/build/bui
   - Açılan bölmələr: "Niyə bu səbəb?", "Hər səbəb hansı dəyərlərdən asılıdır" (şərt, çəki, ✓/✗), nasazlıq bazası və mənbələr, etibarlılıq, sayğacın görmədiyi nasazlıqlar.
 - **Optimallaşdırma (YENİ, 7 dekabr):** Simulyator · Metodika · Təkrarlanmanın qarşısı. Bax §7.
 - **Avadanlıq, Data, Ayarlar** (tarif, COP, CO₂).
+- **Rus dili (7 dekabr):** yeni bölmələr X(en, az) ilə yazıldığı üçün RU-da ingiliscə görünürdü. `dashboard/build/patch_ru.py` + `dashboard/i18n/ru.json` (~700 cüt) RU rejimində ekrana düşən hər mətni lüğətlə tərcümə edir (MutationObserver). Bütün səhifələr yoxlanıb. Qalan ingiliscə: nasazlıq bazasının uzun sahələri (ind, proof, impact, lim — iş tapşırığının açılan bölmələrində). Faylın öz sütun adları (Azərbaycanca) data olduğu üçün tərcümə olunmur. Yeni mətn əlavə edəndə ru.json-a da əlavə et.
 - **Zonalar (Xəritə · Növbətçi zona · Qaydalar) — ARXİVDƏ (7 dekabr, Hüseynin qərarı).** Menyudan `dashboard/build/patch_nozones.py` ilə çıxarılıb, kod saxlanılır. Hüseyn özü deməyincə dashboarda geri qaytarma.
 - **Köməkçi chat:** oflayn, intent əsaslıdır. Qəbz ID-si, "niyə", etibarlılıq, "neçə", CUSUM və "ən böyük israf" suallarını tanıyır. NFC normallaşdırması tətbiq olunub, çünki əvvəl ö/ü hərfləri xarab olurdu.
 
