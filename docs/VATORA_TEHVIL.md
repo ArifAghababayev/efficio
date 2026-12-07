@@ -328,3 +328,80 @@ Komanda lideri dashboardu başa düşmək istəsə, onu bu sıra ilə gəzdir:
 4. Optimallaşdırma.
 
 Hər addımda nəyin göstərildiyini sadə dillə izah et.
+
+---
+
+## 11. Sənəd yazıldıqdan sonra (7 dekabr, axşam) verilən suallar və cavablar
+
+### 11.1 "İsrafın hansı avadanlıqdan gəldiyini haradan bilirsən?"
+
+Dəqiq bilmirik. Binada bir əsas sayğac var və o, yalnız binanın ümumi istehlakını ölçür. Vatora israfın mənbəyini birbaşa ölçmür, izlərdən çıxarır. İstifadə olunan izlər bunlardır:
+
+- **Günün hissəsi:** gecə, iş saatı və ya həftəsonu.
+- **Temperaturla əlaqə:**
+  - artıq istidə böyüyürsə, səbəb çillerdir;
+  - soyuqda böyüyürsə, qızdırıcılar və ya qazanxana nasoslarıdır;
+  - temperaturdan asılı deyilsə, işıq, ventilyator və ya serverdir.
+- **Artığın gücü:** avadanlıq faylındakı illik payların saatlara bölünməsi ilə müqayisə olunur.
+- **Forma:**
+  - 24 saat düz artıq server kondisionerinə işarədir;
+  - hər həftəsonu təkrarlanan artıq BMS qrafikinin səhv qurulduğunu göstərir;
+  - tədricən böyüyən artıq avadanlığın köhnəldiyini göstərir.
+
+Bu izlər nasazlıq bazasındakı 26 nasazlığın şərtləri ilə tutuşdurulur və hər nasazlıq üçün bal və ehtimal hesablanır. Ən yaxşı bal 0,55-dən aşağıdırsa, cavab "bilinmir" olur.
+
+Jüriyə belə demək lazımdır: "Sayğac israfın nə vaxt olduğunu və nə qədər olduğunu deyir. İzlər onun kimə aid olduğunu göstərir. Sıxac ampermetri ilə ölçmə isə bunu təsdiqləyir." Bu təsdiq iş tapşırığındakı "Təsdiq üçün ölçün" sətridir. Vatora Düyünü də elə bu ölçməni avtomatlaşdırmaq üçündür.
+
+Təklif (hələ qurulmayıb): iş tapşırığına "Diaqnoz ehtimaldır, təsdiq ölçmə ilə olur" sətrini əlavə etmək.
+
+### 11.2 "İcmalda itki 12 min AZN-dir, Optimallaşdırmada isə niyə 3 qatıdır?"
+
+Bu iki rəqəm bir-birinə zidd deyil, çünki fərqli şeyləri ölçür.
+
+| Hissə | Nə ölçür | AZN/il |
+|---|---|---|
+| D — israfın dayandırılması | Artıq işləmə; ölçülüb, faktdır | 11 896 |
+| A–C — modernləşdirmə | Normal işin daha səmərəli edilməsi; simulyasiya, aralığı var | 18 386 |
+| Cəmi | | 30 282 (≈ 2,5 qat) |
+
+A–C-nin 13 749 AZN-i AHU ventilyatorlarına qoyulan VFD-dən gəlir. Bunun səbəbi AHU qrupunun özünün böyük olmasıdır: ildə 261 898 kVt·saat. Bugünkü vəziyyətdə ventilyator damperlə boğulur və yarım hava sərfində də gücün təxminən 70%-ni çəkir. VFD ilə eyni hava sərfi təxminən 30% güc tələb edir.
+
+Slayd üçün cümlə: "12 min AZN artıq yandırılan puldur. 18 min AZN isə modernləşdirmə potensialıdır."
+
+### 11.3 Komandanın "Idea_1.pdf" ideyası — xərc və qənaət
+
+**İdeyanın məzmunu:** serverxanada Lokal Edge Server qurulur. Otaqlara, dəhlizlərə və reception-a kombinə tavan sensorları qoyulur (mmWave + CO₂ + T + rütubət + Lux). Hündür zallarda ToF qapı sayğacı və 1,5 m hündürlükdə divar sensoru olur. Sanitar qovşaqlarda və mətbəxdə PIR + rütubət sensoru, binanın fasadında isə xarici hava sensoru yerləşdirilir.
+
+Şitlərə CT + NILM qoyulur: gizli qızdırıcını cos φ ≈ 1 əlamətindən tanıyır. DIN-reykaya kontaktorlar quraşdırılır. AHU-ya rekuperator, bypass və VFD əlavə olunur, kanallara VAV damper qoyulur. BACnet/Modbus gateway, Energy Dashboard və saat 19:00-da gün sonu hesabatı da layihəyə daxildir.
+
+İdarəetmə ssenarisi belədir:
+- Boş zonada 15 dəqiqəlik geri sayım başlayır, sonra yük avtomatik kəsilir.
+- Adam qayıdanda sistem 1 saniyəyə bərpa olunur.
+- Temperatur nöqtələri: qışda 21–22 °C, yayda 23–24 °C; boş otaqda 19–20 °C (setback).
+- İdeyanın öz iddiası: qənaət 15–30%.
+
+**Təxmini xərc.** Bunlar təchizatçı təklifi deyil, bazar səviyyəsinə görə kobud təxminlərdir. Hesab ~760 zona üzrə aparılıb (12 × 55 otaq, üstəgəl dəhliz və zallar).
+
+| Hissə | Cəmi, AZN | 1 otaq, AZN | 1 mərtəbə, AZN |
+|---|---|---|---|
+| Sensorlar (~760 ədəd) | 190 000 – 390 000 | 290 – 590 | 15 800 – 32 500 |
+| NILM + kontaktorlar | 50 000 – 100 000 | 75 – 150 | 4 200 – 8 300 |
+| Mərkəzi avadanlıq (AHU VFD 15–25k, nasos VFD 5–8k, rekuperator 50–150k, server/gateway 15–30k) | 85 000 – 213 000 | 130 – 325 | 7 100 – 17 800 |
+| Quraşdırma və sazlama (~30%) | 100 000 – 210 000 | 150 – 320 | 8 300 – 17 500 |
+| **Cəmi xərc** | **~425 000 – 910 000** | **~645 – 1 385** | **~35 400 – 76 100** |
+| İllik qənaət (15–30% × tarif 12,5 qəpik) | 22 000 – 45 000 | 33 – 68 | 1 830 – 3 750 |
+| Geri ödəmə | ~10 – 40 il | ~10 – 40 il | ~10 – 40 il |
+
+**Zəif yer:** geri ödəmə müddəti uzundur. Səbəbləri iki dənədir: elektrik tarifi aşağıdır və xərcin böyük hissəsini hər otağa qoyulan sensorlar aparır. Qənaətin çox hissəsi isə otaqlardan deyil, mərkəzi AHU və nasoslardan gəlir. Bu nəticə bizim simulyasiyamızla da üst-üstə düşür: 30 282 AZN/il, yəni yuxarıdakı aralığın ortası.
+
+**Tövsiyə olunan yol: mərhələli tətbiq**
+
+| Mərhələ | Nə edilir | Xərc, AZN | Qənaət, AZN/il | Geri ödəmə |
+|---|---|---|---|---|
+| 1 | AHU və nasoslara VFD, BMS qrafik qaydaları, Vatora, əsas şitlərdə NILM | 60 000 – 100 000 | 25 000 – 30 000 | ~2–4 il |
+| 2 | Sensorlar yalnız dəyişkən zonalara: zallar, reception, dəhliz, iclas otaqları (~60–80 ədəd) | 30 000 – 50 000 | 3 000 – 6 000 | ~6–10 il |
+| 3 | Hər otağa sensor və rekuperator — yalnız 1-ci və 2-ci mərhələlər nəticəni sübut edəndən sonra | böyük | əlavə | uzun |
+
+1-ci mərhələ Vatora-nın Optimallaşdırma səhifəsində artıq hesablanıb. Real rəqəm üçün VFD və sensor təchizatçılarından 2–3 qiymət təklifi almaq lazımdır.
+
+**Növbəti iş:** bu cədvəlləri sadələşdirib slayda çevirmək.
