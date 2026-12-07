@@ -160,7 +160,8 @@ Dashboard baza HTML-dən və patch-lardan yığılır: `bash dashboard/build/bui
   - **"İş tapşırığı"** düyməsi var. Qayda əsasında, LLM-siz, internetsiz işləyir. Göstərdikləri: kimə, harada/nə vaxt, sayğac nə göstərir, ən ehtimallı səbəb, kök səbəb, əvvəl nəyi yoxlamaq, nəyi ölçmək, həll, qənaət, bağlanma şərti. Çap etmək olar.
   - Açılan bölmələr: "Niyə bu səbəb?", "Hər səbəb hansı dəyərlərdən asılıdır" (şərt, çəki, ✓/✗), nasazlıq bazası və mənbələr, etibarlılıq, sayğacın görmədiyi nasazlıqlar.
 - **Optimallaşdırma (YENİ, 7 dekabr):** Simulyator · Metodika · Təkrarlanmanın qarşısı. Bax §7.
-- **Avadanlıq, Zonalar/Qaydalar, Data, Ayarlar** (tarif, COP, CO₂).
+- **Avadanlıq, Data, Ayarlar** (tarif, COP, CO₂).
+- **Zonalar (Xəritə · Növbətçi zona · Qaydalar) — ARXİVDƏ (7 dekabr, Hüseynin qərarı).** Menyudan `dashboard/build/patch_nozones.py` ilə çıxarılıb, kod saxlanılır. Hüseyn özü deməyincə dashboarda geri qaytarma.
 - **Köməkçi chat:** oflayn, intent əsaslıdır. Qəbz ID-si, "niyə", etibarlılıq, "neçə", CUSUM və "ən böyük israf" suallarını tanıyır. NFC normallaşdırması tətbiq olunub, çünki əvvəl ö/ü hərfləri xarab olurdu.
 
 **Nasazlıq bazası (`fault_db.js`):**
@@ -173,6 +174,7 @@ Dashboard baza HTML-dən və patch-lardan yığılır: `bash dashboard/build/bui
   - ən yaxşı bal < 0,55 olarsa, nəticə "bilinmir" olur.
 
 **Çıxarılan bölmələr (Hüseynin qərarı ilə; geri qaytarma):**
+- **Zonalar:** arxivdədir (7 dekabr). Geri qaytarmaq üçün `build.sh`-dən `patch_nozones`-u silmək kifayətdir, amma yalnız Hüseyn icazə verərsə.
 - **Diaqnoz səhifəsi:** məzmunu iş tapşırığına köçürüldü.
 - **Proqnoz/Simulyasiya səhifəsi:** 6 ay öyrənib 6 ay proqnoz verirdi. Hüseyn onu qarışıq və utandırıcı tapdı. Kodu saxlanılıb (`engine/js/simulate.js`, `docs/SIMULATION.md`), amma build-ə daxil deyil.
 
