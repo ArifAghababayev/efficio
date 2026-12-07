@@ -1,5 +1,10 @@
 # Dəyişikliklər (30 noyabr → 6 dekabr 2026)
 
+## 2026-12-07 — Optimallaşdırma simulyatoru
+- Yeni səhifə: Optimallaşdırma (Simulyator · Metodika · Təkrarlanmanın qarşısı) — mentorun 2-ci mərhələ tapşırığı.
+- A çiller nasosları VFD, B AHU VFD + CO₂ DCV, C işıq sensorları, D Vatora paneli; saat-saat iki rejim, kVt·saat, AZN, CO₂, aralıq.
+- engine/js/optimize.js = engine/python/optimize.py; tests/optimize/parity.py (paritet OK). Sənəd: docs/OPTIMIZATION.md.
+
 ## 6 dekabr 2026 — Etibarlılıq, İş tapşırığı, Vatora Düyünü
 
 - **Etibarlılıq** (`engine/js/reliability.js`): siqnal/σ, nisbi böyüklük, gün sayı, təmizləmədə sabitlik, əkiz dəstəyi, həcm → 10 bal; ekstrapolyasiya + qeyri-sabitlik + qısa/kiçik → aşağı. Silva və sintetikdə: 30 real tapıntıdan 29 yüksək, 1 orta; 3 yalançıdan 2 aşağı, 1 yüksək. Qəbz kartlarında və Kumbarada.

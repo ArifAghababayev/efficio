@@ -67,13 +67,14 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px}
 <main id="main"></main>
 <footer>Hər yeni fikir və tapşırıqdan sonra yenilənir · Efficio</footer>
 <script>
-const UPDATED = "7 dekabr 2026, 00:20";
+const UPDATED = "7 dekabr 2026, 21:30";
 const ST = { ok: ["Edildi", "s-ok", "var(--ok)"], wait: ["Qərar gözləyir", "s-wait", "var(--wait)"], todo: ["Başlanmayıb", "s-todo", "var(--todo)"],
   urgent: ["Ən təcili", "s-urgent", "var(--q)"], idea: ["Fikir", "s-idea", "var(--idea)"], q: ["Açıq sual", "s-q", "var(--q)"], rule: ["Qayda", "s-todo", "var(--todo)"] };
 const L = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
 const GROUPS = [
  { id: "done", title: "Edilənlər", st: "ok", items: [
+  [68, "Optimallaşdırma simulyatoru (mentorun 2-ci mərhələsi)", "Yeni səhifə: Simulyator · Metodika · Təkrarlanmanın qarşısı. A çiller nasoslarına VFD 29 464 kVt·saat (3 683 AZN), B AHU VFD + CO₂ DCV 109 989 (13 749 AZN), C işıq sensorları 7 634 (954 AZN), D Vatora paneli ölçülən israf 95 164 (11 896 AZN). Cəmi 242 253 kVt·saat = 30 282 AZN/il, binanın 20,2%-i. Saat-saat iki rejim, fərziyyə sürgüləri, aralıq, mənbələr; Python = brauzer (paritet testi).", "Hüseyn"],
   [19, "Etibarlılıq göstəricisi", "Hər qəbzdə: yüksək / orta / aşağı (10 bal, 6 dəlil: siqnal/σ, nisbi böyüklük, gün sayı, sabitlik, əkiz dəstəyi, həcm). Silva + sintetik: real tapıntıların 29/30-u yüksək; 3 yalançıdan 2-si aşağı. Hədlər öz datamızla yoxlanılıb.", "Hüseyn"],
   [67, "İş tapşırığı (№54-ün izah hissəsi)", "Qəbz kartında və Kumbarada \"İş tapşırığı\": kimə, harada/nə vaxt, sayğac nə göstərir, ən ehtimallı səbəb + alternativlər, əvvəl nəyi yoxlamaq, nəyi ölçmək, həll, qənaət, bağlanma şərti, imza; çap olunur. LLM əvəzinə qaydadan yaranır — internetsiz işləyir.", "Hüseyn"],
   [66, "Vatora Düyünü — proqram tərəfi", "ESP32 proşivkası (3 cərəyan sıxacı, temperatur, PIR, rele, istəyə görə ΔP və vibrasiya), cihazda işləyən qaydalar (15 dəq histerezis, ağ siyahı, əlaqə itəndə qızdırıcı sönür), JSON formatı, kompüterdə 9 testi keçir. Aparat yığılmayıb, proşivka cihazda yoxlanmayıb; Vatora tərəfində qəbul nöqtəsi hələ yoxdur. docs/VATORA_DUYUNU.md", "Hüseyn"],
@@ -192,6 +193,7 @@ const SRC = [
 ];
 
 const LOG = [
+ ["07.12", "Mentorun rəyi: növbəti mərhələdə israfın qarşısını almaq; çiller/VRF + AHU/VAV (54,4%) üzrə VFD, CO₂ DCV, işıq sensorları, Energy Dashboard; ən azı biri üzrə işlək simulyasiya prototipi, kVt·saat və AZN. Hamısı quruldu (№68)."],
  ["07.12", "Silva: \"bütün gün\" tapıntısı (server kondisioneri) indi həftəsonu günlərini də özündə saxlayır — ayrıca N-10 sətri yoxdur, dəqiqlik +0%; qrafikdə üst-üstə düşən dövr adları iki sətrə paylandı; cədvəldə \"all\" əvəzinə \"bütün gün\"."],
  ["06.12", "İş tapşırığı: \"Hər səbəb hansı dəyərlərdən asılıdır\" — ilk 3 səbəbin hər şərti (çəki, qəbzin dəyəri, ✓/✗), bal = uyğun çəki ÷ ümumi çəki, ehtimalın necə alındığı; bazadakı 16 nasazlığın hamısının balı."],
  ["06.12", "Diaqnoz səhifəsi menyudan çıxarıldı (Hüseynin təklifi). Onun məzmunu iş tapşırığına keçdi: kök səbəb sətri (məs. W-05 = W-04 ilə eyni nasazlıq) və açılan bölmələr — imza və alternativlər, nasazlıq bazası və mənbələr, etibarlılıq, sayğacın görmədiyi nasazlıqlar."],
