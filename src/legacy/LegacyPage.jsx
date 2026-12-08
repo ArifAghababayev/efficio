@@ -4,19 +4,60 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useApp } from "../store.jsx";
 import { go } from "../ui.jsx";
-import { S, setRender, installSlider, RU_I18N, pFlow, pOptimize, pClean, pSchedule } from "./vatora_pages.js";
+import { S, setRender, installSlider, RU_I18N, pFlow, pOptimize, pClean, pSchedule, pReceipts } from "./vatora_pages.js";
+import { solutionsHtml, workOrderMeasuresHtml } from "./receiptSolutions.js";
 import "./vatora.css";
+import "./extra.css";
 
-const FN = { flow: pFlow, optimize: pOptimize, clean: pClean, schedule: pSchedule };
+const FN = { flow: pFlow, optimize: pOptimize, clean: pClean, schedule: pSchedule, receipts: pReceipts };
 /* pSchedule is his Avadanlıq › Qrafiklər tab: his code knows it as page "equipment", sub 2 */
 const HIS = (page, sub) => (page === "schedule" ? ["equipment", 2] : [page, sub]);
+
+/* our additions on top of his page, after every draw */
+function decorate(page, P, app) {
+  if (page !== "receipts") return;
+  const opts = { lang: app.lang, tariff: app.cfg.tariff, costs: app.costs, plan: app.plan, nf: app.fmt.nf };
+  P.querySelectorAll(".receipt[id^='r-']").forEach((card) => {
+    const f = S.R.findings.find((x) => "r-" + x.id === card.id);
+    const foot = card.querySelector(".foot");
+    if (!f || !foot || card.querySelector(".rsol")) return;
+    foot.insertAdjacentHTML("beforebegin", solutionsHtml(f, opts));
+  });
+  P.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => app.togglePlan(b.dataset.plan)));
+}
 
 export default function LegacyPage({ page, sub = 0 }) {
   const app = useApp();
   const ref = useRef(null);
   const lastR = useRef(null);
+  const appRef = useRef(app);
+  appRef.current = app;
 
   useEffect(() => { installSlider(); }, []);
+
+  /* his work order opens as a window on <body>: give it our styles and add the measures table */
+  useEffect(() => {
+    const mo = new MutationObserver(() => {
+      const wo = document.getElementById("wo");
+      if (wo && wo.parentElement === document.body) {
+        const host = document.createElement("div");
+        host.id = "wo-host";
+        host.className = "vx";
+        document.body.appendChild(host);
+        host.appendChild(wo);
+        const id = (wo.querySelector(".wo-k")?.textContent.match(/WO-(\S+)/) || [])[1];
+        const f = S.R && S.R.findings.find((x) => x.id === id);
+        const sig = wo.querySelector(".wo-sig");
+        const a = appRef.current;
+        if (f && sig) sig.insertAdjacentHTML("beforebegin", workOrderMeasuresHtml(f, { lang: a.lang, tariff: a.cfg.tariff, costs: a.costs, nf: a.fmt.nf }));
+        if (a.lang === "ru") RU_I18N.walk(host);
+      }
+      const host = document.getElementById("wo-host");
+      if (host && !host.firstElementChild) host.remove();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { mo.disconnect(); document.getElementById("wo-host")?.remove(); };
+  }, []);
 
   useLayoutEffect(() => {
     const d = app.data;
@@ -25,11 +66,12 @@ export default function LegacyPage({ page, sub = 0 }) {
     if (lastR.current !== d.R && d.R !== S.R) { S.cmpR = null; S.clOpen = null; S.clUnit = null; S.simBack = null; }
     Object.assign(S, {
       R: d.R, raw: d.raw, det: d.det, map: d.map, sheets: d.sheets, isDemo: d.isDemo, srcName: d.srcName,
-      cfg: { ...app.cfg }, lang: app.lang,
+      cfg: { ...app.cfg }, lang: app.lang, status: { ...app.status },
     });
     [S.page, S.sub] = HIS(page, sub);
     lastR.current = d.R;
     const myPage = S.page, mySub = S.sub;
+    let statusJson = JSON.stringify(S.status);
 
     const draw = () => {
       const P = ref.current;
@@ -37,16 +79,19 @@ export default function LegacyPage({ page, sub = 0 }) {
       /* his code may navigate (S.page / S.sub) — hand that to our router */
       if (S.page !== myPage || S.sub !== mySub) { go(`/app/${S.page}/${S.sub}`); return; }
       P.innerHTML = "";
-      try { FN[page](P); }
+      try { FN[page](P); decorate(page, P, appRef.current); }
       catch (e) { console.error(e); P.innerHTML = `<div class="card" style="padding:20px">Page error: ${String(e.message || e)}</div>`; }
       RU_I18N.observe(S.lang === "ru" ? P : null);
       /* his Təmizləmə test swaps in an analysis of deliberately dirtied data: show it across the site */
-      if (S.R !== app.data.R) { lastR.current = S.R; app.replaceR(S.R, S.raw); }
+      if (S.R !== appRef.current.data.R) { lastR.current = S.R; appRef.current.replaceR(S.R, S.raw); }
+      /* he opened/closed a receipt: keep our menu badge and overview in step */
+      const sj = JSON.stringify(S.status);
+      if (sj !== statusJson) { statusJson = sj; appRef.current.replaceStatus({ ...S.status }); }
     };
     setRender(draw);
     draw();
     return () => { RU_I18N.observe(null); };
-  }, [page, sub, app.data, app.lang, app.cfg]);
+  }, [page, sub, app.data, app.lang, app.cfg, app.plan, app.costs, app.status]);
 
   return <div ref={ref} className="vx" />;
 }

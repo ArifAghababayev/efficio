@@ -319,3 +319,4 @@
 @media (max-width:1100px){.vx .op-ms{grid-template-columns:repeat(2,minmax(0,1fr))}.vx .op-hero{grid-template-columns:1fr}.vx .op-loop{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .vx{--disp:var(--font-display);--ui:var(--font-sans);--mono:var(--font-mono);font-family:var(--ui);color:var(--ink);font-size:14px}
+body.wo-printing>*:not(#wo-host){display:none!important}body.wo-printing #wo-host #wo{position:static;background:none;padding:0}body.wo-printing #wo-host .wo{box-shadow:none;max-width:none}

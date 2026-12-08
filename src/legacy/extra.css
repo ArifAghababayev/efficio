@@ -1,0 +1,17 @@
+/* Our additions inside the teammate's pages (hand-written; vatora.css is generated). */
+.vx .rsol { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: #F4F8F6; border: 1px solid #D6E6DD; }
+.vx .rsol-h { font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ok, #1E7A4F); margin-bottom: 8px; }
+.vx .rsol-k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: #5B6670; margin-bottom: 4px; }
+.vx .rsol-top { font-size: 13.5px; line-height: 1.5; }
+.vx .rsol-top > div { margin-top: 2px; }
+.vx .rsol-alt { font-size: 12.5px; margin-top: 4px; line-height: 1.45; }
+.vx .rsol-m { padding: 8px 0; border-top: 1px dashed #D6E6DD; }
+.vx .rsol-m:first-of-type { border-top: 0; }
+.vx .rsol-mh { display: flex; align-items: center; gap: 10px; justify-content: space-between; font-size: 13px; }
+.vx .rsol-mh .btn { flex-shrink: 0; }
+.vx .rsol-mt { font-size: 12.5px; color: #4A5866; margin-top: 2px; line-height: 1.45; }
+.vx .rsol-ms { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #4A5866; margin-top: 4px; }
+.vx .rsol-more > summary { cursor: pointer; font-size: 12.5px; color: var(--petrol, #0B3B4F); margin-top: 6px; }
+.vx .rsol-n { margin-top: 8px; }
+.vx .rsol-wo { margin-top: 12px; }
+.vx .rsol-wo table { margin-top: 6px; }

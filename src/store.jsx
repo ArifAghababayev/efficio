@@ -107,6 +107,8 @@ export function AppProvider({ children }) {
     });
   }, [data]);
 
+  /* the teammate's receipt page edits statuses itself; this keeps our state in step */
+  const replaceStatus = useCallback((next) => { setStatus(next); LS.set("status", next); }, []);
   const toggleStatus = useCallback((f) => {
     setStatus((s) => { const k = f.id + f.start; const next = { ...s, [k]: s[k] === "closed" ? "open" : "closed" }; LS.set("status", next); return next; });
   }, []);
@@ -123,9 +125,9 @@ export function AppProvider({ children }) {
     const t = I18N[lang], s = SOL[lang], fmt = makeFmt(lang);
     const isOpen = (f) => status[f.id + f.start] !== "closed";
     const exports = () => createExports({ lang, cfg, status, plan, costs, R: data.R, isDemo: data.isDemo });
-    return { lang, setLang, t, s, fmt, cfg, setCfg, status, isOpen, toggleStatus, plan, togglePlan, costs, setCost,
+    return { lang, setLang, t, s, fmt, cfg, setCfg, status, isOpen, toggleStatus, replaceStatus, plan, togglePlan, costs, setCost,
       session, signIn, signOut, data, R: data?.R, loadDemo, ingest, replaceR, exports, ml, runML, runMLSample, checkML };
-  }, [lang, setLang, cfg, setCfg, status, toggleStatus, plan, togglePlan, costs, setCost, session, signIn, signOut, data, loadDemo, ingest, replaceR, ml, runML, runMLSample, checkML]);
+  }, [lang, setLang, cfg, setCfg, status, toggleStatus, replaceStatus, plan, togglePlan, costs, setCost, session, signIn, signOut, data, loadDemo, ingest, replaceR, ml, runML, runMLSample, checkML]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
