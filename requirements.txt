@@ -1,11 +1,10 @@
 # Python packages for the Vercel API function (api/index.py -> ml/api.py).
-# Slim on purpose: CPU-only XGBoost and no dashboard packages, to stay well under Vercel's 500 MB limit.
+# Slim on purpose: CPU-only XGBoost, no scikit-learn/SciPy/shap (the engine has its own robust fit and uses
+# XGBoost's built-in TreeSHAP), no dashboard packages. About 190 MB of Vercel's 500 MB limit.
 # For running things locally use ml/requirements.txt instead.
 fastapi==0.118.0
 python-multipart==0.0.20
 numpy==2.3.5
 pandas==2.3.3
-scikit-learn==1.7.2
 xgboost-cpu==3.0.5
-shap==0.54.1
 openpyxl==3.1.5

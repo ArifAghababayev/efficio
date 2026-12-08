@@ -26,10 +26,40 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import HuberRegressor
 from xgboost import XGBRegressor
 
 import config as C
+
+
+class HuberRegressor:
+    """Robust linear fit (Huber loss, ε = 1.35, with intercept), solved by iteratively reweighted least squares.
+    Replaces scikit-learn's HuberRegressor so the server needs neither scikit-learn nor SciPy (~190 MB)."""
+
+    def __init__(self, epsilon: float = 1.35, max_iter: int = 100):
+        self.epsilon, self.max_iter = epsilon, max_iter
+
+    def fit(self, X, y):
+        X = np.asarray(X, float).reshape(len(y), -1)
+        y = np.asarray(y, float)
+        A = np.c_[np.ones(len(y)), X]
+        beta = np.linalg.lstsq(A, y, rcond=None)[0]
+        for _ in range(self.max_iter):
+            r = y - A @ beta
+            scale = 1.4826 * np.median(np.abs(r - np.median(r))) or (np.std(r) + 1e-12)
+            u = np.abs(r) / (scale * self.epsilon)
+            w = np.where(u <= 1, 1.0, 1.0 / np.maximum(u, 1e-12))
+            sw = np.sqrt(w)
+            new = np.linalg.lstsq(A * sw[:, None], y * sw, rcond=None)[0]
+            if np.allclose(new, beta, rtol=1e-8, atol=1e-10):
+                beta = new
+                break
+            beta = new
+        self.intercept_, self.coef_ = beta[0], beta[1:]
+        return self
+
+    def predict(self, X):
+        X = np.asarray(X, float).reshape(-1, len(self.coef_))
+        return self.intercept_ + X @ self.coef_
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -523,11 +553,9 @@ def classify(ev: dict, df: pd.DataFrame, gas_resid: np.ndarray | None, gas_sigma
 
 def shap_drivers(model: XGBRegressor, X: pd.DataFrame, findings: list[dict], top: int = 3) -> None:
     """Explain each event with SHAP on a model of the RESIDUAL (what drives the excess, not normal use)."""
-    try:
-        import shap
-    except ImportError:
-        return
-    sv = shap.TreeExplainer(model).shap_values(X)
+    # XGBoost's built-in TreeSHAP: the same values as shap.TreeExplainer, without the shap/scikit-learn packages
+    import xgboost as xgb
+    sv = model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True)[:, :-1]   # last column = bias
     names = {"hour": "hour of day", "is_workday": "workday", "temp": "outdoor temperature", "cooling_dh": "cooling demand",
              "heating_dh": "heating demand", "temp_72h": "3-day temperature", "occupancy": "people inside"}
     for f in findings:
