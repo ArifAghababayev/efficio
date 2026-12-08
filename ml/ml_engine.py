@@ -26,9 +26,34 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from xgboost import XGBRegressor
+import xgboost as xgb
 
 import config as C
+
+
+class XGBRegressor:
+    """The few parts of xgboost.XGBRegressor this engine uses, on XGBoost's own training API.
+    xgboost.XGBRegressor itself needs scikit-learn installed; this does not (smaller server)."""
+
+    def __init__(self, n_estimators=100, max_depth=6, learning_rate=0.3, subsample=1.0, colsample_bytree=1.0,
+                 min_child_weight=1, random_state=0, n_jobs=None):
+        self.rounds = n_estimators
+        self.params = {"objective": "reg:squarederror", "tree_method": "hist", "max_depth": max_depth,
+                       "eta": learning_rate, "subsample": subsample, "colsample_bytree": colsample_bytree,
+                       "min_child_weight": min_child_weight, "seed": random_state}
+        if n_jobs:
+            self.params["nthread"] = n_jobs
+        self.booster = None
+
+    def fit(self, X, y):
+        self.booster = xgb.train(self.params, xgb.DMatrix(X, label=np.asarray(y, float)), num_boost_round=self.rounds)
+        return self
+
+    def predict(self, X):
+        return self.booster.predict(xgb.DMatrix(X))
+
+    def get_booster(self):
+        return self.booster
 
 
 class HuberRegressor:
@@ -554,7 +579,6 @@ def classify(ev: dict, df: pd.DataFrame, gas_resid: np.ndarray | None, gas_sigma
 def shap_drivers(model: XGBRegressor, X: pd.DataFrame, findings: list[dict], top: int = 3) -> None:
     """Explain each event with SHAP on a model of the RESIDUAL (what drives the excess, not normal use)."""
     # XGBoost's built-in TreeSHAP: the same values as shap.TreeExplainer, without the shap/scikit-learn packages
-    import xgboost as xgb
     sv = model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True)[:, :-1]   # last column = bias
     names = {"hour": "hour of day", "is_workday": "workday", "temp": "outdoor temperature", "cooling_dh": "cooling demand",
              "heating_dh": "heating demand", "temp_72h": "3-day temperature", "occupancy": "people inside"}
