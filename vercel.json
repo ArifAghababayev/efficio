@@ -6,7 +6,8 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 120,
-      "includeFiles": "ml/{*.py,tuned.json}"
+      "includeFiles": "ml/{*.py,tuned.json}",
+      "excludeFiles": "{node_modules/**,docs/**,src/**,public/**,tools/**,.github/**,ml/data/**,ml/labels/**,ml/train_data/**,ml/.venv/**,**/*.md,**/__pycache__/**}"
     }
   },
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
