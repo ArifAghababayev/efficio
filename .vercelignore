@@ -1,0 +1,8 @@
+node_modules
+docs
+ml/.venv
+ml/data
+ml/train_data
+ml/labels
+tools
+*.zip

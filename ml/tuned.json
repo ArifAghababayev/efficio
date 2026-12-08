@@ -1,0 +1,17 @@
+{
+  "params": {
+    "z_min": 3.5,
+    "rel_min": 0.08,
+    "min_hours": 2,
+    "max_gap_h": 2,
+    "weekend_k": 0.5,
+    "merge_gap_h": 72,
+    "unexplained_min_z": 0,
+    "min_kwh": 0
+  },
+  "score": 99.41,
+  "synthetic": 99.41,
+  "labels": null,
+  "labels_used": 0,
+  "updated": "2026-12-07 21:29 UTC"
+}

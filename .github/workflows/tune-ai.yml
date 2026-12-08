@@ -1,0 +1,59 @@
+# Re-tunes the AI's detection settings from the team's feedback.
+#   push to main with new files in ml/labels/ (or engine changes)  -> search, commit ml/tuned.json if better
+#   pull request                                                  -> check: fail if the change makes the AI less precise
+#   "Run workflow" button on the Actions tab                      -> search on demand
+name: Tune AI
+
+on:
+  push:
+    branches: [main]
+    paths: ["ml/labels/**", "ml/train_data/**", "ml/ml_engine.py", "ml/tune.py", "ml/generate_data.py"]
+  pull_request:
+    paths: ["ml/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tune-ai
+  cancel-in-progress: false
+
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ml/requirements-train.txt
+
+      - run: pip install -r requirements-train.txt
+
+      - name: Check (pull request)
+        if: github.event_name == 'pull_request'
+        run: python tune.py --check --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Search and save better settings
+        if: github.event_name != 'pull_request'
+        run: python tune.py --search --write --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit ml/tuned.json
+        if: github.event_name != 'pull_request'
+        run: |
+          if git diff --quiet -- tuned.json && git ls-files --error-unmatch tuned.json >/dev/null 2>&1; then
+            echo "Settings unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tuned.json
+          git commit -m "AI: tuned settings ($(python -c 'import json;print(json.load(open("tuned.json"))["score"])') / 100)"
+          git push
