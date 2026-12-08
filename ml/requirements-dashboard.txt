@@ -1,0 +1,5 @@
+# Extra packages for the Streamlit dashboard (streamlit run app.py) and generate_data.py --plot.
+# Install both lists: pip install -r requirements.txt -r requirements-dashboard.txt
+matplotlib==3.10.7
+plotly==6.3.1
+streamlit==1.50.0

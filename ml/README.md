@@ -25,7 +25,7 @@ efficio/                      React dashboard (unchanged)
 cd efficio/ml
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dashboard.txt
 ```
 
 ## Run it (3 commands)

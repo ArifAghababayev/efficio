@@ -1,0 +1,5 @@
+.venv
+data
+train_data
+labels
+__pycache__

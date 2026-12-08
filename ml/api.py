@@ -32,11 +32,11 @@ HOURLY_LIMIT = 24 * 62        # send hour-by-hour series for up to ~2 months, da
 
 app = FastAPI(title="Efficio ML API", version="1.1")
 
-# The website runs on localhost:5173 (npm run dev) or 4173 (npm run preview), or from GitHub Pages.
+# The website runs on localhost:5173 (npm run dev) or 4173 (npm run preview), on Vercel (*.vercel.app) or GitHub Pages.
 # Add more origins with EFFICIO_ORIGINS="https://a.example,https://b.example".
 origins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"]
 origins += [o.strip() for o in os.getenv("EFFICIO_ORIGINS", "").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_origin_regex=r"https://[a-z0-9-]+\.github\.io",
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_origin_regex=r"https://([a-z0-9-]+\.github\.io|[a-z0-9-]+\.vercel\.app)",
                    allow_methods=["GET", "POST"], allow_headers=["*"])
 
 

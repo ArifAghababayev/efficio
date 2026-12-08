@@ -4,16 +4,21 @@ Efficio finds energy waste in a building's hourly meter data and turns it into a
 
 Built for the **Energy & AI Hackathon** (BHOS, 11 December 2026, "Söndür, Qazan!").
 
-## Deploy on Vercel (website + AI on one address)
+## Deploy on Vercel (two projects from the same repository)
 
-Everything is configured in `vercel.json`, `api/index.py` (the AI server), `requirements.txt`
-(slim: CPU-only XGBoost, ~285 MB of the 500 MB limit) and `.python-version`.
+Vercel puts a Python app and everything next to it into one function, so the website and the AI server
+are two Vercel projects:
 
-1. Push this folder to GitHub (the folder's contents are the repository root: `package.json`, `vercel.json`, `.github/`).
-2. vercel.com → **Add New → Project** → import the repository → **Deploy** (settings come from `vercel.json`).
-3. Check: `https://<your-project>.vercel.app/api/health` shows `{"ok":true,...}`.
+| Project | Root Directory | What it is |
+|---|---|---|
+| `efficio` | `./` (repository root) | the website (`vercel.json`: Vite, `npm run build`, output `docs`) |
+| `efficio-api` | `ml` | the AI server: `ml/api.py`, set in `ml/pyproject.toml` (`[tool.vercel] entrypoint = "api:app"`) |
 
-Every push to GitHub redeploys. On Vercel the AI tab sends uploaded files to the server (the page says so);
+1. vercel.com → **Add New → Project** → same repository → **Root Directory: `ml`** → Deploy.
+   Check `https://<efficio-api>.vercel.app/api/health` → `{"ok":true,...}`.
+2. Website project → **Settings → Environment Variables** → `VITE_ML_API` = `https://<efficio-api>.vercel.app` → **Redeploy**.
+
+Every push redeploys both. On Vercel the AI tab sends uploaded files to the AI server (the page says so);
 all other sections still analyse data only in the browser.
 
 ## Train the AI with team feedback
