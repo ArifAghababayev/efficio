@@ -55,9 +55,7 @@ export default function Shell({ page, sub }) {
           </div>
           {R && <div className="ml-auto flex flex-wrap items-center gap-2.5"><StatusLight state={st} label={stLabel} hint={LIGHT_HINT(lang, st, R.findings.filter(isOpen).length)} href="#/app/receipts/0" /></div>}
         </header>
-        {page === "idea" ? (
-          <p className="display mt-3 text-[clamp(18px,1.8vw,24px)] italic text-petrol">{TAGLINE[lang] || TAGLINE.az}</p>
-        ) : (
+        {page === "idea" ? null : (
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-muted">
             <span className="inline-flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${data ? "bg-ok" : "bg-line"}`} />{data ? t.real_note(data.srcName || "") : (NOFILE[lang] || NOFILE.az)[0]}</span>
             <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-ok" />{t.offline_badge}</span>
@@ -124,4 +122,3 @@ const LIGHT_HINT = (lang, st, n) => ({
   ru: { g: "Норма: открытых квитанций нет.", y: `Подозрение: ${n} квитанций ещё открыты, но в последние 7 дней потерь в рабочее время нет. Нажмите — откроются квитанции.`, r: `Потери: потери в рабочее время продолжаются в последние 7 дней (${n} открытых квитанций). Нажмите — откроются квитанции.` },
 })[lang]?.[st] || "";
 
-const TAGLINE = { az: "Mirvari: Kiçik kapsul, böyük qənaət", en: "Mirvari: a small capsule, big savings", ru: "Mirvari: маленькая капсула — большая экономия" };

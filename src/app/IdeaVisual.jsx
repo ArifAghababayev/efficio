@@ -34,9 +34,9 @@ const pick = (o, lang) => o[lang] || o.az;
 
 /* ════════════ 1 · HERO: before ↔ after with a living building ════════════ */
 const HERO = {
-  az: { k: "Əsas ideya · bu binanın datası ilə", h: ["2 qurğu ailəsi.", "Bir beyin.", "Divar dağıtmadan."], s: "Tavanda Ağıllı Otaq Kapsulu adamı və havanı görür, şitdəki Ağıllı Şit Bloku elektriki ölçüb kəsir, Lokal Edge Server qərar verir.", b: "Əvvəl", a: "Sonra", use: "İllik istehlak", cost: "İllik xərc", save: "Xalis qənaət", all: "Elektrik + qaz", tip: "Açarı çevirin: bina necə dəyişir", cap: "Kapsul", panel: "Şit Bloku", edge: "Edge Server", lit: "yanan pəncərə", fan: "AHU fanı" },
-  en: { k: "Main idea · on this building's data", h: ["2 device families.", "One brain.", "No walls torn down."], s: "On the ceiling the Smart Room Capsule sees people and air, in the panel the Smart Panel Unit measures and cuts power, and the Local Edge Server decides.", b: "Before", a: "After", use: "Annual use", cost: "Annual cost", save: "Net saving", all: "Electricity + gas", tip: "Flip the switch: watch the building change", cap: "Capsule", panel: "Panel Unit", edge: "Edge Server", lit: "lit windows", fan: "AHU fan" },
-  ru: { k: "Основная идея · на данных этого здания", h: ["2 семейства устройств.", "Один мозг.", "Без ломки стен."], s: "На потолке Умная капсула видит людей и воздух, в щите Умный блок измеряет и отключает питание, Локальный Edge-сервер принимает решения.", b: "До", a: "После", use: "Годовое потребление", cost: "Годовые затраты", save: "Чистая экономия", all: "Электричество + газ", tip: "Переключите: смотрите, как меняется здание", cap: "Капсула", panel: "Блок в щите", edge: "Edge-сервер", lit: "горящих окон", fan: "вентилятор AHU" },
+  az: { k: "Əsas ideya · bu binanın datası ilə", h: ["Mirvari:", "Kiçik kapsul,", "böyük qənaət."], s: "Tavanda Ağıllı Otaq Kapsulu adamı və havanı görür, şitdəki Ağıllı Şit Bloku elektriki ölçüb kəsir, Lokal Edge Server qərar verir.", b: "Əvvəl", a: "Sonra", use: "İllik istehlak", cost: "İllik xərc", save: "Xalis qənaət", all: "Elektrik + qaz", tip: "Açarı çevirin: bina necə dəyişir", cap: "Kapsul", panel: "Şit Bloku", edge: "Edge Server", lit: "yanan pəncərə", fan: "AHU fanı" },
+  en: { k: "Main idea · on this building's data", h: ["Mirvari:", "a small capsule,", "big savings."], s: "On the ceiling the Smart Room Capsule sees people and air, in the panel the Smart Panel Unit measures and cuts power, and the Local Edge Server decides.", b: "Before", a: "After", use: "Annual use", cost: "Annual cost", save: "Net saving", all: "Electricity + gas", tip: "Flip the switch: watch the building change", cap: "Capsule", panel: "Panel Unit", edge: "Edge Server", lit: "lit windows", fan: "AHU fan" },
+  ru: { k: "Основная идея · на данных этого здания", h: ["Mirvari:", "маленькая капсула —", "большая экономия."], s: "На потолке Умная капсула видит людей и воздух, в щите Умный блок измеряет и отключает питание, Локальный Edge-сервер принимает решения.", b: "До", a: "После", use: "Годовое потребление", cost: "Годовые затраты", save: "Чистая экономия", all: "Электричество + газ", tip: "Переключите: смотрите, как меняется здание", cap: "Капсула", panel: "Блок в щите", edge: "Edge-сервер", lit: "горящих окон", fan: "вентилятор AHU" },
 };
 
 function Building({ after, litShareBefore, litShareAfter }) {
@@ -103,12 +103,11 @@ export function Hero({ I, f, lang }) {
             </div>
             <span className="text-[12.5px] text-white/55">{T.tip}</span>
           </Rv>
-          <Rv d={720} className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Rv d={720} className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
               [T.use, f.nf(total), f.u.kwh],
               [T.cost, f.nf(total * I.tariff), "AZN"],
               [T.save, f.nf(A.netAzn), "AZN/" + (lang === "ru" ? "год" : lang === "en" ? "yr" : "il"), true],
-              [T.all, f.nf(A.allAzn), "AZN", true],
             ].map(([k, v, u, g], i) => (
               <div key={i} className="ix-glass p-3.5">
                 <div className="text-[10.5px] uppercase tracking-[.12em] text-white/55">{k}</div>
