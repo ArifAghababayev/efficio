@@ -139,15 +139,17 @@ const TYPE_ICON = { chiller: Snowflake, ahu: Fan, heaters: Flame, clash: ArrowLe
 export function TypeIcon({ type, size = 18, className = "" }) { const I = TYPE_ICON[type] || Moon; return <I size={size} strokeWidth={1.6} className={className} aria-hidden />; }
 
 /* ── traffic light ── */
-export function StatusLight({ state, label }) {
+export function StatusLight({ state, label, hint, href }) {
   const c = { r: "bg-waste-fill", y: "bg-volt", g: "bg-ok" };
+  const Tag = href ? "a" : "div";
   return (
-    <div className="inline-flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 h-9" title={label}>
+    <Tag href={href} className="group relative inline-flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 h-9 hover:border-ink/30" title={hint || label} aria-label={hint || label}>
       <span className="flex gap-1 rounded-full bg-ink px-1.5 py-1">
         {["r", "y", "g"].map((k) => <i key={k} className={`block h-2 w-2 rounded-full transition-all duration-500 ${state === k ? c[k] + " shadow-[0_0_8px_currentColor]" : "bg-white/15"}`} />)}
       </span>
       <span className="text-[13px] font-medium">{label}</span>
-    </div>
+      {hint && <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-50 mt-2 w-72 rounded-lg border border-line bg-surface p-3 text-[12.5px] font-normal leading-relaxed text-ink opacity-0 shadow-[0_14px_30px_-14px_rgba(20,33,44,.45)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">{hint}</span>}
+    </Tag>
   );
 }
 

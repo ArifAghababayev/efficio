@@ -6,7 +6,7 @@ import { useApp } from "../store.jsx";
 import { go } from "../ui.jsx";
 import { S, setRender, installSlider, RU_I18N, pFlow, pOptimize, pClean, pSchedule, pReceipts } from "./vatora_pages.js";
 import { solutionsHtml, workOrderMeasuresHtml } from "./receiptSolutions.js";
-import { decorateOptimize } from "./optInfo.js";
+import { decorateOptimize, decorateClean } from "./optInfo.js";
 import "./vatora.css";
 import "./extra.css";
 
@@ -30,6 +30,7 @@ function alignHeads(P) {
 function decorate(page, P, app) {
   alignHeads(P);
   if (page === "optimize") return decorateOptimize(P, app.lang);
+  if (page === "clean") return decorateClean(P, app.lang);
   if (page !== "receipts") return;
   const opts = { lang: app.lang, tariff: app.cfg.tariff, costs: app.costs, plan: app.plan, nf: app.fmt.nf };
   P.querySelectorAll(".receipt[id^='r-']").forEach((card) => {

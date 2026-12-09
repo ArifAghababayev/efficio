@@ -53,12 +53,16 @@ export default function Shell({ page, sub }) {
             <div className="kicker">{R ? `${cfg.building} · ${fmt.dfmt(R.period.from)} – ${fmt.dfmt(R.period.to)}` : (NOFILE[lang] || NOFILE.az)[3]}</div>
             <h1 className="display mt-2 text-[clamp(34px,4.4vw,54px)] leading-none">{t["p_" + page]}</h1>
           </div>
-          {R && <div className="ml-auto flex flex-wrap items-center gap-2.5"><StatusLight state={st} label={stLabel} /></div>}
+          {R && <div className="ml-auto flex flex-wrap items-center gap-2.5"><StatusLight state={st} label={stLabel} hint={LIGHT_HINT(lang, st, R.findings.filter(isOpen).length)} href="#/app/receipts/0" /></div>}
         </header>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-muted">
-          <span className="inline-flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${data ? "bg-ok" : "bg-line"}`} />{data ? t.real_note(data.srcName || "") : (NOFILE[lang] || NOFILE.az)[0]}</span>
-          <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-ok" />{t.offline_badge}</span>
-        </div>
+        {page === "idea" ? (
+          <p className="display mt-3 text-[clamp(18px,1.8vw,24px)] italic text-petrol">{TAGLINE[lang] || TAGLINE.az}</p>
+        ) : (
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-muted">
+            <span className="inline-flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${data ? "bg-ok" : "bg-line"}`} />{data ? t.real_note(data.srcName || "") : (NOFILE[lang] || NOFILE.az)[0]}</span>
+            <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-ok" />{t.offline_badge}</span>
+          </div>
+        )}
         {nav && <Tabs className="mt-6" items={nav[2].map((k) => t[k])} value={Math.min(sub, nav[2].length - 1)} onChange={(i) => go(`/app/${page}/${i}`)} />}
         <div className="mt-7">
           {ready
@@ -112,3 +116,12 @@ function Skeleton() {
     </div>
   );
 }
+
+/* what the building's traffic light means (same rule as lightState in store.jsx) */
+const LIGHT_HINT = (lang, st, n) => ({
+  az: { g: "Normal: açıq israf qəbzi yoxdur.", y: `Şübhəli: ${n} israf qəbzi hələ açıqdır (bağlanmayıb), amma son 7 gündə iş saatlarında davam edən israf yoxdur. Klikləyin — qəbzlər açılır.`, r: `İsraf: iş saatlarında israf son 7 gün ərzində hələ davam edir (${n} açıq qəbz). Klikləyin — qəbzlər açılır.` },
+  en: { g: "Normal: no open waste receipts.", y: `Suspicious: ${n} waste receipts are still open (not closed), but no work-hours waste continues in the last 7 days. Click to open the receipts.`, r: `Waste: work-hours waste is still going on in the last 7 days (${n} open receipts). Click to open the receipts.` },
+  ru: { g: "Норма: открытых квитанций нет.", y: `Подозрение: ${n} квитанций ещё открыты, но в последние 7 дней потерь в рабочее время нет. Нажмите — откроются квитанции.`, r: `Потери: потери в рабочее время продолжаются в последние 7 дней (${n} открытых квитанций). Нажмите — откроются квитанции.` },
+})[lang]?.[st] || "";
+
+const TAGLINE = { az: "Mirvari: Kiçik kapsul, böyük qənaət", en: "Mirvari: a small capsule, big savings", ru: "Mirvari: маленькая капсула — большая экономия" };

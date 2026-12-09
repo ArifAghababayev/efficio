@@ -41,10 +41,11 @@ export function floorStates(R, isOpen) {
 }
 
 /* ───────── Actual vs energy twin ───────── */
-export function TwinChart({ R, zoom, onZoom, height = 340, range, animate = true }) {
+export function TwinChart({ R, zoom, onZoom, height = 340, range, dayRange, onRange, animate = true }) {
   const { t, fmt } = useApp();
   const ref = useRef(null), { w } = useSize(ref);
   const [tip, setTip] = useState(null);
+  const [brush, setBrush] = useState(null);   // drag-to-zoom: { a, b } in px
   const W = Math.max(320, w), H = height, m = { l: 58, r: 14, t: 34, b: 30 };
   const model = useMemo(() => {
     let pts, hourly = false;
@@ -58,11 +59,29 @@ export function TwinChart({ R, zoom, onZoom, height = 340, range, animate = true
       }
       pts = R.rows.filter((r) => r.ts >= a && r.ts < b).map((r) => ({ x: r.ts, a: r.kwh, e: r.exp, d: r.day, h: r.h }));
       hourly = true;
-    } else pts = R.days.map((d) => ({ x: Date.parse(d.day), a: d.kwh, e: d.exp, d: d.day }));
+    } else {
+      pts = R.days.map((d) => ({ x: Date.parse(d.day), a: d.kwh, e: d.exp, d: d.day }));
+      if (dayRange) { const f = pts.filter((p) => p.x >= dayRange[0] && p.x <= dayRange[1]); if (f.length >= 2) pts = f; }
+    }
     return { pts, hourly, x0: pts[0].x, x1: pts[pts.length - 1].x, ymax: niceMax(Math.max(...pts.map((p) => Math.max(p.a, p.e))) * 1.05) };
-  }, [R, zoom, range]);
+  }, [R, zoom, range, dayRange]);
   const { pts, hourly, x0, x1, ymax } = model;
   const X = (x) => m.l + ((x - x0) / (x1 - x0 || 1)) * (W - m.l - m.r);
+  /* receipt labels above the chart: periods close together get stacked rows instead of overlapping */
+  const labRow = {};
+  if (!hourly) {
+    const rowsEnd = [];
+    R.findings.filter((f) => !f.recurring && Date.parse(f.end) >= x0 && Date.parse(f.start) <= x1)
+      .map((f) => ({ id: f.id, cx: (X(Date.parse(f.start)) + X(Date.parse(f.end))) / 2 }))
+      .sort((a, b) => a.cx - b.cx)
+      .forEach((l) => {
+        const half = l.id.length * 3.6 + 4;
+        let r = rowsEnd.findIndex((end) => l.cx - half > end);
+        if (r < 0) { r = rowsEnd.length; rowsEnd.push(0); }
+        rowsEnd[r] = l.cx + half; labRow[l.id] = r;
+      });
+    m.t += Math.max(0, rowsEnd.length - 1) * 13;
+  }
   const Y = (y) => H - m.b - (y / ymax) * (H - m.t - m.b);
   const line = (k) => pts.map((p, i) => (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p[k]).toFixed(1)).join("");
   let area = "";
@@ -83,14 +102,28 @@ export function TwinChart({ R, zoom, onZoom, height = 340, range, animate = true
   return (
     <div ref={ref} className="relative w-full" style={{ height: H }}>
       {w > 0 && (
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} onMouseMove={onMove} onMouseLeave={() => setTip(null)} className="block select-none">
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H}
+          onMouseMove={(e) => { onMove(e); if (brush) { const r = e.currentTarget.getBoundingClientRect(); setBrush((b) => ({ ...b, b: ((e.clientX - r.left) / r.width) * W })); } }}
+          onMouseLeave={() => { setTip(null); setBrush(null); }}
+          onMouseDown={(e) => { if (hourly || !onRange) return; const r = e.currentTarget.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; setBrush({ a: px, b: px }); }}
+          onMouseUp={() => {
+            if (!brush) return;
+            const lo = Math.min(brush.a, brush.b), hi = Math.max(brush.a, brush.b);
+            setBrush(null);
+            if (hi - lo < 8) return;           // a click, not a drag
+            const toX = (px) => x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0);
+            onRange([Math.max(x0, toX(lo)), Math.min(x1, toX(hi))]);
+          }}
+          className={`block select-none ${onRange && !hourly ? "cursor-crosshair" : ""}`}>
           {[0, 1, 2, 3, 4].map((i) => { const v = (ymax / 4) * i; return <g key={i}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={C.grid} strokeDasharray={i ? "2 4" : ""} /><text x={m.l - 8} y={Y(v) + 4} textAnchor="end" {...AXIS}>{fmt.nf(v)}</text></g>; })}
-          {!hourly && t.months.map((mo, i) => { const d = Date.UTC(new Date(x0).getUTCFullYear(), i, 15); return d >= x0 && d <= x1 ? <text key={i} x={X(d)} y={H - 8} textAnchor="middle" {...AXIS}>{mo}</text> : null; })}
-          {!hourly && R.findings.filter((f) => !f.recurring).map((f) => { const a = X(Date.parse(f.start)) - 3, b = X(Date.parse(f.end)) + 3; return (
+          {!hourly && (x1 - x0 > 75 * 864e5
+            ? t.months.map((mo, i) => { const d = Date.UTC(new Date(x0).getUTCFullYear(), i, 15); return d >= x0 && d <= x1 ? <text key={i} x={X(d)} y={H - 8} textAnchor="middle" {...AXIS}>{mo}</text> : null; })
+            : pts.filter((_, i) => i % Math.max(1, Math.ceil(pts.length / 10)) === 0).map((p) => <text key={p.x} x={X(p.x)} y={H - 8} textAnchor="middle" {...AXIS}>{fmt.dshort(p.d)}</text>))}
+          {!hourly && R.findings.filter((f) => !f.recurring && Date.parse(f.end) >= x0 && Date.parse(f.start) <= x1).map((f) => { const a = Math.max(m.l, X(Date.parse(f.start)) - 3), b = Math.min(W - m.r, X(Date.parse(f.end)) + 3); return (
             <g key={f.id} onClick={() => onZoom && onZoom(f.id)} className={onZoom ? "cursor-zoom-in" : ""}>
               <rect x={a} y={m.t - 6} width={b - a} height={H - m.t - m.b + 6} fill={C.waste} fillOpacity=".08" />
               <line x1={a} x2={a} y1={m.t - 6} y2={H - m.b} stroke={C.waste} strokeOpacity=".35" />
-              <text x={(a + b) / 2} y={m.t - 12} textAnchor="middle" fontSize="10.5" fontWeight="600" fill={C.wasteText} fontFamily="var(--font-mono)">{f.id}</text>
+              <text x={(a + b) / 2} y={m.t - 12 - (labRow[f.id] || 0) * 13} textAnchor="middle" fontSize="10.5" fontWeight="600" fill={C.wasteText} fontFamily="var(--font-mono)">{f.id}</text>
             </g>); })}
           {hourly && days.map((d, i) => { const xx = X(Date.parse(d)), dd = R.days.find((q) => q.day === d); return (
             <g key={d}>
@@ -102,6 +135,7 @@ export function TwinChart({ R, zoom, onZoom, height = 340, range, animate = true
           <path d={line("e")} fill="none" stroke={C.exp} strokeWidth="1.5" strokeDasharray="5 4" pointerEvents="none" />
           <path d={line("a")} fill="none" stroke={C.petrol} strokeWidth={hourly ? 1.3 : 1.7} pointerEvents="none" pathLength="1" className={animate ? "draw" : ""} style={{ "--len": 1 }} />
           {tip && <line x1={tip.px} x2={tip.px} y1={m.t} y2={H - m.b} stroke={C.ink} strokeOpacity=".35" pointerEvents="none" />}
+          {brush && Math.abs(brush.b - brush.a) > 2 && <rect x={Math.min(brush.a, brush.b)} y={m.t} width={Math.abs(brush.b - brush.a)} height={H - m.t - m.b} fill={C.petrol} fillOpacity=".12" stroke={C.petrol} strokeOpacity=".5" pointerEvents="none" />}
           <text x="2" y="12" {...AXIS}>{hourly ? fmt.u.kwh + " / h" : fmt.u.kwh + " / " + fmt.u.day}</text>
         </svg>
       )}
@@ -218,3 +252,62 @@ export function Fingerprint({ f, workHours, height = 96, color = C.waste }) {
 }
 
 export const CHART_COLORS = C;
+
+/* ───────── Energy signature: every day as a point, outdoor temperature → kWh ─────────
+   The twin's expectation is drawn as a line for work days and for non-work days, so you can see
+   how the building normally reacts to heat and cold, and which days sit above it (waste). */
+export function Signature({ R, height = 360 }) {
+  const { t, fmt, lang } = useApp();
+  const ref = useRef(null), { w } = useSize(ref);
+  const [tip, setTip] = useState(null);
+  const W = Math.max(320, w), H = height, m = { l: 58, r: 16, t: 30, b: 38 };
+  const model = useMemo(() => {
+    const inF = (d) => R.findings.some((f) => d.day >= f.start && d.day <= f.end && (f.kind === "nonwork" ? !d.work : d.work));
+    const days = R.days.filter((d) => d.tMean != null && isFinite(d.tMean)).map((d) => ({ ...d, bad: inF(d) && d.kwh > d.exp }));
+    const tx = days.map((d) => d.tMean), ymax = niceMax(Math.max(...days.map((d) => Math.max(d.kwh, d.exp))) * 1.05);
+    const t0 = Math.floor(Math.min(...tx)), t1 = Math.ceil(Math.max(...tx));
+    /* twin line: median of the twin's expectation in 2 °C bins, per day class */
+    const line = (work) => {
+      const bins = {};
+      for (const d of days) if (d.work === work) (bins[Math.round(d.tMean / 2) * 2] ||= []).push(d.exp);
+      return Object.entries(bins).map(([k, a]) => { a.sort((x, y) => x - y); return [+k, a[Math.floor(a.length / 2)]]; }).filter((p) => p[1] > 0).sort((a, b) => a[0] - b[0]);
+    };
+    return { days, ymax, t0, t1, lw: line(true), ln: line(false) };
+  }, [R]);
+  const { days, ymax, t0, t1, lw, ln } = model;
+  const X = (v) => m.l + ((v - t0) / (t1 - t0 || 1)) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - (v / ymax) * (H - m.t - m.b);
+  const path = (pts) => pts.map(([a, b], i) => `${i ? "L" : "M"}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join("");
+  const step = (t1 - t0) > 30 ? 10 : 5;
+  const ticks = []; for (let v = Math.ceil(t0 / step) * step; v <= t1; v += step) ticks.push(v);
+  const L = { az: ["İş günü", "Qeyri-iş günü", "İsraf günü", "Əkiz: iş günü", "Əkiz: qeyri-iş günü", "Gündəlik orta xarici temperatur, °C"], en: ["Work day", "Non-work day", "Waste day", "Twin: work day", "Twin: non-work day", "Daily mean outdoor temperature, °C"], ru: ["Рабочий день", "Нерабочий день", "День потерь", "Двойник: рабочий", "Двойник: нерабочий", "Средняя наружная температура за день, °C"] }[lang] || [];
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-muted">
+        <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: C.petrol }} />{L[0]}</span>
+        <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: C.exp }} />{L[1]}</span>
+        <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: C.waste }} />{L[2]}</span>
+        <span className="inline-flex items-center gap-1.5"><i className="h-[3px] w-5 rounded-full" style={{ background: C.ok }} />{L[3]}</span>
+        <span className="inline-flex items-center gap-1.5"><i className="h-[3px] w-5 rounded-full" style={{ background: "repeating-linear-gradient(90deg,#1E7A4F 0 4px,transparent 4px 7px)" }} />{L[4]}</span>
+      </div>
+      <div ref={ref} className="relative w-full" style={{ height: H }}>
+        {w > 0 && (
+          <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} className="block select-none" onMouseLeave={() => setTip(null)}>
+            {[0, 1, 2, 3, 4].map((i) => { const v = (ymax / 4) * i; return <g key={i}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={C.grid} strokeDasharray={i ? "2 4" : ""} /><text x={m.l - 8} y={Y(v) + 4} textAnchor="end" {...AXIS}>{fmt.nf(v)}</text></g>; })}
+            {ticks.map((v) => <g key={v}><line x1={X(v)} x2={X(v)} y1={m.t} y2={H - m.b} stroke={C.grid} strokeDasharray="2 4" /><text x={X(v)} y={H - m.b + 16} textAnchor="middle" {...AXIS}>{v}°</text></g>)}
+            <text x={(m.l + W - m.r) / 2} y={H - 4} textAnchor="middle" {...AXIS}>{L[5]}</text>
+            <text x="2" y="12" {...AXIS}>{fmt.u.kwh + " / " + fmt.u.day}</text>
+            {days.map((d) => {
+              const col = d.bad ? C.waste : d.work ? C.petrol : C.exp;
+              return <circle key={d.day} cx={X(d.tMean)} cy={Y(d.kwh)} r={d.bad ? 4 : 3.2} fill={d.work || d.bad ? col : "#fff"} fillOpacity={d.bad ? 0.9 : d.work ? 0.55 : 1} stroke={col} strokeWidth={d.work || d.bad ? 0 : 1.4}
+                onMouseEnter={(e) => { const r = e.currentTarget.ownerSVGElement.getBoundingClientRect(); setTip({ x: (X(d.tMean) / W) * r.width, y: (Y(d.kwh) / H) * r.height, content: (<><b className="font-mono">{fmt.dfmt(d.day)}</b> · {fmt.nf(d.tMean, 1)} °C<br />{t.actual}: {fmt.kwh(d.kwh)}<br />{t.expected.split(" (")[0]}: {fmt.kwh(d.exp)}<br /><span style={{ color: d.kwh > d.exp ? "#FF9C80" : "#9FE0BE" }}>{d.kwh > d.exp ? "+" : ""}{fmt.nf(d.kwh - d.exp)}</span></>) }); }} />;
+            })}
+            <path d={path(lw)} fill="none" stroke={C.ok} strokeWidth="2.6" strokeLinejoin="round" pointerEvents="none" />
+            <path d={path(ln)} fill="none" stroke={C.ok} strokeWidth="2.2" strokeDasharray="6 5" pointerEvents="none" />
+          </svg>
+        )}
+        <Tip tip={tip} />
+      </div>
+    </div>
+  );
+}

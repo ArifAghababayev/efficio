@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Upload, RotateCw, Check, X, FileSpreadsheet, Trash2, Plus } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { IO } from "../core/vatora/io.js";
@@ -23,7 +23,8 @@ export function QualityGrid() {
 }
 
 export default function Data({ sub }) {
-  const { t, fmt, data, ingest, ml, runML, loadFiles, clearFiles, lang } = useApp();
+  const { t, fmt, data, ingest, loadFiles, clearFiles, lang } = useApp();
+  const okRef = useRef(null);
   const [pending, setPending] = useState([]);   // [{ file, kind: 'hourly'|'equipment'|'unknown', rows }]
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -80,29 +81,30 @@ export default function Data({ sub }) {
     try {
       const err = await loadFiles(files);
       if (err) { setMsg(err); setBusy(false); return; }
-      const sendable = files.filter((f) => /\.(xlsx|xlsm|xls|csv|txt)$/i.test(f.name));
-      if (sendable.length && ml.online !== false) runML(sendable);   /* null = still checking: try anyway */
       setPending([]); setMsg(""); setBusy(false); go("/app/overview/0");
     } catch (e) { setMsg(`${t.up_err} (${e.message})`); setBusy(false); }
   };
   const hasHourly = pending.some((p) => p.kind === "hourly");
+  /* once files are chosen the confirmation is the only thing on the page, at the top, with focus */
+  const nPending = pending.length;
+  useEffect(() => { if (nPending) { scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => okRef.current?.focus(), 250); } }, [nPending]);
 
   return (
     <div className="space-y-5">
-      <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); handle(e.dataTransfer.files); }}
+      <input ref={input} type="file" multiple accept=".xlsx,.csv,.txt" hidden onChange={(e) => handle(e.target.files)} />
+      {!pending.length && <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); handle(e.dataTransfer.files); }}
         className={`graph-paper relative rounded-lg border-2 border-dashed px-6 py-14 text-center transition-colors duration-500 ${over ? "border-petrol bg-petrol/5" : "border-line bg-surface"}`}>
         <span className={`mx-auto grid h-14 w-14 place-items-center rounded-full border transition-all duration-500 ease-out-expo ${over ? "scale-110 border-petrol bg-petrol text-white" : "border-line bg-raised text-muted"}`}><Upload size={22} strokeWidth={1.5} /></span>
         <h3 className="display mt-5 text-[26px]">{t.up_title}</h3>
         <p className="mx-auto mt-2 max-w-lg text-[14px] text-muted">{t.up_sub}</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Button onClick={() => input.current?.click()}><Upload size={15} />{t.up_pick}</Button>
-          <input ref={input} type="file" multiple accept=".xlsx,.csv,.txt" hidden onChange={(e) => handle(e.target.files)} />
         </div>
         <p className="mt-4 min-h-5 text-[13px] text-muted" role="status">{msg}</p>
-      </div>
+      </div>}
 
       {pending.length > 0 && (
-        <Panel title={U.title} sub={U.sub}>
+        <Panel title={U.title} sub={U.sub} className="fadein border-2 border-petrol/40 shadow-[0_20px_50px_-28px_rgba(11,59,79,.55)]">
           <ul className="divide-y divide-line rounded-md border border-line">
             {pending.map((p) => (
               <li key={p.file.name} className="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -114,11 +116,11 @@ export default function Data({ sub }) {
             ))}
           </ul>
           {!hasHourly && <p className="mt-3 text-[13px] text-waste">{U.needHourly}</p>}
+          {msg && <p className="mt-3 text-[13px] text-muted" role="status">{msg}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button onClick={confirm} disabled={!hasHourly || busy}><Check size={15} />{busy ? t.up_reading : U.ok}</Button>
+            <Button ref={okRef} size="lg" onClick={confirm} disabled={!hasHourly || busy}><Check size={16} />{busy ? t.up_reading : U.ok}</Button>
             <Button variant="ghost" onClick={() => input.current?.click()}><Plus size={15} />{U.more}</Button>
             <Button variant="ghost" onClick={() => setPending([])}>{U.cancel}</Button>
-            <span className="text-[12.5px] text-muted">{U.ai}</span>
           </div>
         </Panel>
       )}
@@ -142,7 +144,7 @@ function NoFileHint() {
 }
 
 const UP = {
-  az: { title: "Seçilmiş fayllar — təsdiqləyin", sub: "Fayllar hələ analiz olunmayıb. Növünü yoxlayın, lazımsızı çıxarın, sonra təsdiqləyin.", rows: "sətir",
+  az: { title: "Seçilmiş fayllar — təsdiqləyin", sub: "Fayllar hələ analiz olunmayıb. Növünü yoxlayın, lazımsızı çıxarın, sonra «Təsdiqlə və analiz et» düyməsinə basın.", rows: "sətir",
     kind: { hourly: "Saatlıq istehlak", equipment: "Avadanlıq cədvəli", unknown: "Tanınmadı — istifadə olunmayacaq" }, remove: "Çıxar",
     needHourly: "Saatlıq istehlak faylı lazımdır — onsuz analiz mümkün deyil.", ok: "Təsdiqlə və analiz et", more: "Fayl əlavə et", cancel: "Ləğv et",
     ai: "Təsdiqdən sonra sayt hesablayır, AI (XGBoost) serveri qoşuludursa ona da göndərilir.", none: "Tanınan fayl yoxdur.",

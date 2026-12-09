@@ -201,3 +201,96 @@ export function decorateOptimize(P, lang) {
     b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openPop(b, b.dataset.opi, lang); };
   });
 }
+
+/* ASHRAE Guideline 14 metrics on Təmizləmə › Model keyfiyyəti — plain words */
+Object.assign(T, {
+  g14: {
+    t: { az: "ASHRAE Guideline 14 nədir?", en: "What is ASHRAE Guideline 14?", ru: "Что такое ASHRAE Guideline 14?" },
+    b: {
+      az: ["Bu, enerji modelinin «yaxşı» sayılması üçün beynəlxalq qaydadır (ABŞ-ın ASHRAE mühəndislər cəmiyyəti). Qənaəti hesablayan model əvvəlcə keçmişi düz təsvir etməlidir — yoxsa onun «qənaət» dediyi rəqəmə inanmaq olmaz.",
+        "Burada model enerji əkizidir: hər saat üçün «bina normal olsaydı nə qədər işlədərdi». Yalnız israfsız saatlarda yoxlanılır, çünki israf saatlarında fərqin olması elə tapıntının özüdür.",
+        "İki ölçü var: <b>CV(RMSE)</b> — model ayrı-ayrı saatlarda/aylarda nə qədər səhv edir; <b>NMBE</b> — model ümumilikdə çox, yoxsa az göstərməyə meyllidir. Dördü də həddən aşağıdırsa, model qəbul olunur."],
+      en: ["It is an international rule (from the US engineering society ASHRAE) for when an energy model counts as “good”. A model that computes savings must first describe the past correctly — otherwise its “saving” cannot be trusted.",
+        "Here the model is the energy twin: for every hour, “how much the building would use if it were normal”. It is checked only on hours without waste, because a gap in waste hours is the finding itself.",
+        "There are two measures: <b>CV(RMSE)</b> — how far the model is off in single hours/months; <b>NMBE</b> — whether it tends to show too much or too little overall. If all four are under the limit, the model is accepted."],
+      ru: ["Это международное правило (американское инженерное общество ASHRAE), когда энергетическую модель можно считать «хорошей». Модель, считающая экономию, сначала должна правильно описывать прошлое — иначе её «экономии» нельзя верить.",
+        "Здесь модель — энергодвойник: для каждого часа «сколько здание потребляло бы, будь всё нормально». Проверяется только на часах без потерь, ведь разница в часах потерь — это и есть находка.",
+        "Два показателя: <b>CV(RMSE)</b> — насколько модель ошибается в отдельные часы/месяцы; <b>NMBE</b> — склонна ли она в целом завышать или занижать. Если все четыре ниже порога — модель принята."],
+    },
+  },
+  cvh: {
+    t: { az: "Saatlıq CV(RMSE)", en: "Hourly CV(RMSE)", ru: "Почасовой CV(RMSE)" },
+    b: {
+      az: ["<b>Sadə dillə:</b> model bir saat üçün orta hesabla nə qədər yanılır — binanın orta saatlıq istehlakının faizi ilə.",
+        "<b>Necə hesablanır:</b> hər saat «faktiki − norma» fərqi kvadrata yüksəldilir, orta götürülür, kökü alınır (RMSE) və orta istehlaka bölünür.",
+        "<b>Misal:</b> 10% o deməkdir ki, bina saatda orta 140 kVt·saat işlədirsə, model hər saat təxminən ±14 kVt·saat yanılır.",
+        "<b>Hədd ≤30%:</b> ayrı saatlar çox oynaqdır (adam gəlib-gedir, qapı açılır), ona görə saatlıq hədd genişdir. Kiçik = yaxşı."],
+      en: ["<b>In plain words:</b> how far off the model is in a single hour on average — as a percentage of the building's average hourly use.",
+        "<b>How:</b> every hour's “actual − norm” is squared, averaged, square-rooted (RMSE) and divided by the average use.",
+        "<b>Example:</b> 10% means that if the building uses 140 kWh an hour on average, the model is off by about ±14 kWh each hour.",
+        "<b>Limit ≤30%:</b> single hours are jumpy (people come and go, doors open), so the hourly limit is wide. Smaller = better."],
+      ru: ["<b>Простыми словами:</b> насколько модель в среднем ошибается в отдельный час — в процентах от среднего часового потребления.",
+        "<b>Как:</b> разница «факт − норма» каждого часа возводится в квадрат, усредняется, берётся корень (RMSE) и делится на среднее потребление.",
+        "<b>Пример:</b> 10% — если здание в среднем потребляет 140 кВт·ч в час, модель ошибается примерно на ±14 кВт·ч в каждый час.",
+        "<b>Порог ≤30%:</b> отдельные часы «прыгают» (люди приходят и уходят, двери открываются), поэтому порог широкий. Меньше — лучше."],
+    },
+  },
+  nmbeh: {
+    t: { az: "Saatlıq NMBE", en: "Hourly NMBE", ru: "Почасовой NMBE" },
+    b: {
+      az: ["<b>Sadə dillə:</b> model sistemli şəkildə çox, yoxsa az göstərir? Bu, «tərəzinin» düz olub-olmamasıdır.",
+        "<b>Necə hesablanır:</b> bütün saatların «faktiki − norma» fərqləri toplanır (müsbət və mənfi bir-birini silir) və ümumi istehlaka bölünür.",
+        "<b>Mənası:</b> mənfi işarə modelin bir az çox gözlədiyini, müsbət isə az gözlədiyini göstərir. 0-a yaxın olması o deməkdir ki, israf nə şişirdilir, nə gizlədilir.",
+        "<b>Hədd ±10%.</b> 0-a nə qədər yaxın, o qədər yaxşı."],
+      en: ["<b>In plain words:</b> does the model systematically show too much or too little? It tells whether the “scale” is level.",
+        "<b>How:</b> the “actual − norm” of all hours are added up (pluses and minuses cancel) and divided by total use.",
+        "<b>Meaning:</b> a minus sign means the model expects a little more, a plus that it expects a little less. Close to 0 means waste is neither inflated nor hidden.",
+        "<b>Limit ±10%.</b> The closer to 0, the better."],
+      ru: ["<b>Простыми словами:</b> систематически ли модель завышает или занижает? Это проверка, ровные ли «весы».",
+        "<b>Как:</b> разницы «факт − норма» всех часов суммируются (плюсы и минусы гасят друг друга) и делятся на общее потребление.",
+        "<b>Смысл:</b> минус — модель ожидает немного больше, плюс — немного меньше. Близко к 0 — потери не завышаются и не скрываются.",
+        "<b>Порог ±10%.</b> Чем ближе к 0, тем лучше."],
+    },
+  },
+  cvm: {
+    t: { az: "Aylıq CV(RMSE)", en: "Monthly CV(RMSE)", ru: "Месячный CV(RMSE)" },
+    b: {
+      az: ["<b>Sadə dillə:</b> eyni yoxlama, amma saatlar aylara toplanandan sonra: model ayın cəmində nə qədər yanılır.",
+        "<b>Niyə vacibdir:</b> elektrik hesabı aylıq gəlir. Model ay üzrə düz deyirsə, illik qənaət hesabı da etibarlıdır.",
+        "<b>Hədd ≤15%:</b> ayda saatlıq səhvlər bir-birini qismən silir, ona görə hədd daha sərtdir. Kiçik = yaxşı."],
+      en: ["<b>In plain words:</b> the same check, but after hours are added up into months: how far off the model is for a month's total.",
+        "<b>Why it matters:</b> the electricity bill is monthly. If the model is right month by month, the annual saving is reliable too.",
+        "<b>Limit ≤15%:</b> within a month hourly errors partly cancel, so the limit is stricter. Smaller = better."],
+      ru: ["<b>Простыми словами:</b> та же проверка, но после сложения часов в месяцы: насколько модель ошибается в сумме месяца.",
+        "<b>Почему важно:</b> счёт за электричество — месячный. Если модель верна по месяцам, годовая экономия тоже надёжна.",
+        "<b>Порог ≤15%:</b> за месяц часовые ошибки частично гасятся, поэтому порог строже. Меньше — лучше."],
+    },
+  },
+  nmbem: {
+    t: { az: "Aylıq NMBE", en: "Monthly NMBE", ru: "Месячный NMBE" },
+    b: {
+      az: ["<b>Sadə dillə:</b> aylar üzrə model ümumilikdə çox, yoxsa az göstərməyə meyllidir.",
+        "<b>Necə:</b> hər ayın «faktiki − norma» fərqi toplanır və ümumi istehlaka bölünür.",
+        "<b>Hədd ±5%.</b> 0-a yaxın olması o deməkdir ki, illik israf rəqəmi sistemli səhvlə şişirdilməyib."],
+      en: ["<b>In plain words:</b> month by month, does the model lean towards showing too much or too little overall.",
+        "<b>How:</b> each month's “actual − norm” is added up and divided by total use.",
+        "<b>Limit ±5%.</b> Close to 0 means the annual waste figure is not inflated by a systematic error."],
+      ru: ["<b>Простыми словами:</b> по месяцам — склонна ли модель в целом завышать или занижать.",
+        "<b>Как:</b> разницы «факт − норма» каждого месяца суммируются и делятся на общее потребление.",
+        "<b>Порог ±5%.</b> Близко к 0 — годовая цифра потерь не раздута систематической ошибкой."],
+    },
+  },
+});
+
+/* adds ⓘ to the four ASHRAE Guideline 14 cards and to the section title */
+export function decorateClean(P, lang) {
+  closePop();
+  const keys = ["cvh", "nmbeh", "cvm", "nmbem"];
+  P.querySelectorAll(".card.g14").forEach((c, i) => {
+    const lab = c.querySelector(".tiny");
+    if (lab && keys[i] && !lab.querySelector(".opi-btn")) { lab.style.display = "flex"; lab.style.alignItems = "center"; lab.insertAdjacentHTML("beforeend", btnHtml(keys[i], "g14" + i, lang)); }
+  });
+  const h = [...P.querySelectorAll("h3")].find((x) => /Guideline 14/.test(x.textContent));
+  if (h && !h.querySelector(".opi-btn")) h.insertAdjacentHTML("beforeend", btnHtml("g14", "g14h", lang));
+  P.querySelectorAll(".opi-btn").forEach((b) => { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openPop(b, b.dataset.opi, lang); }; });
+}

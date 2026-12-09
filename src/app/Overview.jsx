@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { ArrowRight, Maximize2, ArrowLeft } from "lucide-react";
+import { ArrowRight, Maximize2, ArrowLeft, RotateCcw } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { Button, Panel, Legend, Seg, Modal, TypeIcon, go } from "../ui.jsx";
-import { TwinChart, Heatmap, MonthsChart, Building, floorStates } from "../charts.jsx";
+import { TwinChart, Signature, MonthsChart, Building, floorStates } from "../charts.jsx";
 import { TYPE_COLOR } from "../core/solutions.js";
 import Kpis from "./Kpis.jsx";
 
 export default function Overview({ sub }) {
-  const { t, fmt, R, cfg, isOpen } = useApp();
+  const { t, fmt, R, cfg, isOpen, lang } = useApp();
+  const [range, setRange] = useState(null);   // [from, to] ms — a part of the year
   const [tab, setTab] = useState("twin");
   const [zoom, setZoom] = useState(null);
   const [max, setMax] = useState(false);
@@ -24,16 +25,38 @@ export default function Overview({ sub }) {
     </div>
   );
 
-  const chart = (h) => (tab === "heat" ? <Heatmap R={R} height={h} /> : <TwinChart R={R} zoom={zoom} onZoom={(id) => { setZoom(id); setMax(false); }} height={h} />);
+  const RL = RANGE_T[lang] || RANGE_T.az;
+  /* months present in the file, for the from–to pickers */
+  const months = [];
+  { const a = new Date(R.period.from), b = new Date(R.period.to); for (let d = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), 1)); d <= b; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) months.push(d.getTime()); }
+  const mEnd = (ms) => { const d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0); };
+  const fromM = range ? months.filter((x) => x <= range[0]).pop() ?? months[0] : months[0];
+  const toM = range ? months.filter((x) => x <= range[1]).pop() ?? months[months.length - 1] : months[months.length - 1];
+  const setMonths = (a, b) => { if (a > b) [a, b] = [b, a]; setZoom(null); setRange(a === months[0] && b === months[months.length - 1] ? null : [a, mEnd(b)]); };
+  const mLabel = (ms) => { const d = new Date(ms); return `${t.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const chart = (h) => (tab === "sig"
+    ? <Signature R={R} height={h} />
+    : <TwinChart R={R} zoom={zoom} onZoom={(id) => { setZoom(id); setMax(false); }} dayRange={range} onRange={(r) => { setZoom(null); setRange(r); }} height={h} />);
   const chartPanel = (
     <Panel pad={false}>
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 sm:px-6">
-        <Seg value={tab} onChange={(k) => { setTab(k); setZoom(null); }} items={[["twin", t.tab_twin], ["heat", t.tab_heat]]} />
+        <Seg value={tab} onChange={(k) => { setTab(k); setZoom(null); }} items={[["twin", t.tab_twin], ["sig", RL.sig]]} />
         {zoom && <Button size="sm" variant="ghost" onClick={() => setZoom(null)}><ArrowLeft size={13} />{t.back_year.replace("← ", "")}</Button>}
+        {tab === "twin" && !zoom && (
+          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
+            <select aria-label={RL.from} className="field !h-8 !w-auto !py-0 !text-[12.5px]" value={fromM} onChange={(e) => setMonths(+e.target.value, toM)}>{months.map((x) => <option key={x} value={x}>{mLabel(x)}</option>)}</select>
+            <span className="text-muted">–</span>
+            <select aria-label={RL.to} className="field !h-8 !w-auto !py-0 !text-[12.5px]" value={toM} onChange={(e) => setMonths(fromM, +e.target.value)}>{months.map((x) => <option key={x} value={x}>{mLabel(x)}</option>)}</select>
+            {range && <Button size="sm" variant="primary" onClick={() => setRange(null)}><RotateCcw size={13} />{RL.all}</Button>}
+          </div>
+        )}
         {tab === "twin" && <Legend className="ml-1" items={[[t.actual, { background: "#0B3B4F" }], [t.expected, { background: "repeating-linear-gradient(90deg,#8A96A1 0 4px,transparent 4px 7px)" }], [t.waste, { background: "#E4572E" }]]} />}
         <MaxBtn className="ml-auto" onClick={() => setMax(true)} />
       </div>
-      <div className="px-3 pb-3 pt-4 sm:px-5">{chart(360)}</div>
+      <div className="px-3 pb-3 pt-4 sm:px-5">
+        {chart(360)}
+        <p className="mt-2 px-2 text-[12.5px] text-muted">{tab === "sig" ? RL.sigNote : zoom ? "" : RL.hint}</p>
+      </div>
     </Panel>
   );
 
@@ -74,7 +97,7 @@ export default function Overview({ sub }) {
           </Panel>
         </div>
       )}
-      <Modal open={max} onClose={() => setMax(false)} title={tab === "heat" ? t.tab_heat : t.tab_twin}>{chart(Math.min(640, innerHeight - 200))}</Modal>
+      <Modal open={max} onClose={() => setMax(false)} title={tab === "sig" ? RL.sig : t.tab_twin}>{chart(Math.min(640, innerHeight - 200))}</Modal>
     </div>
   );
 }
@@ -107,3 +130,12 @@ function Statement() {
 }
 
 export { MaxBtn };
+
+const RANGE_T = {
+  az: { sig: "Enerji imzası", from: "Başlanğıc ay", to: "Son ay", all: "Bütün il", hint: "Aralığı seçmək üçün ayları seçin və ya qrafikdə siçanla sürüşdürərək bir hissəni işarələyin. Qəbz zolağına klikləsəniz, həmin dövr saat-saat açılır.",
+    sigNote: "Hər nöqtə bir gündür: soldan sağa xarici temperatur, aşağıdan yuxarı binanın istehlakı. Yaşıl xətt enerji əkizidir, yəni binanın eyni temperaturda normal işlətdiyi miqdar. İsti və soyuq günlərdə xətt yuxarı qalxır, bu kondisioner və isitmədir. Xəttin xeyli üstündə olan qırmızı nöqtələr israf qəbzlərinə düşən günlərdir: həmin gün bina eyni havada normaldan çox işlədib." },
+  en: { sig: "Energy signature", from: "From month", to: "To month", all: "Whole year", hint: "To pick a period, choose the months or drag across the chart with the mouse. Click a receipt band to open that period hour by hour.",
+    sigNote: "Each dot is one day: outdoor temperature left to right, the building's use bottom to top. The green line is the energy twin, i.e. what the building normally uses at that temperature. The line rises on hot and cold days because of cooling and heating. Red dots well above the line are days inside waste receipts: on those days the building used more than normal for the same weather." },
+  ru: { sig: "Энергетическая подпись", from: "С месяца", to: "По месяц", all: "Весь год", hint: "Чтобы выбрать период, выберите месяцы или выделите часть графика мышью. Клик по полосе квитанции открывает этот период по часам.",
+    sigNote: "Каждая точка — один день: слева направо наружная температура, снизу вверх потребление здания. Зелёная линия — энергодвойник, то есть нормальное потребление при этой температуре. В жару и холод линия растёт — это охлаждение и отопление. Красные точки намного выше линии — дни внутри квитанций потерь: в эти дни здание потребляло больше нормы при той же погоде." },
+};

@@ -297,7 +297,7 @@ export function Bento({ I, f, t, lang, D, measureText }) {
               </div>
             )}
             <Steps rows={calcSteps(m, I, f, lang)} title={t.calc_t} />
-            <div className="mt-5"><div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t.how}</div><p className="mt-1.5 text-[13px] leading-relaxed text-muted">{mx.basis}</p></div>
+            <div className="mt-5"><div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t.how}</div><p className="mt-1.5 text-[13px] leading-relaxed text-muted"><b className="text-ink">{t.basis[m.basis]}:</b> {mx.basis.replace(/^(Fərziyyə|Ölçülüb|Model|Faylda yoxdur|Assumption|Measured|Not in the file|Допущение|Измерено|Модель|Нет в файле)\s*[:—-]\s*/i, "")}</p><p className="mt-1 text-[12px] text-muted">{t.basis_s[m.basis]}.</p></div>
           </div>
         </div>
       )}
