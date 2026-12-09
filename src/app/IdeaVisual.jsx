@@ -1,7 +1,7 @@
 /* Visual layer of "Əsas ideya": hero with a living building, the system diagram, the working day
    as a step flow, and the measures as a bento grid. Numbers come from computeIdea(). */
 import { useEffect, useRef, useState } from "react";
-import { Wind, Droplets, ThermometerSnowflake, Recycle, Lightbulb, LampCeiling, Thermometer, Moon, ChevronsUp, Cpu, Server, MonitorDot, Radar, Sunrise, DoorOpen, Users, Building2, ArrowRight, X, Wrench } from "lucide-react";
+import { Wind, Droplets, ThermometerSnowflake, Recycle, Lightbulb, LampCeiling, Thermometer, Moon, ChevronsUp, Cpu, Server, MonitorDot, Radar, ArrowRight, X, Wrench } from "lucide-react";
 import { CountUp } from "../ui.jsx";
 import { calcSteps, chainSteps } from "./ideaCalc.js";
 import "./idea.css";
@@ -34,7 +34,7 @@ const pick = (o, lang) => o[lang] || o.az;
 
 /* ════════════ 1 · HERO: before ↔ after with a living building ════════════ */
 const HERO = {
-  az: { k: "Əsas ideya · bu binanın datası ilə", h: ["2 qurğu ailəsi.", "Bir beyin.", "Divar dağıtmadan."], s: "Tavanda Ağıllı Otaq Kapsulu adamı və havanı görür, şitdəki Ağıllı Şit Bloku elektriki ölçüb kəsir, Lokal Edge Server qərar verir.", b: "Əvvəl", a: "Sonra", use: "İllik istehlak", cost: "İllik xərc", save: "Xalis qənaət", all: "Elektrik + qaz", tip: "Açarı çevirin: bina necə dəyişir", cap: "Capsule", panel: "Şit Bloku", edge: "Edge Server", lit: "yanan pəncərə", fan: "AHU fanı" },
+  az: { k: "Əsas ideya · bu binanın datası ilə", h: ["2 qurğu ailəsi.", "Bir beyin.", "Divar dağıtmadan."], s: "Tavanda Ağıllı Otaq Kapsulu adamı və havanı görür, şitdəki Ağıllı Şit Bloku elektriki ölçüb kəsir, Lokal Edge Server qərar verir.", b: "Əvvəl", a: "Sonra", use: "İllik istehlak", cost: "İllik xərc", save: "Xalis qənaət", all: "Elektrik + qaz", tip: "Açarı çevirin: bina necə dəyişir", cap: "Kapsul", panel: "Şit Bloku", edge: "Edge Server", lit: "yanan pəncərə", fan: "AHU fanı" },
   en: { k: "Main idea · on this building's data", h: ["2 device families.", "One brain.", "No walls torn down."], s: "On the ceiling the Smart Room Capsule sees people and air, in the panel the Smart Panel Unit measures and cuts power, and the Local Edge Server decides.", b: "Before", a: "After", use: "Annual use", cost: "Annual cost", save: "Net saving", all: "Electricity + gas", tip: "Flip the switch: watch the building change", cap: "Capsule", panel: "Panel Unit", edge: "Edge Server", lit: "lit windows", fan: "AHU fan" },
   ru: { k: "Основная идея · на данных этого здания", h: ["2 семейства устройств.", "Один мозг.", "Без ломки стен."], s: "На потолке Умная капсула видит людей и воздух, в щите Умный блок измеряет и отключает питание, Локальный Edge-сервер принимает решения.", b: "До", a: "После", use: "Годовое потребление", cost: "Годовые затраты", save: "Чистая экономия", all: "Электричество + газ", tip: "Переключите: смотрите, как меняется здание", cap: "Капсула", panel: "Блок в щите", edge: "Edge-сервер", lit: "горящих окон", fan: "вентилятор AHU" },
 };
@@ -118,15 +118,18 @@ export function Hero({ I, f, lang }) {
             ))}
           </Rv>
         </div>
-        <Rv d={300} className="relative mx-auto aspect-[300/330] w-full max-w-[420px]">
-          <Building after={after} litShareBefore={litB} litShareAfter={litA} />
-          <div className="ix-float ix-glass absolute -left-2 top-[18%] flex items-center gap-2 px-3 py-2 text-[12px] sm:-left-8"><Radar size={15} className="text-[#7fe0b1]" />{T.cap}</div>
-          <div className="ix-float f2 ix-glass absolute -right-2 top-[42%] flex items-center gap-2 px-3 py-2 text-[12px] sm:-right-6"><Cpu size={15} className="text-[#f7d873]" />{T.panel}</div>
-          <div className="ix-float f3 ix-glass absolute bottom-[22%] -left-2 sm:-left-10 flex items-center gap-2 px-3 py-2 text-[12px]"><Server size={15} className="text-[#9fd8e8]" />{T.edge}</div>
-          <div className="ix-glass absolute -bottom-3 right-[-4px] w-[52%] p-3 sm:-right-6">
-            <div className="flex justify-between font-mono text-[10.5px] text-white/60"><span>kWh</span><span>{f.nf(total)}</span></div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"><div className="ix-meter h-full rounded-full" style={{ width: `${(total / B.total) * 100}%`, background: after ? "var(--ix-ok)" : "var(--ix-waste)" }} /></div>
-            <div className="mt-1.5 font-mono text-[10.5px] text-white/50">{Math.round((after ? litA : litB) * 100)}% {T.lit} · {T.fan} {after ? "↓" : "100%"}</div>
+        <Rv d={300} className="mx-auto w-full max-w-[420px]">
+          <div className="relative aspect-[300/330] w-full">
+            <Building after={after} litShareBefore={litB} litShareAfter={litA} />
+            <div className="ix-float ix-glass absolute -left-2 top-[18%] flex items-center gap-2 px-3 py-2 text-[12px] sm:-left-8"><Radar size={15} className="text-[#7fe0b1]" />{T.cap}</div>
+            <div className="ix-float f2 ix-glass absolute -right-2 top-[42%] flex items-center gap-2 px-3 py-2 text-[12px] sm:-right-6"><Cpu size={15} className="text-[#f7d873]" />{T.panel}</div>
+            <div className="ix-float f3 ix-glass absolute bottom-[22%] -left-2 flex items-center gap-2 px-3 py-2 text-[12px] sm:-left-10"><Server size={15} className="text-[#9fd8e8]" />{T.edge}</div>
+          </div>
+          {/* the meter sits under the building, never over the lit windows */}
+          <div className="mt-4 rounded-2xl border border-white/15 bg-[#04161f]/85 p-3.5">
+            <div className="flex items-baseline justify-between gap-3 font-mono text-[11px] text-white/70"><span>{after ? T.a : T.b} · {f.u.kwh}/{lang === "ru" ? "год" : lang === "en" ? "yr" : "il"}</span><span className="text-[14px] font-semibold text-white">{f.nf(total)}</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="ix-meter h-full rounded-full" style={{ width: `${(total / B.total) * 100}%`, background: after ? "var(--ix-ok)" : "var(--ix-waste)" }} /></div>
+            <div className="mt-2 flex justify-between font-mono text-[11px] text-white/70"><span>{Math.round((after ? litA : litB) * 100)}% {T.lit}</span><span>{T.fan}: {after ? "VFD ↓" : "100%"}</span></div>
           </div>
         </Rv>
       </div>
@@ -209,107 +212,6 @@ export function HowItWorks({ lang }) {
             {pick(N.d, lang).map((x, i) => <li key={i} className="ix-fade flex gap-2.5 text-[13.5px] leading-snug" style={{ animationDelay: `${i * 70}ms`, animationFillMode: "both" }}><ArrowRight size={14} className="mt-0.5 shrink-0" style={{ color: N.c === "#9fd8e8" ? "#145a73" : N.c }} />{x}</li>)}
           </ul>
           <div className="mt-5 rounded-xl border border-dashed border-petrol/30 p-3 text-[12.5px] leading-relaxed text-muted"><b className="text-ink">{T[2]}: </b>{T[3]}</div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ════════════ 3 · A WORKING DAY: step-by-step visual flow ════════════ */
-const DAY = [
-  { t: "07:15", I: Sunrise, sc: [{ p: 0, l: 0, fan: 0, temp: "→ 22°", ahu: "0%" }],
-    h: { az: "Optimum Start", en: "Optimum Start", ru: "Optimum Start" },
-    d: { az: "Çöl stansiyası şaxtanı və ya istini görür. Damaltı və şüşəli mərtəbələr 15–20 dəq tez işə salınır. Boş binada AHU 0% bağlı qalır, yalnız otaqların isitmə/soyutması açılır — 08:00-da otaq 21–22 °C (qış) / 23–24 °C (yay). İşıq sönülüdür.",
-      en: "The outdoor station sees frost or heat. Top and glazed floors start 15–20 min earlier. In the empty building the AHU stays at 0%; only room heating/cooling runs — by 08:00 rooms are 21–22 °C (winter) / 23–24 °C (summer). Lights stay off.",
-      ru: "Метеостанция видит мороз или жару. Верхний и остеклённый этажи стартуют на 15–20 мин раньше. В пустом здании AHU на 0%, работает только отопление/охлаждение комнат — к 08:00 21–22 °C (зима) / 23–24 °C (лето). Свет выключен." } },
-  { t: "08:00", I: DoorOpen, sc: [{ p: 2, l: 1, fan: 0.2, temp: "22°", ahu: "10–20%" }, { p: 0, l: 0.5, fan: 0.15, temp: "22°", ahu: "10%" }],
-    h: { az: "Giriş və dəhliz", en: "Entrance and corridor", ru: "Вход и коридор" },
-    d: { az: "Qapı açılanda hava pərdəsi işə düşür. Dəhlizdə hər 10–12 m-dən bir Kapsul-Lite: adam keçəndə işıq 100%, boşda adi LED-də 50%, dimming-də 15–20%. AHU minimal 10–20%, kütlə çıxanda 50–80%.",
-      en: "An air curtain starts when the door opens. A Capsule-Lite every 10–12 m of corridor: light 100% when someone passes, 50% with plain LED or 15–20% with dimming when empty. AHU at a minimum 10–20%, 50–80% when crowds leave.",
-      ru: "При открытии двери включается воздушная завеса. Капсула-Lite каждые 10–12 м коридора: при проходе свет 100%, в пустом 50% (обычный LED) или 15–20% (диммирование). AHU минимум 10–20%, при выходе толпы 50–80%." } },
-  { t: "10:30", I: Users, sc: [{ p: 10, l: 1, fan: 1, temp: "22°", ahu: "100%", s: "" }, { p: 5, l: 1, fan: 0.5, temp: "22°", ahu: "50%", s: "5/10" }, { p: 0, l: 1, fan: 0.5, temp: "22°", ahu: "50%", s: "0–3′" }, { p: 0, l: 0, fan: 0.5, temp: "22°", ahu: "50%", s: "5–7′" }, { p: 0, l: 0, fan: 0, temp: "26°", ahu: "0%", s: "15–20′" }],
-    h: { az: "İş otağı: pilləli söndürmə", en: "Office: staged switch-off", ru: "Кабинет: ступенчатое отключение" },
-    d: { az: "CO₂ 600–800 ppm. 10 nəfərdən 5-i çıxanda VAV dərhal 50%. Otaq boşalanda: 0–3 dəq heç nə sönmür, 5–7 dəq işıq, 10–15 dəq TV/printer, 15–20 dəq Setback 18–19 / 26 °C və VAV 0%. Komfort pozulmur, yenə 30–40% qənaət qalır.",
-      en: "CO₂ 600–800 ppm. When 5 of 10 leave, VAV drops to 50% at once. When the room empties: 0–3 min nothing turns off, 5–7 min lights, 10–15 min TV/printer, 15–20 min setback 18–19 / 26 °C and VAV 0%. Comfort is kept, and 30–40% saving remains.",
-      ru: "CO₂ 600–800 ppm. Ушли 5 из 10 — VAV сразу 50%. Комната опустела: 0–3 мин ничего, 5–7 мин свет, 10–15 мин ТВ/принтер, 15–20 мин setback 18–19 / 26 °C и VAV 0%. Комфорт сохранён, остаётся 30–40% экономии." } },
-  { t: "14:00", I: Building2, sc: [{ p: 0, l: 0, fan: 0, temp: "30°", ahu: "0%", s: "Deep Sleep" }, { p: 12, l: 1, fan: 1, temp: "23°", ahu: "100%", s: "85 👤" }],
-    h: { az: "Zal, sanitar qovşaq, lift", en: "Halls, washrooms, lifts", ru: "Залы, санузлы, лифты" },
-    d: { az: "Akt zalı boşda Deep Sleep 12–14 / 30–32 °C, iclasdan 30–45 dəq əvvəl hazırlanır; 85 nəfəri 3D ToF sayır. Sanitar qovşaqda işıq 1 saniyədə yanır, çıxandan 2–5 dəq sonra sönür. Eskalator boşda 20–30% Eco-Creep, lift 10–15 dəq boşda işığı söndürür.",
-      en: "An empty hall sleeps at 12–14 / 30–32 °C and wakes 30–45 min before a meeting; 3D ToF counts the 85 people. Washroom light comes on in 1 s and goes off 2–5 min after leaving. Escalators creep at 20–30% when empty; an idle lift turns its cabin light off after 10–15 min.",
-      ru: "Пустой зал в Deep Sleep 12–14 / 30–32 °C, готовится за 30–45 мин до собрания; 3D ToF считает 85 человек. Свет в санузле за 1 с, гаснет через 2–5 мин. Эскалатор в пустом — 20–30% Eco-Creep, лифт гасит свет кабины через 10–15 мин простоя." } },
-  { t: "19:00", I: Moon, sc: [{ p: 3, l: 0.3, fan: 0.2, temp: "22°", ahu: "0%", s: "3–4 🚪" }, { p: 0, l: 0, fan: 0, temp: "16°", ahu: "0%", s: "15–16 / 28°" }],
-    h: { az: "Axşam, gecə, bayram", en: "Evening, night, holidays", ru: "Вечер, ночь, праздники" },
-    d: { az: "3–4 otaqda adam qalıbsa böyük AHU dayanır, yalnız həmin otaqların fan-koylu işləyir. Gecə və bayramda bina 15–16 / 28 °C qorumasındadır, çaynik/printer xətləri 0 Vt. 22:00–07:00 su axını görülsə klapan bağlanır. Server və nəzarətçi otağı 24/7 toxunulmazdır.",
-      en: "If people remain in 3–4 rooms, the big AHU stops and only those rooms' fan coils run. At night and on holidays the building is held at 15–16 / 28 °C, kettle/printer lines at 0 W. Water flow between 22:00 and 07:00 closes the leak valve. Server and security rooms are untouched 24/7.",
-      ru: "Если люди остались в 3–4 комнатах, большой AHU стоит, работают только их фанкойлы. Ночью и в праздники 15–16 / 28 °C, линии чайников/принтеров 0 Вт. Поток воды 22:00–07:00 закрывает клапан. Серверная и пост охраны 24/7 не трогаются." } },
-];
-const DAYT = { az: ["Bir iş günü", "Saatı seçin — otaq canlı dəyişir."], en: ["One working day", "Pick a time — the room changes live."], ru: ["Один рабочий день", "Выберите время — комната меняется вживую."] };
-
-function Room({ s }) {
-  const ppl = Array.from({ length: 10 });
-  return (
-    <svg viewBox="0 0 320 200" className="w-full" role="img" aria-label="room">
-      <rect x="10" y="10" width="300" height="180" rx="14" fill="#fff" stroke="#dfe5e8" />
-      {/* ceiling light + capsule */}
-      <rect x="110" y="18" width="100" height="8" rx="4" fill="#e8edf0" />
-      <ellipse className="ix-light" cx="160" cy="80" rx="120" ry="70" fill="url(#ixL)" opacity={s.l} />
-      <defs><radialGradient id="ixL" cx=".5" cy="0" r="1"><stop offset="0" stopColor="#f7d873" stopOpacity=".75" /><stop offset="1" stopColor="#f7d873" stopOpacity="0" /></radialGradient></defs>
-      <circle cx="160" cy="22" r="6" fill="#0b3b4f" /><circle cx="160" cy="22" r="2.5" fill="#2fbf7a" className="ix-pulse" />
-      {/* desks */}
-      {[40, 130, 220].map((x) => <rect key={x} x={x} y="140" width="62" height="8" rx="3" fill="#cfd8dd" />)}
-      {ppl.map((_, i) => {
-        const x = 52 + (i % 5) * 52, y = i < 5 ? 116 : 162, on = i < s.p;
-        return <g key={i} className="ix-person" style={{ opacity: on ? 1 : 0, transform: on ? "none" : "translateY(6px)" }}><circle cx={x} cy={y - 14} r="6" fill="#0b3b4f" /><rect x={x - 7} y={y - 7} width="14" height="14" rx="6" fill="#145a73" /></g>;
-      })}
-      {/* AHU vent */}
-      <g transform="translate(262 40)"><rect x="-22" y="-14" width="44" height="28" rx="6" fill="#eef2f4" stroke="#dfe5e8" />
-        <g className="ix-fan" style={{ "--spd": s.fan ? `${0.6 / s.fan}s` : "0s", animationPlayState: s.fan ? "running" : "paused" }}><path d="M0 0 L0 -9 M0 0 L8 5 M0 0 L-8 5" stroke="#0b3b4f" strokeWidth="2.4" strokeLinecap="round" /></g></g>
-      {/* thermometer */}
-      <g transform="translate(36 38)"><rect x="-4" y="-16" width="8" height="30" rx="4" fill="#eef2f4" stroke="#dfe5e8" /><circle cy="16" r="7" fill={parseFloat(s.temp.replace(/[^\d.]/g, "")) >= 25 || parseFloat(s.temp.replace(/[^\d.]/g, "")) <= 17 ? "#2fbf7a" : "#e4572e"} /></g>
-    </svg>
-  );
-}
-
-export function DayFlow({ lang }) {
-  const T = pick(DAYT, lang);
-  const [i, setI] = useState(2);
-  const [k, setK] = useState(0);
-  const st = DAY[i];
-  /* each moment plays its own small sequence (e.g. the staged switch-off) */
-  useEffect(() => { if (st.sc.length < 2) return; const id = setInterval(() => setK((x) => (x + 1) % st.sc.length), 1700); return () => clearInterval(id); }, [i, st.sc.length]);
-  const s = st.sc[k] || st.sc[0];
-  return (
-    <section>
-      <Rv className="flex flex-wrap items-end gap-3"><h3 className="display text-[clamp(26px,3vw,38px)] leading-tight">{T[0]}</h3><p className="pb-1.5 text-[13.5px] text-muted">{T[1]}</p></Rv>
-      <Rv d={100} className="relative mt-6">
-        <div className="absolute left-0 right-0 top-[22px] hidden h-[3px] rounded-full bg-line sm:block" />
-        <div className="ix-prog absolute left-0 top-[22px] hidden h-[3px] rounded-full bg-gradient-to-r from-[#2fbf7a] to-[#0b3b4f] sm:block" style={{ width: `${(i / (DAY.length - 1)) * 100}%` }} />
-        <div role="tablist" className="relative flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-5 sm:overflow-visible">
-          {DAY.map((d, j) => (
-            <button key={j} role="tab" aria-selected={i === j} onClick={() => { setI(j); setK(0); }}
-              className="ix-step flex min-w-[140px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 py-2.5 text-center hover:-translate-y-0.5 sm:min-w-0">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-paper/80 text-petrol"><d.I size={16} /></span>
-              <span className="font-mono text-[12px] opacity-80">{d.t}</span>
-              <span className="text-[12.5px] font-medium leading-tight">{pick(d.h, lang)}</span>
-            </button>
-          ))}
-        </div>
-      </Rv>
-      <div key={i} className="ix-fade mt-5 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-        <div className="ix-glass-l relative p-3 sm:p-4">
-          <Room s={s} />
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center font-mono text-[11.5px]">
-            <div className="rounded-lg bg-paper/70 py-1.5">👤 {s.p}</div>
-            <div className="rounded-lg bg-paper/70 py-1.5">🌡 {s.temp}</div>
-            <div className="rounded-lg bg-paper/70 py-1.5">AHU {s.ahu}</div>
-          </div>
-          {s.s && <div className="absolute right-5 top-5 rounded-full bg-petrol px-2.5 py-1 font-mono text-[11px] text-white">{s.s}</div>}
-        </div>
-        <div className="flex flex-col justify-center">
-          <div className="font-mono text-[13px] text-muted">{st.t}</div>
-          <h4 className="display mt-1 text-[28px] leading-tight">{pick(st.h, lang)}</h4>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-ink/85">{pick(st.d, lang)}</p>
-          {st.sc.length > 1 && <div className="mt-4 flex gap-1.5">{st.sc.map((_, j) => <span key={j} className="h-1.5 flex-1 rounded-full transition-colors duration-500" style={{ background: j <= k ? "#2fbf7a" : "var(--color-line)" }} />)}</div>}
         </div>
       </div>
     </section>

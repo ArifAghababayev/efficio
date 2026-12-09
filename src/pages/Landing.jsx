@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Upload, ShieldCheck, Eye, UserCheck, FileSearch, Ruler } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { LANDING } from "../content/landing.js";
-import { TEAM } from "../content/team.js";
 import { makeFmt } from "../core/format.js";
 import { TYPE_COLOR } from "../core/solutions.js";
 import { Logo, LangSwitch, Button, Reveal, CountUp, Kicker, TypeIcon, go } from "../ui.jsx";
@@ -24,7 +23,6 @@ export default function Landing() {
       <How L={L} demo={demo} />
       <Findings L={L} R={demo?.R} enter={enter} />
       <Safety L={L} />
-      <Team L={L} />
       <Cta L={L} enter={enter} t={t} />
       <Footer L={L} />
     </div>
@@ -337,33 +335,6 @@ function Safety({ L }) {
               <h3 className="display text-[22px] leading-snug">{title}</h3>
               <p className="col-start-2 mt-2 text-[14.5px] leading-relaxed text-muted sm:col-start-3 sm:mt-0">{body}</p>
             </Reveal>); })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── Team ───────── */
-function Team({ L }) {
-  const { lang } = useApp();
-  return (
-    <section id="team" className="scroll-mt-20 border-b border-line bg-surface">
-      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 lg:py-24">
-        <div className="grid grid-cols-12 gap-6">
-          <Reveal className="col-span-12 md:col-span-7"><Kicker>{L.teamKicker}</Kicker><h2 className="display mt-5 text-[clamp(30px,3.8vw,48px)] leading-[1.05]">{L.teamTitle}</h2></Reveal>
-          <Reveal delay={100} className="col-span-12 self-end md:col-span-5"><p className="text-muted">{L.teamLead}</p></Reveal>
-        </div>
-        <div className="mt-12 grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-5">
-          {TEAM.map((p, i) => (
-            <Reveal key={i} delay={i * 60} className={`border-b border-line py-6 sm:pr-6 ${i ? "lg:border-l lg:pl-6" : ""} ${i % 2 ? "sm:border-l sm:pl-6 lg:pl-6" : ""}`}>
-              <div className={`grid h-12 w-12 place-items-center rounded-full font-mono text-[13px] ${p.role === "energy" ? "bg-volt text-ink" : "bg-petrol text-white"}`}>
-                {p.name ? p.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() : String(i + 1).padStart(2, "0")}
-              </div>
-              {p.name && <div className="display mt-4 text-[20px]">{p.name}</div>}
-              <div className={`${p.name ? "mt-1" : "mt-4"} text-[14px] font-medium`}>{L.roles[p.role]}</div>
-              <div className="mt-1 text-[13px] text-muted">{p.focus[lang]}</div>
-            </Reveal>
-          ))}
         </div>
       </div>
     </section>

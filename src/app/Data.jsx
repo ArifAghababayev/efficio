@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { Upload, RotateCw } from "lucide-react";
+import { Upload, RotateCw, Check, X, FileSpreadsheet, Trash2, Plus } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { IO } from "../core/vatora/io.js";
+import { Detect } from "../core/vatora/detect_robust.js";
 import { Button, Panel, go } from "../ui.jsx";
 
 export function QualityGrid() {
@@ -22,7 +23,9 @@ export function QualityGrid() {
 }
 
 export default function Data({ sub }) {
-  const { t, fmt, data, ingest, ml, runML } = useApp();
+  const { t, fmt, data, ingest, ml, runML, loadFiles, clearFiles, lang } = useApp();
+  const [pending, setPending] = useState([]);   // [{ file, kind: 'hourly'|'equipment'|'unknown', rows }]
+  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [over, setOver] = useState(false);
   const [map, setMap] = useState(() => ({ ...(data?.map || {}) }));
@@ -51,19 +54,38 @@ export default function Data({ sub }) {
     );
   }
 
+  const U = UP[lang] || UP.az;
+  /* 1) pick: read each file only to tell what it is — nothing is analysed yet */
   const handle = async (files) => {
     if (!files?.length) return;
     setMsg(t.up_reading);
-    try {
-      const all = []; for (const f of files) all.push(...(await IO.readFile(f)));
-      const err = ingest(all, null, [...files].map((f) => f.name).join(", "));
-      /* also send the files to the Python ML engine, if it is running (results appear under "AI analysis").
-         It picks the hourly file and the optional equipment table by itself. */
-      const sendable = [...files].filter((f) => /\.(xlsx|xlsm|xls|csv|txt)$/i.test(f.name));
-      if (!err && sendable.length && ml.online !== false) runML(sendable);   /* null = still checking: try anyway */
-      if (err) setMsg(err); else { setMsg(""); go("/app/overview/0"); }
-    } catch (e) { setMsg(`${t.up_err} (${e.message})`); }
+    const add = [];
+    for (const f of files) {
+      let kind = "unknown", rows = 0;
+      try {
+        const det = Detect.fromSheets(await IO.readFile(f));
+        if (det.ts) { kind = "hourly"; rows = det.ts.body.length; } else if (det.eq) { kind = "equipment"; rows = det.eq.body ? det.eq.body.length : 0; }
+      } catch { /* unreadable: stays unknown */ }
+      add.push({ file: f, kind, rows });
+    }
+    setPending((p) => [...p.filter((x) => !add.some((y) => y.file.name === x.file.name)), ...add]);
+    setMsg("");
+    if (input.current) input.current.value = "";
   };
+  /* 2) confirm: analyse in the browser, then send to the AI engine */
+  const confirm = async () => {
+    const files = pending.filter((p) => p.kind !== "unknown").map((p) => p.file);
+    if (!files.length) return setMsg(U.none);
+    setBusy(true); setMsg(t.up_reading);
+    try {
+      const err = await loadFiles(files);
+      if (err) { setMsg(err); setBusy(false); return; }
+      const sendable = files.filter((f) => /\.(xlsx|xlsm|xls|csv|txt)$/i.test(f.name));
+      if (sendable.length && ml.online !== false) runML(sendable);   /* null = still checking: try anyway */
+      setPending([]); setMsg(""); setBusy(false); go("/app/overview/0");
+    } catch (e) { setMsg(`${t.up_err} (${e.message})`); setBusy(false); }
+  };
+  const hasHourly = pending.some((p) => p.kind === "hourly");
 
   return (
     <div className="space-y-5">
@@ -78,6 +100,36 @@ export default function Data({ sub }) {
         </div>
         <p className="mt-4 min-h-5 text-[13px] text-muted" role="status">{msg}</p>
       </div>
+
+      {pending.length > 0 && (
+        <Panel title={U.title} sub={U.sub}>
+          <ul className="divide-y divide-line rounded-md border border-line">
+            {pending.map((p) => (
+              <li key={p.file.name} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <FileSpreadsheet size={18} className="text-muted" />
+                <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium">{p.file.name}</div><div className="font-mono text-[11.5px] text-muted">{fmt.nf(p.file.size / 1024)} KB{p.rows ? ` · ${fmt.nf(p.rows)} ${U.rows}` : ""}</div></div>
+                <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${p.kind === "hourly" ? "bg-ok/12 text-ok" : p.kind === "equipment" ? "bg-petrol/10 text-petrol" : "bg-waste-tint text-waste"}`}>{U.kind[p.kind]}</span>
+                <button onClick={() => setPending((x) => x.filter((y) => y !== p))} className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-ink/5 hover:text-ink" aria-label={U.remove}><X size={15} /></button>
+              </li>
+            ))}
+          </ul>
+          {!hasHourly && <p className="mt-3 text-[13px] text-waste">{U.needHourly}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button onClick={confirm} disabled={!hasHourly || busy}><Check size={15} />{busy ? t.up_reading : U.ok}</Button>
+            <Button variant="ghost" onClick={() => input.current?.click()}><Plus size={15} />{U.more}</Button>
+            <Button variant="ghost" onClick={() => setPending([])}>{U.cancel}</Button>
+            <span className="text-[12.5px] text-muted">{U.ai}</span>
+          </div>
+        </Panel>
+      )}
+
+      {data && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-[13.5px]">
+          <span className="h-2 w-2 rounded-full bg-ok" /><span className="min-w-0 flex-1 truncate">{U.loaded}: <b>{data.srcName}</b></span>
+          <span className="text-[12px] text-muted">{U.keep}</span>
+          <Button size="sm" variant="ghost" onClick={clearFiles}><Trash2 size={14} />{U.clear}</Button>
+        </div>
+      )}
       {data && <QualityGrid />}
     </div>
   );
@@ -88,3 +140,21 @@ function NoFileHint() {
   const x = { az: "N/A — əvvəlcə «Yüklə» tabında fayl seçin.", en: "N/A — first pick a file on the Upload tab.", ru: "N/A — сначала выберите файл на вкладке «Загрузка»." };
   return <div className="rounded-lg border border-line bg-surface p-6 text-[14px] text-muted"><span className="display mr-3 text-[22px] text-ink">N/A</span>{(x[lang] || x.az).replace(/^N\/A — /, "")}</div>;
 }
+
+const UP = {
+  az: { title: "Seçilmiş fayllar — təsdiqləyin", sub: "Fayllar hələ analiz olunmayıb. Növünü yoxlayın, lazımsızı çıxarın, sonra təsdiqləyin.", rows: "sətir",
+    kind: { hourly: "Saatlıq istehlak", equipment: "Avadanlıq cədvəli", unknown: "Tanınmadı — istifadə olunmayacaq" }, remove: "Çıxar",
+    needHourly: "Saatlıq istehlak faylı lazımdır — onsuz analiz mümkün deyil.", ok: "Təsdiqlə və analiz et", more: "Fayl əlavə et", cancel: "Ləğv et",
+    ai: "Təsdiqdən sonra sayt hesablayır, AI (XGBoost) serveri qoşuludursa ona da göndərilir.", none: "Tanınan fayl yoxdur.",
+    loaded: "Yüklənmiş", keep: "Səhifə yenilənəndə qalır; tab və ya brauzer bağlananda silinir.", clear: "Faylı sil" },
+  en: { title: "Selected files — please confirm", sub: "The files are not analysed yet. Check their type, remove what you do not need, then confirm.", rows: "rows",
+    kind: { hourly: "Hourly consumption", equipment: "Equipment table", unknown: "Not recognised — will not be used" }, remove: "Remove",
+    needHourly: "An hourly consumption file is needed — analysis is not possible without it.", ok: "Confirm and analyse", more: "Add a file", cancel: "Cancel",
+    ai: "After you confirm, the site computes and, if the AI (XGBoost) server is connected, the files go to it too.", none: "No recognised file.",
+    loaded: "Loaded", keep: "Kept on reload; removed when the tab or browser is closed.", clear: "Remove file" },
+  ru: { title: "Выбранные файлы — подтвердите", sub: "Файлы ещё не анализировались. Проверьте тип, уберите лишнее и подтвердите.", rows: "строк",
+    kind: { hourly: "Почасовое потребление", equipment: "Таблица оборудования", unknown: "Не распознан — не будет использован" }, remove: "Убрать",
+    needHourly: "Нужен почасовой файл потребления — без него анализ невозможен.", ok: "Подтвердить и анализировать", more: "Добавить файл", cancel: "Отмена",
+    ai: "После подтверждения сайт считает, а если сервер ИИ (XGBoost) подключён — файлы уходят и туда.", none: "Нет распознанных файлов.",
+    loaded: "Загружено", keep: "Сохраняется при обновлении; удаляется при закрытии вкладки или браузера.", clear: "Удалить файл" },
+};

@@ -36,7 +36,7 @@ const PAGE = { overview: Overview, flow: Flow, receipts: Receipts, optimize: Opt
 const NO_FILE_OK = new Set(["data", "settings"]);
 
 export default function Shell({ page, sub }) {
-  const { t, fmt, data, R, isOpen, cfg, lang } = useApp();
+  const { t, fmt, data, R, isOpen, cfg, lang, restoring } = useApp();
   const [chat, setChat] = useState(false);
   const nav = NAV.find((n) => n[0] === page);
   const Page = PAGE[page];
@@ -63,7 +63,7 @@ export default function Shell({ page, sub }) {
         <div className="mt-7">
           {ready
             ? <div key={page + sub} className="fadein"><Guard key={page + sub + (R ? R.total : 0)}><Page sub={Math.min(sub, (nav?.[2].length || 1) - 1)} /></Guard></div>
-            : <NoFile />}
+            : restoring ? <Skeleton /> : <NoFile />}
         </div>
       </main>
 
@@ -100,6 +100,15 @@ function NoFile() {
       <div className="grid gap-4 sm:grid-cols-4" aria-hidden>
         {[0, 1, 2, 3].map((i) => <div key={i} className="grid h-28 place-items-center rounded-lg border border-dashed border-line font-mono text-[22px] text-line">N/A</div>)}
       </div>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-4" aria-busy="true">
+      {[0, 1, 2, 3].map((i) => <div key={i} className="h-32 animate-pulse rounded-lg border border-line bg-surface" />)}
+      <div className="h-80 animate-pulse rounded-lg border border-line bg-surface sm:col-span-4" />
     </div>
   );
 }

@@ -5,7 +5,9 @@ import { useApp } from "../store.jsx";
 import { Panel } from "../ui.jsx";
 import { computeIdea, IDEA_DEF } from "../core/idea.js";
 import { hasEquipment, NoEquipment } from "./Equipment.jsx";
-import { Hero, HowItWorks, DayFlow, Bento, Groups, Chain, Rv } from "./IdeaVisual.jsx";
+import { Hero, HowItWorks, Bento, Groups, Chain, Rv } from "./IdeaVisual.jsx";
+import DayLogic from "./DayLogic.jsx";
+import IdeaCost from "./IdeaCost.jsx";
 
 
 /* ── text, AZ / EN / RU ── */
@@ -240,12 +242,13 @@ export default function Idea({ sub }) {
   const kw = (v) => f.nf(v) + " " + f.u.kwh, az = (v) => f.nf(v) + " AZN";
   if (sub === 1) return <PctTable I={I} t={t} f={f} lang={lang} D={D} />;
   if (sub === 2) return <How I={I} t={t} f={f} lang={lang} D={D} />;
+  if (sub === 3) return <IdeaCost I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />;
 
   return (
     <div className="ix space-y-10 sm:space-y-14">
       <Hero I={I} f={f} lang={lang} />
       <HowItWorks lang={lang} />
-      <DayFlow lang={lang} />
+      <DayLogic lang={lang} />
       <Bento I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
       <Chain I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
       {hasEquipment(data) ? <Groups A={A} f={f} t={t} /> : <div className="space-y-2"><NoEquipment lang={lang} compact /><p className="px-1 text-[12.5px] text-muted">{t.noeq}</p></div>}

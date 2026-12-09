@@ -8,12 +8,32 @@ import { I18N, SOL } from "./core/i18n.js";
 import { makeFmt } from "./core/format.js";
 import { createExports } from "./core/export.js";
 import { ML } from "./core/ml.js";
+import { IO } from "./core/vatora/io.js";
 
 const MEM = {};
 export const LS = {
   get(k, d) { try { const v = localStorage.getItem("nebz." + k); if (v !== null) return JSON.parse(v); } catch { /* storage blocked */ } return k in MEM ? MEM[k] : d; },
   set(k, v) { MEM[k] = v; try { localStorage.setItem("nebz." + k, JSON.stringify(v)); } catch { /* storage blocked */ } },
 };
+
+/* The uploaded files live in sessionStorage: they survive a reload, and are gone when the tab or the
+   browser is closed (then every section shows N/A again). Nothing leaves the computer. */
+const SS = {
+  get(k) { try { const v = sessionStorage.getItem("efficio." + k); return v ? JSON.parse(v) : null; } catch { return null; } },
+  set(k, v) { try { if (v == null) sessionStorage.removeItem("efficio." + k); else sessionStorage.setItem("efficio." + k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+const toB64 = (buf) => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = (s) => { const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; };
+async function saveFiles(files) {
+  const out = [];
+  for (const f of files) out.push({ name: f.name, type: f.type || "", b64: toB64(await f.arrayBuffer()) });
+  return SS.set("files", out);
+}
+function savedFiles() {
+  const a = SS.get("files");
+  if (!Array.isArray(a) || !a.length) return null;
+  try { return a.map((x) => new File([fromB64(x.b64)], x.name, { type: x.type })); } catch { return null; }
+}
 
 export const DEFAULT_CFG = { tariff: 0.125, co2: 0.45, cop: 3.0, boilerEff: 0.9, building: "A binası" };
 
@@ -50,7 +70,7 @@ export function AppProvider({ children }) {
   const [data, setData] = useState(null); // { R, det, sheets, map, isDemo, srcName }
 
   /* ---- Python ML engine (XGBoost). Optional: the site works without it. ---- */
-  const [ml, setMl] = useState({ online: null, busy: false, result: null, error: "", src: null, pending: null, startedAt: 0 });
+  const [ml, setMl] = useState(() => { const m = SS.get("ml"); return { online: null, busy: false, result: m ? m.result : null, error: "", src: m ? m.src : null, pending: null, startedAt: 0 }; });
   const lastFile = useRef(null);
   const busyRef = useRef(false);
   const runId = useRef(0);
@@ -75,6 +95,7 @@ export function AppProvider({ children }) {
       if (id !== runId.current) return;           // a newer upload replaced this one
       busyRef.current = false;
       setMl({ online: true, busy: false, result, error: "", src: name, pending: null, startedAt: 0 });
+      if (f) SS.set("ml", { src: name, result });
     } catch (e) {
       if (id !== runId.current) return;
       busyRef.current = false;
@@ -103,6 +124,28 @@ export function AppProvider({ children }) {
     setData({ R, raw, det, sheets, map, isDemo: srcName === "demo", srcName: srcName || data?.srcName || "" });
     return null;
   }, [cfg, lang, data]);
+
+  /* read, analyse and remember the chosen files (the AI run is started separately by the caller) */
+  const loadFiles = useCallback(async (files, { persist = true } = {}) => {
+    const all = [];
+    for (const f of files) all.push(...(await IO.readFile(f)));
+    const err = ingest(all, null, [...files].map((f) => f.name).join(", "));
+    if (!err) {
+      lastFile.current = [...files].filter((f) => /\.(xlsx|xlsm|xls|csv|txt)$/i.test(f.name));
+      if (persist) { const ok = await saveFiles(files); if (!ok) SS.set("files", null); }
+    }
+    return err;
+  }, [ingest]);
+  const clearFiles = useCallback(() => { SS.set("files", null); SS.set("ml", null); setData(null); setMl((m) => ({ ...m, result: null, src: null, error: "" })); }, []);
+  const [restoring, setRestoring] = useState(() => !!SS.get("files"));
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    const files = savedFiles();
+    if (!files) { setRestoring(false); return; }
+    loadFiles(files, { persist: false }).finally(() => setRestoring(false));
+  }, [loadFiles]);
 
   const replaceR = useCallback((R, raw) => setData((d) => (d ? { ...d, R, raw: raw || d.raw } : d)), []);
 
@@ -138,8 +181,8 @@ export function AppProvider({ children }) {
     const isOpen = (f) => status[f.id + f.start] !== "closed";
     const exports = () => createExports({ lang, cfg, status, plan, costs, R: data.R, isDemo: data.isDemo });
     return { lang, setLang, t, s, fmt, cfg, setCfg, status, isOpen, toggleStatus, replaceStatus, plan, togglePlan, costs, setCost,
-      session, signIn, signOut, data, R: data?.R, loadDemo, ingest, replaceR, exports, ml, runML, runMLSample, checkML };
-  }, [lang, setLang, cfg, setCfg, status, toggleStatus, replaceStatus, plan, togglePlan, costs, setCost, session, signIn, signOut, data, loadDemo, ingest, replaceR, ml, runML, runMLSample, checkML]);
+      session, signIn, signOut, data, R: data?.R, loadDemo, ingest, loadFiles, clearFiles, restoring, replaceR, exports, ml, runML, runMLSample, checkML };
+  }, [lang, setLang, cfg, setCfg, status, toggleStatus, replaceStatus, plan, togglePlan, costs, setCost, session, signIn, signOut, data, loadDemo, ingest, loadFiles, clearFiles, restoring, replaceR, ml, runML, runMLSample, checkML]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
