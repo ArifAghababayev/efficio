@@ -301,3 +301,7 @@ Object.assign(I18N.en, { p_flow: "How the waste was found", p_optimize: "Optimiz
 Object.assign(I18N.ru, { p_flow: "Как найдены потери", p_optimize: "Оптимизация", p_clean: "Очистка", s_flowmap: "16 шагов", s_bank: "Доказательство по дням", s_ai: "ИИ (XGBoost)", s_optsim: "Симулятор", s_optmeth: "Методика", s_optprev: "Предотвращение", s_sched: "Графики", s_meter: "Проверка счётчика", s_self: "Самоочистка правила", s_g14: "Качество модели (ASHRAE G14)" });
 
 export { I18N, SOL };
+
+Object.assign(I18N.az, { p_idea: "Əsas ideya", s_ideaba: "Əvvəl və sonra", s_ideapct: "Faizlər → dəqiq rəqəm", s_ideahow: "Necə hesablandı" });
+Object.assign(I18N.en, { p_idea: "Main idea", s_ideaba: "Before and after", s_ideapct: "Percentages → exact figures", s_ideahow: "How it was computed" });
+Object.assign(I18N.ru, { p_idea: "Основная идея", s_ideaba: "До и после", s_ideapct: "Проценты → точные цифры", s_ideahow: "Как посчитано" });

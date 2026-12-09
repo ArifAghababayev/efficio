@@ -15,3 +15,15 @@
 .vx .rsol-n { margin-top: 8px; }
 .vx .rsol-wo { margin-top: 12px; }
 .vx .rsol-wo table { margin-top: 6px; }
+.vx .amt .amt-cur { font-size: .5em; font-weight: 600; margin-left: 4px; letter-spacing: 0; }
+
+/* ⓘ explanation buttons on Optimallaşdırma */
+.vx .opi-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 8px; border-radius: 50%; border: 1.5px solid var(--petrol, #0B3B4F); background: #fff; color: var(--petrol, #0B3B4F); font: italic 700 12px/1 Georgia, serif; cursor: pointer; vertical-align: middle; flex-shrink: 0; padding: 0; }
+.vx .opi-btn:hover, .vx .opi-btn:focus-visible { background: var(--petrol, #0B3B4F); color: #fff; outline: none; }
+.vx .op-mh .opi-btn { margin-left: 6px; }
+.opi-pop { position: fixed; z-index: 1000; background: #fff; border: 1px solid #D5DDE3; border-radius: 12px; box-shadow: 0 12px 32px rgba(11,59,79,.18); padding: 14px 16px 6px; font-size: 13.5px; line-height: 1.5; color: #1F2A33; max-height: 70vh; overflow: auto; }
+.opi-pop .opi-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; color: #0B3B4F; }
+.opi-pop .opi-x { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: #5B6670; padding: 0 2px; }
+.opi-pop p { margin: 0 0 8px; }
+.vx .ev .bars b.num { white-space: nowrap; }
+.vx .ev .ev-u { font-weight: 500; font-size: .85em; color: #5B6670; }

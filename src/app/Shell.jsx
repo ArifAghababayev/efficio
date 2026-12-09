@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, Sparkles, ReceiptText, TrendingDown, Server, Filter, FileText, Database, Settings as Cog, Menu, X, LogOut, MessageSquareText, BrainCircuit } from "lucide-react";
+import { Activity, Sparkles, ReceiptText, TrendingDown, Server, Filter, FileText, Database, Settings as Cog, Menu, X, LogOut, MessageSquareText, BrainCircuit, Lightbulb } from "lucide-react";
 import { useApp, lightState } from "../store.jsx";
 import { Logo, LangSwitch, Tabs, StatusLight, go } from "../ui.jsx";
 import Overview from "./Overview.jsx";
@@ -12,6 +12,7 @@ import Assistant from "./Assistant.jsx";
 import Flow from "./Flow.jsx";
 import Optimize from "./Optimize.jsx";
 import Clean from "./Clean.jsx";
+import Idea from "./Idea.jsx";
 
 /* Same sections, order and tabs as the teammate's Vatora dashboard */
 const NAV = [
@@ -19,12 +20,13 @@ const NAV = [
   ["flow", Sparkles, ["s_flowmap", "s_bank", "s_ai"]],
   ["receipts", ReceiptText, ["s_open", "s_closed", "s_owners"]],
   ["optimize", TrendingDown, ["s_optsim", "s_optmeth", "s_optprev"]],
+  ["idea", Lightbulb, ["s_ideaba", "s_ideapct", "s_ideahow"]],
   ["equipment", Server, ["s_groups", "s_finger", "s_sched"]],
   ["reports", FileText, ["s_files", "s_eis", "s_method"]],
   ["clean", Filter, ["s_meter", "s_self", "s_g14"]],
   ["data", Database, ["s_upload", "s_columns", "s_quality"]],
 ];
-const PAGE = { overview: Overview, flow: Flow, receipts: Receipts, optimize: Optimize, equipment: Equipment, reports: Reports, clean: Clean, data: Data, settings: Settings };
+const PAGE = { overview: Overview, flow: Flow, receipts: Receipts, optimize: Optimize, idea: Idea, equipment: Equipment, reports: Reports, clean: Clean, data: Data, settings: Settings };
 
 function NavList({ page, openN, t, onPick }) {
   return (

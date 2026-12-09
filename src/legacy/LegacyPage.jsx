@@ -6,6 +6,7 @@ import { useApp } from "../store.jsx";
 import { go } from "../ui.jsx";
 import { S, setRender, installSlider, RU_I18N, pFlow, pOptimize, pClean, pSchedule, pReceipts } from "./vatora_pages.js";
 import { solutionsHtml, workOrderMeasuresHtml } from "./receiptSolutions.js";
+import { decorateOptimize } from "./optInfo.js";
 import "./vatora.css";
 import "./extra.css";
 
@@ -13,8 +14,11 @@ const FN = { flow: pFlow, optimize: pOptimize, clean: pClean, schedule: pSchedul
 /* pSchedule is his Avadanlıq › Qrafiklər tab: his code knows it as page "equipment", sub 2 */
 const HIS = (page, sub) => (page === "schedule" ? ["equipment", 2] : [page, sub]);
 
+const UNIT = { az: "kVt·saat", en: "kWh", ru: "кВт·ч" };
+
 /* our additions on top of his page, after every draw */
 function decorate(page, P, app) {
+  if (page === "optimize") return decorateOptimize(P, app.lang);
   if (page !== "receipts") return;
   const opts = { lang: app.lang, tariff: app.cfg.tariff, costs: app.costs, plan: app.plan, nf: app.fmt.nf };
   P.querySelectorAll(".receipt[id^='r-']").forEach((card) => {
@@ -22,6 +26,20 @@ function decorate(page, P, app) {
     const foot = card.querySelector(".foot");
     if (!f || !foot || card.querySelector(".rsol")) return;
     foot.insertAdjacentHTML("beforebegin", solutionsHtml(f, opts));
+    /* "3 593 AZN" on one line: move the currency next to the amount, kWh stays below */
+    const amt = card.querySelector(".amt"), b = amt && amt.querySelector("b"), sp = amt && amt.querySelector("span");
+    if (b && sp && /^AZN\s*·\s*/.test(sp.textContent)) {
+      b.insertAdjacentHTML("beforeend", '<small class="amt-cur">AZN</small>');
+      sp.textContent = sp.textContent.replace(/^AZN\s*·\s*/, "");
+    }
+    /* evidence bars are daily kWh: write the unit and the money next to each number */
+    card.querySelectorAll(".ev .bars > div > b.num").forEach((el) => {
+      if (el.dataset.azn) return;
+      const v = parseFloat(el.textContent.replace(/[\s\u00a0\u202f]/g, "").replace(",", "."));
+      if (!isFinite(v)) return;
+      el.dataset.azn = "1";
+      el.insertAdjacentHTML("beforeend", `<small class="ev-u"> ${UNIT[app.lang] || UNIT.az} · </small>${app.fmt.nf(v * (app.cfg.tariff || 0.125))}<small class="ev-u"> AZN</small>`);
+    });
   });
   P.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => app.togglePlan(b.dataset.plan)));
 }
