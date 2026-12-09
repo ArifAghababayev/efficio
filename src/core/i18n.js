@@ -305,3 +305,20 @@ export { I18N, SOL };
 Object.assign(I18N.az, { p_idea: "Əsas ideya", s_ideaba: "Əvvəl və sonra", s_ideapct: "Faizlər → dəqiq rəqəm", s_ideahow: "Necə hesablandı" });
 Object.assign(I18N.en, { p_idea: "Main idea", s_ideaba: "Before and after", s_ideapct: "Percentages → exact figures", s_ideahow: "How it was computed" });
 Object.assign(I18N.ru, { p_idea: "Основная идея", s_ideaba: "До и после", s_ideapct: "Проценты → точные цифры", s_ideahow: "Как посчитано" });
+
+/* finding types the engine can produce that the first texts lacked (from the teammate's dictionary) */
+Object.assign(I18N.az.T, {
+  allday: { t: "Bütün gün (24 saat) artıq yük", c: (f) => `İş saatlarında, gecə və axşam eyni günlərdə eyni güclü (~${Math.round(f.avgKw)} kVt) artıq yük var: bir avadanlıq gecə-gündüz işləyir.`, a: "24 saat işləyən avadanlığı tapın: server otağı kondisioneri, nasos, ventilyasiya; əl rejimində qalan qurğuları yoxlayın.", o: "Baş mühəndis" },
+  hvac: { t: "Əsas istilik/soyuq sisteminin səmərəliliyi düşüb", c: (f) => `İş saatlarında istehlak gözləniləndən +${Math.round(f.pct * 100)}% yüksəkdir və artıq yük binanın öz yükü ilə birlikdə böyüyür. Faylda temperatur olmadığı üçün bunun soyutma, yoxsa isitmə olduğu ayrıca deyilə bilmir.`, a: "Çiller/VRF və qazanxananın rejimini, filtrləri və nasosları yoxlayın.", o: "Baş mühəndis (HVAC)" },
+  base: { t: "İş saatlarında sabit əlavə yük", c: (f) => `İş saatlarında istehlak gözləniləndən +${Math.round(f.pct * 100)}% yüksəkdir, artım yükdən asılı deyil. Adətən ventilyasiyanın tam gücdə və ya əl rejimində qalması, söndürülməyən avadanlıq.`, a: "AHU rejimini və BMS cədvəlini yoxlayın, əl rejimində qalan avadanlığı tapın.", o: "Baş mühəndis (HVAC)" }
+});
+Object.assign(I18N.en.T, {
+  allday: { t: "All-day (24 h) excess load", c: (f) => `The same extra load (~${Math.round(f.avgKw)} kW) appears in work hours, at night and in the evening on the same days: one piece of equipment runs around the clock.`, a: "Find the equipment running 24 h: server-room AC, pumps, ventilation; check units left in manual mode.", o: "Chief engineer" },
+  hvac: { t: "Main heating/cooling plant lost efficiency", c: (f) => `Work-hour use is +${Math.round(f.pct * 100)}% above expected and the excess grows with the building's own load. The file has no temperature, so cooling and heating cannot be told apart.`, a: "Check chiller/VRF and boiler staging, filters and pumps.", o: "Chief engineer (HVAC)" },
+  base: { t: "Flat extra load in work hours", c: (f) => `Work-hour use is +${Math.round(f.pct * 100)}% above expected and the excess does not follow the load. Usually ventilation left at full speed or in manual mode, or equipment not switched off.`, a: "Check AHU mode and the BMS schedule; find equipment left in manual mode.", o: "Chief engineer (HVAC)" }
+});
+Object.assign(I18N.ru.T, {
+  allday: { t: "Круглосуточная лишняя нагрузка", c: (f) => `Одинаковая лишняя нагрузка (~${Math.round(f.avgKw)} кВт) в рабочие часы, ночью и вечером в одни и те же дни: оборудование работает круглосуточно.`, a: "Найдите оборудование, работающее 24 ч: кондиционер серверной, насосы, вентиляция; проверьте ручной режим.", o: "Главный инженер" },
+  hvac: { t: "Основная система тепла/холода потеряла эффективность", c: (f) => `В рабочие часы потребление на +${Math.round(f.pct * 100)}% выше ожидаемого, и перерасход растёт вместе с нагрузкой здания. В файле нет температуры, поэтому охлаждение и отопление не различить.`, a: "Проверить ступени чиллера/VRF и котла, фильтры и насосы.", o: "Главный инженер (HVAC)" },
+  base: { t: "Ровная добавочная нагрузка в рабочие часы", c: (f) => `В рабочие часы потребление на +${Math.round(f.pct * 100)}% выше ожидаемого, перерасход не зависит от нагрузки. Обычно вентиляция на полной мощности или в ручном режиме, невыключенное оборудование.`, a: "Проверить режим AHU и расписание BMS; найти оборудование в ручном режиме.", o: "Главный инженер (HVAC)" }
+});

@@ -9,7 +9,30 @@ import Kpis from "./Kpis.jsx";
 
 /* Qrafiklər (tab 3) is the teammate's page; the other two tabs are ours */
 export default function Equipment({ sub }) {
+  const { data, lang } = useApp();
+  /* no equipment table among the uploaded files: show N/A instead of group data from elsewhere
+     (the fingerprints tab comes from the hourly meter itself, so it stays) */
+  if (sub !== 1 && !hasEquipment(data)) return <NoEquipment lang={lang} />;
   return sub === 2 ? <LegacyPage page="schedule" /> : <EquipmentTabs sub={sub} />;
+}
+
+export const hasEquipment = (data) => { const e = data && data.det && data.det.eq; return !!(e && (Array.isArray(e) ? e.length : e.body && e.body.length)); };
+
+const NA = {
+  az: ["N/A — avadanlıq faylı yüklənməyib", "Yüklənən fayllar arasında avadanlıq üzrə illik istehlak cədvəli yoxdur, ona görə bu bölmədə rəqəm göstərilmir. «Data» bölməsində saatlıq faylla birlikdə avadanlıq faylını da seçin.", "«Barmaq izləri» tabı saatlıq sayğac datasından qurulur və işləyir."],
+  en: ["N/A — no equipment file uploaded", "None of the uploaded files is an annual equipment table, so this section shows no figures. On the Data page, select the equipment file together with the hourly file.", "The Fingerprints tab is built from the hourly meter data and still works."],
+  ru: ["N/A — файл оборудования не загружен", "Среди загруженных файлов нет годовой таблицы оборудования, поэтому здесь нет цифр. На странице «Данные» выберите файл оборудования вместе с почасовым.", "Вкладка «Отпечатки» строится по почасовым данным счётчика и работает."],
+};
+export function NoEquipment({ lang, compact = false }) {
+  const x = NA[lang] || NA.az;
+  return (
+    <Panel>
+      <div className="flex items-start gap-4">
+        <span className="display shrink-0 rounded-md border border-line px-3 py-1.5 text-[22px] text-muted">N/A</span>
+        <div><h3 className="text-[16px] font-semibold">{x[0]}</h3><p className="mt-1 max-w-3xl text-[13.5px] text-muted">{x[1]}</p>{!compact && <p className="mt-2 text-[13px] text-muted">{x[2]}</p>}</div>
+      </div>
+    </Panel>
+  );
 }
 
 function EquipmentTabs({ sub }) {

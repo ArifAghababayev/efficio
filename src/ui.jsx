@@ -135,7 +135,7 @@ export function Seg({ items, value, onChange, className = "" }) {
 }
 
 /* ── waste type icon ── */
-const TYPE_ICON = { chiller: Snowflake, ahu: Fan, heaters: Flame, clash: ArrowLeftRight, nonwork: Moon, night: Moon, evening: Moon, early: Zap };
+const TYPE_ICON = { chiller: Snowflake, ahu: Fan, heaters: Flame, clash: ArrowLeftRight, nonwork: Moon, night: Moon, evening: Moon, early: Zap, allday: Zap, hvac: Snowflake, base: Zap };
 export function TypeIcon({ type, size = 18, className = "" }) { const I = TYPE_ICON[type] || Moon; return <I size={size} strokeWidth={1.6} className={className} aria-hidden />; }
 
 /* ── traffic light ── */

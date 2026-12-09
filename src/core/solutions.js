@@ -3,7 +3,7 @@
 import { makeFmt } from "./format.js";
 import { SOL } from "./i18n.js";
 
-export const TYPE_COLOR = { chiller: "#3A86C8", ahu: "#6E5BC7", heaters: "#C8432B", clash: "#D99A00", night: "#14212C", nonwork: "#A8436E", evening: "#4A5866", early: "#B7791F" };
+export const TYPE_COLOR = { chiller: "#3A86C8", ahu: "#6E5BC7", heaters: "#C8432B", clash: "#D99A00", night: "#14212C", nonwork: "#A8436E", evening: "#4A5866", early: "#B7791F", allday: "#0B3B4F", hvac: "#2F7F8A", base: "#7A6A55" };
 export const TYPE_ROLES = { chiller: ["cool"], ahu: ["ahu"], heaters: ["heat"], clash: ["cool", "boiler"], night: ["light", "ahu"], nonwork: ["light", "ahu"], evening: ["light", "ahu"], early: ["ahu", "heat", "cool"] };
 
 /* measures catalog: effect per waste type (share of that waste prevented), cost range AZN, weeks, difficulty 1-3 */

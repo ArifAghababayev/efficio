@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState } from "react";
 import { Activity, Sparkles, ReceiptText, TrendingDown, Server, Filter, FileText, Database, Settings as Cog, Menu, X, LogOut, MessageSquareText, BrainCircuit, Lightbulb } from "lucide-react";
 import { useApp, lightState } from "../store.jsx";
 import { Logo, LangSwitch, Tabs, StatusLight, go } from "../ui.jsx";
@@ -27,6 +27,22 @@ const NAV = [
   ["data", Database, ["s_upload", "s_columns", "s_quality"]],
 ];
 const PAGE = { overview: Overview, flow: Flow, receipts: Receipts, optimize: Optimize, idea: Idea, equipment: Equipment, reports: Reports, clean: Clean, data: Data, settings: Settings };
+
+/* one broken page must never blank the whole site: show the error in the page area instead */
+class Guard extends Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err) { console.error(err); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <div className="rounded-lg border border-waste/40 bg-waste-tint/40 p-5 text-[13.5px]">
+        <b>Bu bölmə bu faylla göstərilə bilmədi / This section could not be shown for this file.</b>
+        <div className="mt-2 font-mono text-[12px] text-muted">{String(this.state.err.message || this.state.err)}</div>
+      </div>
+    );
+  }
+}
 
 function NavList({ page, openN, t, onPick }) {
   return (
@@ -114,7 +130,7 @@ export default function Shell({ page, sub }) {
         </div>
         {nav && <Tabs className="mt-6" items={nav[2].map((k) => t[k])} value={Math.min(sub, nav[2].length - 1)} onChange={(i) => go(`/app/${page}/${i}`)} />}
         <div className="mt-7">
-          {R ? <div key={page + sub} className="fadein"><Page sub={Math.min(sub, (nav?.[2].length || 1) - 1)} /></div> : <Loading />}
+          {R ? <div key={page + sub} className="fadein"><Guard key={page + sub + (R ? R.total : 0)}><Page sub={Math.min(sub, (nav?.[2].length || 1) - 1)} /></Guard></div> : <Loading />}
         </div>
       </main>
 

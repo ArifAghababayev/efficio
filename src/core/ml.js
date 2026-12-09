@@ -46,7 +46,7 @@ export const ML = {
     const fd = new FormData();
     for (const f of [].concat(files)) fd.append("files", f, f.name);
     for (const [k, v] of Object.entries(priceForm(cfg))) fd.append(k, String(v));
-    return call(apiBase(cfg) + "/api/analyze", { method: "POST", body: fd });
+    return call(apiBase(cfg) + "/api/analyze", { method: "POST", body: fd }, 300000);
   },
   sample(cfg) {
     const q = new URLSearchParams(Object.entries(priceForm(cfg)).map(([k, v]) => [k, String(v)]));

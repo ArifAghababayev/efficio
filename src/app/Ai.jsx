@@ -1,5 +1,5 @@
 /* "AI analysis": results from the Python ML engine (XGBoost energy twin + SHAP), served by ml/api.py. */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BrainCircuit, Play, RotateCw, Upload, PlugZap, CircleCheck, CircleAlert, ThumbsUp, ThumbsDown, Download } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { Button, Panel, Seg, Legend, Tip, useSize, go } from "../ui.jsx";
@@ -89,6 +89,32 @@ const loc = (lang, f) => {
   const c = CAUSES[f.cause]?.[lang];
   return c ? { title: c[0], action: c[1], owner: c[2] } : { title: f.title, action: f.action, owner: f.owner };
 };
+
+/* ── progress card: the new dataset is being analysed; results appear here by themselves ── */
+const PROG = {
+  az: (n, s) => [`«${n}» analiz olunur…`, `${s} saniyə keçib. Nəticə hazır olan kimi bu səhifədə özü görünəcək — səhifəni yeniləməyin (yeniləsəniz, analiz yenidən başlamalı olacaq).`],
+  en: (n, s) => [`Analysing “${n}”…`, `${s} s so far. The results appear on this page by themselves as soon as they are ready — do not refresh (a refresh would have to start the analysis again).`],
+  ru: (n, s) => [`Анализ «${n}»…`, `Прошло ${s} с. Результат появится на этой странице сам, как только будет готов, — не обновляйте страницу (иначе анализ придётся начать заново).`],
+};
+function Progress({ T }) {
+  const { ml, lang } = useApp();
+  const [, tick] = useState(0);
+  useEffect(() => { const id = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(id); }, []);
+  const sec = Math.max(0, Math.round((Date.now() - (ml.startedAt || Date.now())) / 1000));
+  const [h, p] = (PROG[lang] || PROG.az)(ml.pending === "sample" ? "demo" : ml.pending, sec);
+  return (
+    <Panel>
+      <div className="flex items-start gap-5" role="status" aria-live="polite">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-volt/20 text-ink"><RotateCw size={22} className="animate-spin" /></span>
+        <div className="min-w-0 flex-1">
+          <h3 className="display text-[24px]">{h}</h3>
+          <p className="mt-1 max-w-2xl text-[14px] text-muted">{T.busy} {p}</p>
+          <div className="mt-4 h-1.5 max-w-xl overflow-hidden rounded-full bg-line"><div className="h-full w-1/3 animate-[ai-bar_1.6s_ease-in-out_infinite] rounded-full bg-petrol" /></div>
+        </div>
+      </div>
+    </Panel>
+  );
+}
 
 /* ── connection card: shown until there is a result ── */
 function Connect({ T }) {
@@ -402,6 +428,7 @@ export default function Ai({ sub }) {
   const { lang, ml, runML, cfg } = useApp();
   const T = L[lang];
   const r = ml.result;
+  if (ml.busy && !r) return <div className="space-y-5"><Progress T={T} />{sub === 2 && <Model T={T} r={null} />}</div>;
   if (sub === 2 && !r) return <div className="space-y-5"><Connect T={T} /><Model T={T} r={null} /></div>;
   if (!r) return <Connect T={T} />;
   return (

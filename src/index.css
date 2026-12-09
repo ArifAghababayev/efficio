@@ -118,6 +118,7 @@ input, select, textarea, button { font: inherit; color: inherit; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 .fadein { animation: fadein 0.5s var(--ease) both; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes ai-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .marquee { animation: marquee 48s linear infinite; }
 @keyframes draw { from { stroke-dashoffset: var(--len, 2000); } to { stroke-dashoffset: 0; } }
 .draw { stroke-dasharray: var(--len, 2000); animation: draw 1.8s var(--ease) both; }

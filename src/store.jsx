@@ -50,10 +50,15 @@ export function AppProvider({ children }) {
   const [data, setData] = useState(null); // { R, det, sheets, map, isDemo, srcName }
 
   /* ---- Python ML engine (XGBoost). Optional: the site works without it. ---- */
-  const [ml, setMl] = useState({ online: null, busy: false, result: null, error: "", src: null });
+  const [ml, setMl] = useState({ online: null, busy: false, result: null, error: "", src: null, pending: null, startedAt: 0 });
   const lastFile = useRef(null);
+  const busyRef = useRef(false);
+  const runId = useRef(0);
   const checkML = useCallback(async () => {
+    /* while an analysis is running the server is busy with it: a slow health answer then is not "offline" */
+    if (busyRef.current) return true;
     const online = await ML.health(cfg);
+    if (busyRef.current) return true;
     setMl((m) => (m.online === online ? m : { ...m, online }));
     return online;
   }, [cfg]);
@@ -61,13 +66,20 @@ export function AppProvider({ children }) {
   const runML = useCallback(async (files) => {
     if (files && files.length) lastFile.current = [...files];
     const f = (files && files.length ? [...files] : null) || lastFile.current;
-    setMl((m) => ({ ...m, busy: true, error: "" }));
+    const id = ++runId.current, name = f ? f.map((x) => x.name).join(", ") : "sample";
+    busyRef.current = true;
+    /* a new dataset: the previous result is for other data, so it is not shown while the new one runs */
+    setMl((m) => ({ ...m, busy: true, error: "", pending: name, startedAt: Date.now(), result: m.src === name ? m.result : null }));
     try {
       const result = f ? await ML.analyze(f, cfg) : await ML.sample(cfg);
-      setMl({ online: true, busy: false, result, error: "", src: f ? f.map((x) => x.name).join(", ") : "sample" });
+      if (id !== runId.current) return;           // a newer upload replaced this one
+      busyRef.current = false;
+      setMl({ online: true, busy: false, result, error: "", src: name, pending: null, startedAt: 0 });
     } catch (e) {
+      if (id !== runId.current) return;
+      busyRef.current = false;
       const online = await ML.health(cfg);
-      setMl((m) => ({ ...m, online, busy: false, error: e.name === "AbortError" ? "timeout" : e.message || String(e) }));
+      setMl((m) => ({ ...m, online, busy: false, pending: null, error: e.name === "AbortError" ? "timeout" : e.message || String(e) }));
     }
   }, [cfg]);
   const runMLSample = useCallback(() => { lastFile.current = null; return runML(null); }, [runML]);

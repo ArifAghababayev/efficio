@@ -2,17 +2,18 @@
    Every percentage stated in the document is shown as exact kWh and AZN, with its basis. */
 import { useMemo } from "react";
 import { useApp } from "../store.jsx";
-import { Panel, Legend } from "../ui.jsx";
+import { Panel } from "../ui.jsx";
 import { computeIdea, IDEA_DEF } from "../core/idea.js";
+import { hasEquipment, NoEquipment } from "./Equipment.jsx";
+import { Hero, HowItWorks, DayFlow, Bento, Groups, Rv } from "./IdeaVisual.jsx";
 
-const BEFORE_C = "#8A96A0", AFTER_C = "var(--color-ok)";
 
 /* ── text, AZ / EN / RU ── */
 const L = {
   az: {
     hero_t: "Sistem tətbiq olunmazdan əvvəl və sonra",
     hero_s: (p) => `Bu binanın ${p} dövrü üzrə sayğac faylı və avadanlıq cədvəli əsasında. «Əsas ideya» sənədindəki hər tədbir eyni datanın üzərində hesablanıb.`,
-    before: "Əvvəl", after: "Sonra", gasw: "qaz", saving: "Qənaət", year: "il", elec: "Elektrik", gas: "Qaz (rekuperator)", co2: "CO₂", total_all: "Cəmi qənaət (elektrik + qaz)",
+    before: "Əvvəl", after: "Sonra", gasw: "qaz", more: "Ətraflı: əvvəl → sonra", noeq: "Tədbirlərdə sistem payları (çiller, AHU, işıq) faylda olmadığı üçün təşkilatçıların orta paylarından götürülüb — bu rəqəmlər təxminidir.", saving: "Qənaət", year: "il", elec: "Elektrik", gas: "Qaz (rekuperator)", co2: "CO₂", total_all: "Cəmi qənaət (elektrik + qaz)",
     range: "aralıq", net_note: (s) => `Xalis: brüt qənaətdən sistemin öz sərfi (${s}) çıxılıb.`,
     groups_t: "Avadanlıq qrupları: əvvəl və sonra", groups_s: "Hər tədbir öz avadanlıq qrupunun istehlakını azaldır; ölçülmüş israf qrupların öz payına görə çıxılır.",
     m_t: "Tədbirlər: nə var, nə dəyişir, nə qədər qənaət", m_s: "Sənədin axını ilə: səhər açılışı → iş otaqları → dəhliz → gecə və bayram. Hər kartda sənəddəki faiz bu bina üçün dəqiq rəqəmə çevrilib.",
@@ -29,7 +30,7 @@ const L = {
   en: {
     hero_t: "Before and after the system is installed",
     hero_s: (p) => `Based on this building's meter file and equipment table for ${p}. Every measure of the “Main idea” document is computed on the same data.`,
-    before: "Before", after: "After", gasw: "gas", saving: "Saving", year: "yr", elec: "Electricity", gas: "Gas (heat recovery)", co2: "CO₂", total_all: "Total saving (electricity + gas)",
+    before: "Before", after: "After", gasw: "gas", more: "Details: before → after", noeq: "Without the equipment file, the measures use the organisers' average system shares (chiller, AHU, lighting) — these figures are indicative.", saving: "Saving", year: "yr", elec: "Electricity", gas: "Gas (heat recovery)", co2: "CO₂", total_all: "Total saving (electricity + gas)",
     range: "range", net_note: (s) => `Net: the system's own use (${s}) is subtracted from the gross saving.`,
     groups_t: "Equipment groups: before and after", groups_s: "Each measure lowers its own equipment group; the measured waste is taken out in proportion to each group's share.",
     m_t: "Measures: what is there now, what changes, how much is saved", m_s: "In the document's order: morning start → offices → corridors → nights and holidays. Each card turns the document's percentage into an exact figure for this building.",
@@ -46,7 +47,7 @@ const L = {
   ru: {
     hero_t: "До и после внедрения системы",
     hero_s: (p) => `По файлу счётчика и таблице оборудования этого здания за ${p}. Каждая мера документа «Основная идея» посчитана на тех же данных.`,
-    before: "До", after: "После", gasw: "газ", saving: "Экономия", year: "год", elec: "Электроэнергия", gas: "Газ (рекуператор)", co2: "CO₂", total_all: "Итого экономия (электричество + газ)",
+    before: "До", after: "После", gasw: "газ", more: "Подробнее: до → после", noeq: "Без файла оборудования меры используют средние доли систем от организаторов (чиллер, AHU, свет) — цифры ориентировочные.", saving: "Экономия", year: "год", elec: "Электроэнергия", gas: "Газ (рекуператор)", co2: "CO₂", total_all: "Итого экономия (электричество + газ)",
     range: "диапазон", net_note: (s) => `Чистая: из валовой экономии вычтено собственное потребление системы (${s}).`,
     groups_t: "Группы оборудования: до и после", groups_s: "Каждая мера снижает свою группу оборудования; измеренные потери вычитаются по доле каждой группы.",
     m_t: "Меры: что сейчас, что меняется, сколько экономим", m_s: "В порядке документа: утренний пуск → кабинеты → коридоры → ночи и праздники. В каждой карточке процент документа переведён в точное число для этого здания.",
@@ -199,17 +200,6 @@ function Badge({ basis, t }) {
   return <span className={`inline-flex rounded-sm px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide ${c}`} title={t.basis_s[basis]}>{t.basis[basis]}</span>;
 }
 
-/* two thin horizontal bars: before (grey) and after (green), on one shared scale */
-function Pair({ before, after, max, f, unit }) {
-  const w = (v) => `${Math.max(0.4, (v / Math.max(1, max)) * 100)}%`;
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-2"><div className="h-2.5 rounded-r" style={{ width: w(before), background: BEFORE_C }} /><span className="font-mono text-[11.5px] text-muted whitespace-nowrap">{f.nf(before)} {unit}</span></div>
-      <div className="flex items-center gap-2"><div className="h-2.5 rounded-r" style={{ width: w(after), background: AFTER_C }} /><span className="font-mono text-[11.5px] text-ink whitespace-nowrap">{f.nf(after)} {unit}</span></div>
-    </div>
-  );
-}
-
 function Stat({ k, v, s, tone = "" }) {
   return (
     <div className="min-w-0">
@@ -232,75 +222,24 @@ export default function Idea({ sub }) {
   if (sub === 1) return <PctTable I={I} t={t} f={f} lang={lang} D={D} />;
   if (sub === 2) return <How I={I} t={t} f={f} lang={lang} D={D} />;
 
-  const gmax = Math.max(...A.groups.map((g) => g.kwh));
   return (
-    <div className="space-y-5">
-      <Panel title={t.hero_t} sub={t.hero_s(per)}>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat k={`${t.before} · ${t.elec}`} v={kw(B.total)} s={`${az(B.azn)} / ${t.year}`} />
-          <Stat k={`${t.after} · ${t.elec}`} v={kw(A.total)} s={`${az(A.azn)} / ${t.year}`} tone="text-ok" />
-          <Stat k={`${t.saving} · ${t.elec}`} v={`${az(A.netAzn)}`} s={`${kw(A.net)} = ${f.pct(A.pct)} · ${t.range} ${f.nf(A.netAznLo)}–${f.nf(A.netAznHi)} AZN`} tone="text-ok" />
-          <Stat k={t.total_all} v={az(A.allAzn)} s={`${t.gas}: ${az(A.gasAzn)} · ${t.co2}: ${f.nf(A.co2t, 1)} t`} tone="text-ok" />
-        </div>
-        <div className="mt-5">
-          <Legend items={[[t.before, { background: BEFORE_C }], [t.after, { background: AFTER_C }]]} />
-          <div className="mt-2 max-w-3xl"><Pair before={B.total} after={A.total} max={B.total} f={f} unit={f.u.kwh} /></div>
-        </div>
-        <p className="mt-4 text-[12.5px] text-muted">{t.net_note(`${f.nf(A.self.kwh[0])}–${f.nf(A.self.kwh[1])} ${f.u.kwh}`)}</p>
-      </Panel>
-
-      <Panel title={t.groups_t} sub={t.groups_s}>
-        <Legend items={[[t.before, { background: BEFORE_C }], [t.after, { background: AFTER_C }]]} className="mb-3" />
-        <div className="space-y-3">
-          {A.groups.map((g) => (
-            <div key={g.name} className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,240px)_1fr_90px]">
-              <div className="text-[13.5px]">{g.name}</div>
-              <Pair before={g.kwh} after={g.after} max={gmax} f={f} unit={f.u.kwh} />
-              <div className="font-mono text-[12.5px] text-ok sm:text-right">{g.kwh ? "−" + f.pct(g.save / g.kwh, 0) : "—"}</div>
-            </div>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel title={t.m_t} sub={t.m_s}>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {I.measures.map((m, i) => {
-            const x = measureText(m, lang, f, D), gas = m.fuel === "gas";
-            return (
-              <article key={m.id} className={`rounded-lg border border-line p-4 ${m.basis === "nodata" ? "opacity-70" : ""}`}>
-                <header className="flex items-start gap-3">
-                  <span className="mt-0.5 font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="text-[15px] font-semibold leading-snug">{x.title}</h4>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-muted"><Badge basis={m.basis} t={t} /><span>{m.step}</span>{m.pdf.length > 0 && <span className="font-mono">{m.pdf.join(" · ")}</span>}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="display text-[20px] leading-none text-ok">{gas ? f.nf(m.azn) : f.nf(m.azn)} <small className="text-[12px]">AZN</small></div>
-                    <div className="mt-1 font-mono text-[11.5px] text-muted">{gas ? `${f.nf(m.m3)} m³` : kw(m.save)}</div>
-                  </div>
-                </header>
-                <p className="mt-3 rounded-md bg-ink/[0.03] px-3 py-2 text-[12.5px] italic text-muted"><b className="not-italic text-ink">{t.pdf}:</b> {x.pdf}</p>
-                <dl className="mt-3 space-y-2 text-[13px] leading-relaxed">
-                  <div><dt className="text-[11.5px] uppercase tracking-wide" style={{ color: BEFORE_C }}>{t.now}</dt><dd>{x.before}</dd></div>
-                  <div><dt className="text-[11.5px] uppercase tracking-wide text-ok">{t.then}</dt><dd>{x.after}</dd></div>
-                  <div><dt className="text-[11.5px] uppercase tracking-wide text-muted">{t.how}</dt><dd className="text-muted">{x.basis}</dd></div>
-                </dl>
-                {m.basis !== "nodata" && (
-                  <div className="mt-3">
-                    <Pair before={m.before} after={m.after} max={m.before} f={f} unit={gas ? f.u.kwh + " · " + t.gasw : f.u.kwh} />
-                    {m.lo !== m.hi && <div className="mt-1.5 font-mono text-[11.5px] text-muted">{t.range}: {f.nf(m.lo)}–{f.nf(m.hi)} {f.u.kwh} · {f.nf(m.aznLo)}–{f.nf(m.aznHi)} AZN</div>}
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      </Panel>
+    <div className="ix space-y-10 sm:space-y-14">
+      <Hero I={I} f={f} lang={lang} />
+      <HowItWorks lang={lang} />
+      <DayFlow lang={lang} />
+      <Bento I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
+      {hasEquipment(data) ? <Groups A={A} f={f} t={t} /> : <div className="space-y-2"><NoEquipment lang={lang} compact /><p className="px-1 text-[12.5px] text-muted">{t.noeq}</p></div>}
+      <Rv className="ix-glass-l flex flex-wrap items-center gap-x-8 gap-y-3 p-5 text-[13px] text-muted">
+        <span><b className="text-ink">{t.saving}:</b> {kw(A.net)} = {f.pct(A.pct)} · {t.range} {f.nf(A.netAznLo)}–{f.nf(A.netAznHi)} AZN</span>
+        <span>{t.gas}: <b className="text-ink">{az(A.gasAzn)}</b></span>
+        <span>{t.co2}: <b className="text-ink">{f.nf(A.co2t, 1)} t</b></span>
+        <span className="basis-full">{t.net_note(`${f.nf(A.self.kwh[0])}–${f.nf(A.self.kwh[1])} ${f.u.kwh}`)} {t.hero_s(per)}</span>
+      </Rv>
     </div>
   );
 }
 
-function PctTable({ I, t, f, lang, D }) {
+function PctTable({ I, t, f, lang }) {
   const M = Object.fromEntries(I.measures.map((m) => [m.id, m])), A = I.after, B = I.before, tar = I.tariff;
   const kw = (v) => f.nf(v) + " " + f.u.kwh;
   const X = (az, en, ru) => ({ az, en, ru })[lang] || az;

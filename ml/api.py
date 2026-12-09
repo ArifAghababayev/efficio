@@ -21,6 +21,7 @@ import time
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from typing import List, Optional
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -99,7 +100,7 @@ def to_json(res: M.Result, name: str, prices: M.Prices, ms: int, files: list | N
     return {
         "engine": {"name": "Efficio ML", "model": "XGBoost energy twin (5-fold out-of-fold)", "explainer": "SHAP", "ms": ms},
         "source": {"name": name, "rows": info.rows, "from": _iso(info.period[0]), "to": _iso(info.period[1]),
-                   "header_row": info.header_row + 1, "workday_source": info.workday_source, "gaps_filled": info.gaps_filled,
+                   "header_row": info.header_row + 1, "workday_source": info.workday_source, "gaps_filled": info.gaps_filled, "meter_errors": getattr(info, "meter_errors", 0),
                    "columns": info.columns, "has_gas": has_gas},
         "prices": prices.__dict__,
         "params": res.params,
@@ -179,7 +180,8 @@ async def analyze(files: Optional[List[UploadFile]] = File(None), file: Optional
         if len(raw) > MAX_BYTES or total > MAX_BYTES:
             raise HTTPException(413, "Files are larger than 50 MB in total")
         uploads.append((name, raw))
-    return _analyze(uploads, M.Prices(elec_azn_per_kwh, gas_azn_per_m3, elec_kg_co2_per_kwh, gas_kg_co2_per_m3))
+    # the model training is CPU work: run it off the event loop so /api/health keeps answering meanwhile
+    return await run_in_threadpool(_analyze, uploads, M.Prices(elec_azn_per_kwh, gas_azn_per_m3, elec_kg_co2_per_kwh, gas_kg_co2_per_m3))
 
 
 @app.get("/api/sample")

@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import datetime
 import re
 import unicodedata
 import warnings
@@ -164,6 +165,109 @@ class LoadInfo:
     gaps_filled: int
     workday_source: str
     period: tuple
+    meter_errors: int = 0
+
+
+def _numeric_below(raw: pd.DataFrame, r: int, c: int, n: int = 48) -> bool:
+    v = pd.to_numeric(raw.iloc[r + 1:r + 1 + n, c], errors="coerce")
+    return len(v) > 0 and v.notna().mean() >= 0.5
+
+
+_HH = re.compile(r"^\s*(\d{1,2})[:.]00(?::00)?\s*$")
+
+
+def _wide_blocks(raw: pd.DataFrame) -> dict:
+    """Side tables with dates across the top (as in the organisers' test files):
+    - hourly: a label row ("Xarici temperatur (°C)" + dates) followed by rows "00:00" … "23:00"
+    - daily: a "Tarix" row with dates, followed by rows "İş / qeyri-iş günü", … one value per date.
+    Returns {field: Series indexed by timestamp (hourly) or by date (daily)}."""
+    out = {}
+    R, C = raw.shape
+    for r in range(min(R, 400)):
+        row = raw.iloc[r]
+        for c in range(C - 14):
+            lab = row.iloc[c]
+            if not isinstance(lab, str) or not lab.strip():
+                continue
+            first = row.iloc[c + 1]
+            if not (isinstance(first, (pd.Timestamp, datetime.datetime, datetime.date)) or (isinstance(first, str) and re.match(r"^\d{4}-\d{2}-\d{2}", first))):
+                continue
+            dates = pd.to_datetime(pd.Series(row.iloc[c + 1:].values), errors="coerce")
+            if dates.notna().sum() < 14:
+                continue
+            ok = dates.notna().values
+            dcols = [c + 1 + i for i in range(len(ok)) if ok[i]]
+            dvals = dates[ok].dt.normalize().values
+            nxt = raw.iloc[r + 1, c] if r + 1 < R else None
+            if isinstance(nxt, str) and _HH.match(nxt):          # hourly block
+                field = next((f for f, m in [(f, _match_columns([lab])) for f in ("outdoor_temp_c", "occupancy", "gas_m3", "workday", "hour_type")] if f in m), None)
+                if not field or field in out:
+                    continue
+                parts = []
+                for k in range(1, 25):
+                    if r + k >= R:
+                        break
+                    h = raw.iloc[r + k, c]
+                    mm = _HH.match(str(h)) if h is not None else None
+                    if not mm:
+                        break
+                    vals = raw.iloc[r + k, dcols].values
+                    parts.append(pd.Series(vals, index=pd.DatetimeIndex(dvals) + pd.Timedelta(hours=int(mm.group(1)))))
+                if parts:
+                    out[field] = pd.concat(parts).sort_index()
+            else:                                                  # daily block: rows of variables under a date row
+                for k in range(1, 12):
+                    if r + k >= R:
+                        break
+                    l2 = raw.iloc[r + k, c]
+                    if not isinstance(l2, str) or not l2.strip() or _HH.match(l2):
+                        break
+                    m = _match_columns([l2])
+                    if "workday" in m and "workday_daily" not in out:
+                        out["workday_daily"] = pd.Series(raw.iloc[r + k, dcols].values, index=pd.DatetimeIndex(dvals))
+            break   # one block per row
+    return out
+
+
+def _merge_wide(df: pd.DataFrame, raw: pd.DataFrame, mapping: dict) -> None:
+    need = [f for f in ("outdoor_temp_c", "occupancy") if f not in mapping]
+    need_wd = "workday" not in mapping
+    if not need and not need_wd:
+        return
+    try:
+        W = _wide_blocks(raw)
+    except Exception:          # a side table we do not understand never breaks the main one
+        return
+    for f in need:
+        if f in W:
+            s = pd.to_numeric(W[f], errors="coerce")
+            s = s[~s.index.duplicated()]
+            df[f] = df["timestamp"].map(s).values
+    if need_wd:
+        if "workday" in W:
+            s = W["workday"]; s = s[~s.index.duplicated()]
+            df["is_workday"] = _to_bool_workday(df["timestamp"].map(s))
+        elif "workday_daily" in W:
+            s = W["workday_daily"]; s = s[~s.index.duplicated()]
+            df["is_workday"] = _to_bool_workday(df["timestamp"].dt.normalize().map(s))
+
+
+def _clean_meter(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Remove readings that are meter faults, not consumption: negative values, spikes far above the
+    same hour of the week (e.g. a cumulative counter written as hourly), zeros in a running building,
+    and a reading frozen for 4+ hours. Removed hours become gaps (short ones are interpolated later)."""
+    d = df.sort_values("timestamp").reset_index(drop=True)
+    k = d["kwh"].astype(float)
+    how = d["timestamp"].dt.dayofweek * 24 + d["timestamp"].dt.hour
+    ref = k.where(k > 0).groupby(how).transform("median")
+    bad = (k < 0) | (k > 4 * ref.fillna(k.median()) + 1) | ((k == 0) & (ref > 5))
+    run = (k.diff() != 0).cumsum()
+    bad |= (k.groupby(run).transform("size") >= 4) & (k > 0)
+    n = int(bad.sum())
+    if n:
+        d = d[~bad]
+    return d, n
+
 
 
 def load_dataset(src, name: str | None = None) -> tuple[pd.DataFrame, LoadInfo]:
@@ -174,7 +278,9 @@ def load_dataset(src, name: str | None = None) -> tuple[pd.DataFrame, LoadInfo]:
     header_row, mapping = None, {}
     for r in range(min(30, len(raw))):
         m = _match_columns(raw.iloc[r].tolist())
-        if "kwh" in m and ("timestamp" in m or "hour" in m):
+        # a section title ("ENERJİ İSTEHLAKI MƏLUMATLARI") can match the words too: the real header row
+        # is the one whose kWh column holds numbers right below it
+        if "kwh" in m and ("timestamp" in m or "hour" in m) and _numeric_below(raw, r, m["kwh"]):
             header_row, mapping = r, m
             break
     if header_row is None:
@@ -194,8 +300,13 @@ def load_dataset(src, name: str | None = None) -> tuple[pd.DataFrame, LoadInfo]:
     if "workday" in mapping:
         df["is_workday"] = _to_bool_workday(body.iloc[:, mapping["workday"]])
     df = df.dropna(subset=["timestamp", "kwh"])
+    # columns that are missing in the main table may sit in side tables with dates across (wide format)
+    _merge_wide(df, raw, mapping)
     if len(df) < 24 * 14:
         raise ValueError(f"Only {len(df)} usable hourly rows; need at least 14 days.")
+
+    # meter errors: they are not energy use, so they must not become "waste"
+    df, bad = _clean_meter(df)
 
     # regular hourly index; fill short gaps (≤ 3 h) only
     wd = df.groupby("timestamp")["is_workday"].first() if "is_workday" in df else None
@@ -226,7 +337,7 @@ def load_dataset(src, name: str | None = None) -> tuple[pd.DataFrame, LoadInfo]:
         source = "weekday"
 
     cols = {k: str(headers[v]) for k, v in mapping.items()}
-    info = LoadInfo(len(df), cols, header_row, int(missing), source, (df["timestamp"].min(), df["timestamp"].max()))
+    info = LoadInfo(len(df), cols, header_row, int(missing), source, (df["timestamp"].min(), df["timestamp"].max()), int(bad))
     return df, info
 
 
