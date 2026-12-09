@@ -1,8 +1,9 @@
 /* Visual layer of "Əsas ideya": hero with a living building, the system diagram, the working day
    as a step flow, and the measures as a bento grid. Numbers come from computeIdea(). */
 import { useEffect, useRef, useState } from "react";
-import { Wind, Droplets, ThermometerSnowflake, Recycle, Lightbulb, LampCeiling, Thermometer, Moon, ChevronsUp, Cpu, Server, MonitorDot, Radar, Sunrise, DoorOpen, Users, Building2, ArrowRight, X } from "lucide-react";
+import { Wind, Droplets, ThermometerSnowflake, Recycle, Lightbulb, LampCeiling, Thermometer, Moon, ChevronsUp, Cpu, Server, MonitorDot, Radar, Sunrise, DoorOpen, Users, Building2, ArrowRight, X, Wrench } from "lucide-react";
 import { CountUp } from "../ui.jsx";
+import { calcSteps, chainSteps } from "./ideaCalc.js";
 import "./idea.css";
 
 /* ── helpers ── */
@@ -316,7 +317,7 @@ export function DayFlow({ lang }) {
 }
 
 /* ════════════ 4 · MEASURES: bento grid ════════════ */
-const ICON = { ahu: Wind, pumps: Droplets, free: ThermometerSnowflake, recup: Recycle, rooms: Lightbulb, corr: LampCeiling, setback: Thermometer, waste: Moon, escal: ChevronsUp };
+const ICON = { ahu: Wind, pumps: Droplets, free: ThermometerSnowflake, recup: Recycle, rooms: Lightbulb, corr: LampCeiling, setback: Thermometer, waste: Moon, wastework: Wrench, escal: ChevronsUp };
 const TINT = { measured: ["#1e7a4f", "rgba(47,191,122,.14)"], model: ["#0b3b4f", "rgba(31,138,168,.13)"], assumption: ["#8a6400", "rgba(242,183,5,.18)"], nodata: ["#56636e", "rgba(86,99,110,.10)"] };
 
 function BentoCard({ m, x, f, t, span, onOpen, d }) {
@@ -360,7 +361,7 @@ export function Bento({ I, f, t, lang, D, measureText }) {
   const [open, setOpen] = useState(null);
   /* biggest saving gets the large tile */
   const order = [...I.measures].sort((a, b) => (b.azn || 0) - (a.azn || 0));
-  const spans = ["sm:col-span-2 lg:row-span-2", "lg:col-span-2", "", "", "lg:col-span-2", "lg:col-span-2", "", "", "lg:col-span-2"];
+  const spans = ["sm:col-span-2 lg:row-span-2", "lg:col-span-2", "", "", "", "", "", "", "lg:col-span-2", "lg:col-span-2"];
   const m = open && I.measures.find((x) => x.id === open), mx = m && measureText(m, lang, f, D);
   useEffect(() => {
     if (!open) return;
@@ -375,7 +376,7 @@ export function Bento({ I, f, t, lang, D, measureText }) {
       </div>
       {m && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 backdrop-blur-[6px] sm:items-center sm:p-6" onClick={(e) => e.target === e.currentTarget && setOpen(null)} role="dialog" aria-modal="true" aria-label={mx.title}>
-          <div className="ix-fade ix ix-glass-l max-h-[92vh] w-full max-w-2xl overflow-auto !rounded-b-none bg-white/90 p-6 sm:!rounded-[22px] sm:p-8">
+          <div className="ix-fade ix max-h-[92vh] w-full max-w-2xl overflow-auto rounded-t-[22px] border border-line bg-surface p-6 shadow-[0_30px_80px_-30px_rgba(11,59,79,.5)] sm:rounded-[22px] sm:p-8">
             <div className="flex items-start gap-3">
               {(() => { const Ic = ICON[m.id]; const [c, bg] = TINT[m.basis]; return <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style={{ background: bg, color: c }}><Ic size={22} /></span>; })()}
               <div className="min-w-0 flex-1"><h3 className="display text-[24px] leading-tight">{mx.title}</h3><div className="mt-1 font-mono text-[11.5px] text-muted">{t.basis[m.basis]} · {m.step}{m.pdf.length ? " · " + m.pdf.join(" · ") : ""}</div></div>
@@ -393,6 +394,7 @@ export function Bento({ I, f, t, lang, D, measureText }) {
                 <div className="rounded-2xl bg-ok/10 p-3"><div className="text-[11px] uppercase text-ok">{t.save_k}</div><div className="display mt-1 text-[18px] text-ok">{f.nf(m.azn)} AZN</div><div className="font-mono text-[10.5px] text-muted">{m.lo !== m.hi ? `${f.nf(m.aznLo)}–${f.nf(m.aznHi)}` : f.pct(m.pct)}</div></div>
               </div>
             )}
+            <Steps rows={calcSteps(m, I, f, lang)} title={t.calc_t} />
             <div className="mt-5"><div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t.how}</div><p className="mt-1.5 text-[13px] leading-relaxed text-muted">{mx.basis}</p></div>
           </div>
         </div>
@@ -420,6 +422,67 @@ export function Groups({ A, f, t }) {
           </Rv>
         ))}
       </div>
+    </section>
+  );
+}
+
+/* ════════════ step-by-step arithmetic ════════════ */
+export function Steps({ rows, title }) {
+  return (
+    <div className="mt-6">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-petrol">{title}</div>
+      <ol className="mt-2 divide-y divide-line/70 rounded-2xl border border-line bg-white/70">
+        {rows.map((r, i) => (
+          <li key={i} className={`grid grid-cols-[22px_minmax(0,1fr)_auto] items-baseline gap-x-2.5 px-3.5 py-2.5 ${r.strong ? "bg-ok/[0.07]" : ""}`}>
+            <span className="font-mono text-[11px] text-muted">{i + 1}</span>
+            <div className="min-w-0">
+              <div className="text-[13px] leading-snug">{r.t}</div>
+              {r.eq && <div className="mt-0.5 font-mono text-[11.5px] text-muted">{r.eq}</div>}
+            </div>
+            <span className={`whitespace-nowrap text-right font-mono text-[12.5px] ${r.strong ? "font-semibold text-ok" : "text-ink"}`}>{r.v}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* ════════════ the chain from "before" to "after" (waterfall) ════════════ */
+const BASIS_C = { measured: "#1e7a4f", model: "#1f6f8b", assumption: "#c99700", self: "#8A96A0" };
+export function Chain({ I, f, t, lang, measureText, D }) {
+  const C = chainSteps(I, f, lang, (m) => measureText(m, lang, f, D).title);
+  const top = I.before.total;
+  /* bar positions: each saving starts where the previous one ended */
+  const bars = [];
+  {
+    let run = top;
+    for (const r of C.rows) {
+      if (r.kind === "base" || r.kind === "total") bars.push({ left: 0, width: r.v / top, color: r.kind === "base" ? "#8A96A0" : "var(--color-ok)", label: `${f.nf(r.v)} ${f.u.kwh}` });
+      else if (r.kind === "self") { bars.push({ left: run / top, width: r.v / top, color: BASIS_C.self, label: `+${f.nf(r.v)}` }); run += r.v; }
+      else { run += r.v; bars.push({ left: run / top, width: -r.v / top, color: BASIS_C[r.kind] || "#1f6f8b", label: `−${f.nf(-r.v)}` }); }
+    }
+  }
+  return (
+    <section className="rounded-[22px] border border-line bg-surface p-6 sm:p-8">
+      <Rv><h3 className="display text-[clamp(24px,2.6vw,32px)] leading-tight">{t.chain_t}</h3><p className="mt-1 max-w-3xl text-[13.5px] text-muted">{t.chain_s}</p></Rv>
+      <div className="mt-6 space-y-1.5">
+        {C.rows.map((r, i) => {
+          const b = bars[i];
+          return (
+            <Rv key={i} d={i * 45} className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,300px)_1fr_150px]">
+              <div className={`text-[13px] leading-snug ${r.kind === "base" || r.kind === "total" ? "font-semibold" : ""}`}>{r.t}</div>
+              <div className="relative h-5 rounded bg-ink/[0.03]">
+                <div className="ix-bar absolute top-0 h-full rounded" style={{ left: `${b.left * 100}%`, width: `${Math.max(0.25, b.width * 100)}%`, background: b.color, "--d": `${i * 45 + 150}ms` }} />
+              </div>
+              <div className="whitespace-nowrap font-mono text-[12px] sm:text-right" style={{ color: r.kind === "total" ? "var(--color-ok)" : undefined }}>{b.label}</div>
+            </Rv>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-4 text-[12px] text-muted">
+        {["measured", "model", "assumption"].map((b) => <span key={b} className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: BASIS_C[b] }} />{t.basis[b]}</span>)}
+      </div>
+      <ul className="mt-5 space-y-1.5 rounded-2xl bg-paper/70 p-4 font-mono text-[12.5px] leading-relaxed">{C.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
     </section>
   );
 }

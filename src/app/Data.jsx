@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, RotateCw, Sparkles } from "lucide-react";
+import { Upload, RotateCw } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { IO } from "../core/vatora/io.js";
 import { Button, Panel, go } from "../ui.jsx";
@@ -22,12 +22,13 @@ export function QualityGrid() {
 }
 
 export default function Data({ sub }) {
-  const { t, fmt, data, ingest, loadDemo, ml, runML } = useApp();
+  const { t, fmt, data, ingest, ml, runML } = useApp();
   const [msg, setMsg] = useState("");
   const [over, setOver] = useState(false);
-  const [map, setMap] = useState(() => ({ ...data.map }));
+  const [map, setMap] = useState(() => ({ ...(data?.map || {}) }));
   const input = useRef(null);
 
+  if (sub !== 0 && !data) return <NoFileHint />;
   if (sub === 2) return <QualityGrid />;
 
   if (sub === 1) {
@@ -73,12 +74,17 @@ export default function Data({ sub }) {
         <p className="mx-auto mt-2 max-w-lg text-[14px] text-muted">{t.up_sub}</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Button onClick={() => input.current?.click()}><Upload size={15} />{t.up_pick}</Button>
-          <Button variant="ghost" onClick={() => { loadDemo(); setMsg(""); }}><Sparkles size={15} />{t.up_demo}</Button>
           <input ref={input} type="file" multiple accept=".xlsx,.csv,.txt" hidden onChange={(e) => handle(e.target.files)} />
         </div>
         <p className="mt-4 min-h-5 text-[13px] text-muted" role="status">{msg}</p>
       </div>
-      <QualityGrid />
+      {data && <QualityGrid />}
     </div>
   );
+}
+
+function NoFileHint() {
+  const { lang } = useApp();
+  const x = { az: "N/A — əvvəlcə «Yüklə» tabında fayl seçin.", en: "N/A — first pick a file on the Upload tab.", ru: "N/A — сначала выберите файл на вкладке «Загрузка»." };
+  return <div className="rounded-lg border border-line bg-surface p-6 text-[14px] text-muted"><span className="display mr-3 text-[22px] text-ink">N/A</span>{(x[lang] || x.az).replace(/^N\/A — /, "")}</div>;
 }

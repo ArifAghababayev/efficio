@@ -115,10 +115,16 @@ export function computeIdea(R, det, cfg) {
   M.push(mk({ id: "setback", step: "Addım 3, 5", group: "cool", basis: "assumption", before: emptyCool, save: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1],
     pdf: ["30–40%", "18–19 / 26 °C", "15–16 / 28 °C"], extra: { emptyPct: sum(on.map((o, i) => (o ? roomEmpty[i] : 0))) / Math.max(1, sim.onHours) } }));
 
-  /* 8 · nights, weekends, holidays: the waste measured on the meter stops (Dashboard + Şit Bloku) */
-  const byType = {};
-  for (const f of R.findings || []) byType[f.type] = (byType[f.type] || 0) + f.excess;
-  M.push(mk({ id: "waste", step: "Addım 5 · §5", group: "all", basis: "measured", before: offK, save: R.waste, pdf: ["0 Vt"], extra: { byType, n: (R.findings || []).length } }));
+  /* 8 · measured waste, split by the hours it happened in (the engine's day parts):
+     "work" = operating hours of work days; everything else = evenings, nights, weekends, holidays */
+  const inWork = (f) => f.part === "work";
+  const rr = R.rows || [];
+  const workK = sum(rr.filter((r) => r.part === "work").map((r) => r.kwh)), offWK = R.total - workK;
+  const listOf = (pred) => (R.findings || []).filter(pred).map((f) => ({ id: f.id, type: f.type, part: f.part, excess: f.excess, start: f.start, end: f.end, recurring: f.recurring, days: f.days }));
+  const offF = listOf((f) => !inWork(f)), workF = listOf(inWork);
+  const offW = sum(offF.map((f) => f.excess)), workW = sum(workF.map((f) => f.excess));
+  M.push(mk({ id: "waste", step: "Addım 5 · §5", group: "all", basis: "measured", before: offWK, save: offW, pdf: [], extra: { list: offF, n: offF.length, share: offWK / R.total } }));
+  M.push(mk({ id: "wastework", step: "§4 · Sensor Fusion", group: "all", basis: "measured", before: workK, save: workW, pdf: [], extra: { list: workF, n: workF.length, share: workK / R.total } }));
 
   /* 9 · escalators Eco-Creep 20–30% — only if the file has an escalator line */
   M.push({ id: "escal", step: "§3 · Addım 4", group: "light", basis: hasEsc ? "assumption" : "nodata", pdf: ["20–30%"], before: 0, save: 0, lo: 0, hi: 0, azn: 0, aznLo: 0, aznHi: 0, after: 0, pct: 0 });
@@ -138,7 +144,7 @@ export function computeIdea(R, det, cfg) {
   };
   /* groups after: each measure lowers its own equipment group */
   after.groups = before.groups.map((g) => {
-    const s = sum(el.filter((m) => m.group === g.role && m.id !== "waste").map((m) => m.save)) + (g.waste || 0);
+    const s = sum(el.filter((m) => m.group === g.role && m.group !== "all").map((m) => m.save)) + (g.waste || 0);
     return { ...g, after: Math.max(0, g.kwh - s), save: Math.min(g.kwh, s) };
   });
   const pdf = { net: P.pdfNet, payback: P.pdfPayback, invest: [P.pdfNet[0] * P.pdfPayback[0], P.pdfNet[1] * P.pdfPayback[1]], waste: P.pdfWaste };

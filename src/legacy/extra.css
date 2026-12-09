@@ -27,3 +27,9 @@
 .opi-pop p { margin: 0 0 8px; }
 .vx .ev .bars b.num { white-space: nowrap; }
 .vx .ev .ev-u { font-weight: 500; font-size: .85em; color: #5B6670; }
+
+/* compact number tables: a table is only as wide as its content, numbers sit right next to their labels */
+.vx table.t { width: auto; min-width: min(100%, 420px); max-width: 100%; }
+.vx table.t th, .vx table.t td { padding-left: 10px; padding-right: 18px; }
+.vx table.t td.num, .vx table.t th.num, .vx table.t td.r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vx .num, .vx b.num { font-variant-numeric: tabular-nums; letter-spacing: 0; }

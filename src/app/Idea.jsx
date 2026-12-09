@@ -5,7 +5,7 @@ import { useApp } from "../store.jsx";
 import { Panel } from "../ui.jsx";
 import { computeIdea, IDEA_DEF } from "../core/idea.js";
 import { hasEquipment, NoEquipment } from "./Equipment.jsx";
-import { Hero, HowItWorks, DayFlow, Bento, Groups, Rv } from "./IdeaVisual.jsx";
+import { Hero, HowItWorks, DayFlow, Bento, Groups, Chain, Rv } from "./IdeaVisual.jsx";
 
 
 /* ── text, AZ / EN / RU ── */
@@ -13,7 +13,7 @@ const L = {
   az: {
     hero_t: "Sistem tətbiq olunmazdan əvvəl və sonra",
     hero_s: (p) => `Bu binanın ${p} dövrü üzrə sayğac faylı və avadanlıq cədvəli əsasında. «Əsas ideya» sənədindəki hər tədbir eyni datanın üzərində hesablanıb.`,
-    before: "Əvvəl", after: "Sonra", gasw: "qaz", more: "Ətraflı: əvvəl → sonra", noeq: "Tədbirlərdə sistem payları (çiller, AHU, işıq) faylda olmadığı üçün təşkilatçıların orta paylarından götürülüb — bu rəqəmlər təxminidir.", saving: "Qənaət", year: "il", elec: "Elektrik", gas: "Qaz (rekuperator)", co2: "CO₂", total_all: "Cəmi qənaət (elektrik + qaz)",
+    before: "Əvvəl", after: "Sonra", gasw: "qaz", calc_t: "Rəqəm necə alındı — addım-addım", chain_t: "Əvvəldən sonraya: hesablama zənciri", chain_s: "Sayğacın illik cəmindən hər tədbirin qənaəti bir-bir çıxılır, sistemin öz sərfi əlavə olunur. Rəng rəqəmin haradan gəldiyini göstərir. Kartlara klikləyin — hər rəqəmin hesabı açılır.", more: "Ətraflı: əvvəl → sonra", noeq: "Tədbirlərdə sistem payları (çiller, AHU, işıq) faylda olmadığı üçün təşkilatçıların orta paylarından götürülüb — bu rəqəmlər təxminidir.", saving: "Qənaət", year: "il", elec: "Elektrik", gas: "Qaz (rekuperator)", co2: "CO₂", total_all: "Cəmi qənaət (elektrik + qaz)",
     range: "aralıq", net_note: (s) => `Xalis: brüt qənaətdən sistemin öz sərfi (${s}) çıxılıb.`,
     groups_t: "Avadanlıq qrupları: əvvəl və sonra", groups_s: "Hər tədbir öz avadanlıq qrupunun istehlakını azaldır; ölçülmüş israf qrupların öz payına görə çıxılır.",
     m_t: "Tədbirlər: nə var, nə dəyişir, nə qədər qənaət", m_s: "Sənədin axını ilə: səhər açılışı → iş otaqları → dəhliz → gecə və bayram. Hər kartda sənəddəki faiz bu bina üçün dəqiq rəqəmə çevrilib.",
@@ -30,7 +30,7 @@ const L = {
   en: {
     hero_t: "Before and after the system is installed",
     hero_s: (p) => `Based on this building's meter file and equipment table for ${p}. Every measure of the “Main idea” document is computed on the same data.`,
-    before: "Before", after: "After", gasw: "gas", more: "Details: before → after", noeq: "Without the equipment file, the measures use the organisers' average system shares (chiller, AHU, lighting) — these figures are indicative.", saving: "Saving", year: "yr", elec: "Electricity", gas: "Gas (heat recovery)", co2: "CO₂", total_all: "Total saving (electricity + gas)",
+    before: "Before", after: "After", gasw: "gas", calc_t: "How the number was obtained — step by step", chain_t: "From before to after: the calculation chain", chain_s: "Each measure\u2019s saving is taken off the meter\u2019s annual sum one by one, and the system\u2019s own use is added back. Colour shows where a number comes from. Click a card to open its arithmetic.", more: "Details: before → after", noeq: "Without the equipment file, the measures use the organisers' average system shares (chiller, AHU, lighting) — these figures are indicative.", saving: "Saving", year: "yr", elec: "Electricity", gas: "Gas (heat recovery)", co2: "CO₂", total_all: "Total saving (electricity + gas)",
     range: "range", net_note: (s) => `Net: the system's own use (${s}) is subtracted from the gross saving.`,
     groups_t: "Equipment groups: before and after", groups_s: "Each measure lowers its own equipment group; the measured waste is taken out in proportion to each group's share.",
     m_t: "Measures: what is there now, what changes, how much is saved", m_s: "In the document's order: morning start → offices → corridors → nights and holidays. Each card turns the document's percentage into an exact figure for this building.",
@@ -47,7 +47,7 @@ const L = {
   ru: {
     hero_t: "До и после внедрения системы",
     hero_s: (p) => `По файлу счётчика и таблице оборудования этого здания за ${p}. Каждая мера документа «Основная идея» посчитана на тех же данных.`,
-    before: "До", after: "После", gasw: "газ", more: "Подробнее: до → после", noeq: "Без файла оборудования меры используют средние доли систем от организаторов (чиллер, AHU, свет) — цифры ориентировочные.", saving: "Экономия", year: "год", elec: "Электроэнергия", gas: "Газ (рекуператор)", co2: "CO₂", total_all: "Итого экономия (электричество + газ)",
+    before: "До", after: "После", gasw: "газ", calc_t: "Как получено число — по шагам", chain_t: "От «до» к «после»: цепочка расчёта", chain_s: "Из годовой суммы счётчика по очереди вычитается экономия каждой меры и добавляется собственное потребление системы. Цвет показывает происхождение числа. Нажмите карточку — откроется её расчёт.", more: "Подробнее: до → после", noeq: "Без файла оборудования меры используют средние доли систем от организаторов (чиллер, AHU, свет) — цифры ориентировочные.", saving: "Экономия", year: "год", elec: "Электроэнергия", gas: "Газ (рекуператор)", co2: "CO₂", total_all: "Итого экономия (электричество + газ)",
     range: "диапазон", net_note: (s) => `Чистая: из валовой экономии вычтено собственное потребление системы (${s}).`,
     groups_t: "Группы оборудования: до и после", groups_s: "Каждая мера снижает свою группу оборудования; измеренные потери вычитаются по доле каждой группы.",
     m_t: "Меры: что сейчас, что меняется, сколько экономим", m_s: "В порядке документа: утренний пуск → кабинеты → коридоры → ночи и праздники. В каждой карточке процент документа переведён в точное число для этого здания.",
@@ -70,15 +70,15 @@ function measureText(m, lang, f, D) {
     ahu: {
       az: ["AHU ventilyasiyası: VFD + adam sayına görə VAV", "Boş otaqda hava 0%, dəhlizdə 10–20%, adam sayına görə 35–100%; 10 nəfərdən 5-i çıxanda VAV klapanı 50%-ə enir. Səhər boş binada AHU 0% qalır.",
         `AHU ventilyatoru iş saatlarında sabit sürətlə işləyir, artıq hava damperlə sıxılır — enerji damperdə itir. AHU qrupunun normal illik istehlakı: ${k(m.before)}.`,
-        `Ventilyator sürəti adam sayına və yükə bağlanır: iş saatlarında orta hava sərfi ${p(x.meanFlow)}. Ventilyator gücü sürətin təxminən kubu ilə düşür, CO₂ 600–800 ppm saxlanılır.`,
+        `Ventilyator sürəti adam sayına və yükə bağlanır: iş saatlarında orta hava sərfi ${p(x.meanFlow)}. Damper əvəzinə mühərrik yavaşlayır: 70% havada güc ~88%-dən ~54%-ə düşür, CO₂ 600–800 ppm saxlanılır.`,
         "Optimallaşdırma simulyatorunun B tədbiri: ASHRAE 90.1 fan əyrisi, ASHRAE 62.1 hava normaları, avadanlıq faylındakı AHU qrupu, saatlıq adam sayı."],
       en: ["AHU ventilation: VFD + VAV by people", "Air 0% in empty rooms, 10–20% in corridors, 35–100% by people; when 5 of 10 people leave the VAV damper drops to 50%. In the empty building at morning start the AHU stays at 0%.",
         `The AHU fan runs at fixed speed during operating hours and a damper throttles the extra air — the energy is lost at the damper. Normal annual use of the AHU group: ${k(m.before)}.`,
-        `Fan speed follows people and load: mean airflow in operating hours ${p(x.meanFlow)}. Fan power falls roughly with the cube of speed; CO₂ is kept at 600–800 ppm.`,
+        `Fan speed follows people and load: mean airflow in operating hours ${p(x.meanFlow)}. The motor slows instead of a damper throttling: at 70% air, power drops from ~88% to ~54%; CO₂ is kept at 600–800 ppm.`,
         "Optimization simulator, measure B: ASHRAE 90.1 fan curve, ASHRAE 62.1 air rates, the AHU group from the equipment file, hourly people count."],
       ru: ["Вентиляция AHU: ЧРП + VAV по числу людей", "Воздух 0% в пустой комнате, 10–20% в коридоре, 35–100% по числу людей; когда уходят 5 из 10 человек, клапан VAV опускается до 50%. Утром в пустом здании AHU на 0%.",
         `Вентилятор AHU в рабочие часы крутится с постоянной скоростью, лишний воздух зажимает заслонка — энергия теряется на ней. Нормальное годовое потребление группы AHU: ${k(m.before)}.`,
-        `Скорость вентилятора следует числу людей и нагрузке: средний расход воздуха в рабочие часы ${p(x.meanFlow)}. Мощность падает примерно как куб скорости, CO₂ держится 600–800 ppm.`,
+        `Скорость вентилятора следует числу людей и нагрузке: средний расход воздуха в рабочие часы ${p(x.meanFlow)}. Вместо заслонки замедляется двигатель: при 70% воздуха мощность падает с ~88% до ~54%, CO₂ 600–800 ppm.`,
         "Мера B симулятора Оптимизации: кривая вентилятора ASHRAE 90.1, нормы воздуха ASHRAE 62.1, группа AHU из файла оборудования, почасовое число людей."],
     },
     pumps: {
@@ -167,17 +167,31 @@ function measureText(m, lang, f, D) {
     },
     waste: {
       az: ["Gecə, həftəsonu, bayram: ölçülmüş israf dayandırılır", "Qeyri-iş saatında böyük AHU dayanır, çaynik/printer xətləri 0 Vt kəsilir; xəbərdarlıq Energy Dashboard-a düşür.",
-        `İş saatlarından kənar bina ${k(m.before)} işlədir (ümuminin ${p(D.offPct, 1)}-i). Bunun ${k(m.save)}-i normadan artıqdır — ${f.nf(x.n)} israf qəbzi.`,
-        "Şit Bloku xətləri kəsir, Dashboard qəbzləri göstərir: ölçülmüş israf sıfıra enir.",
-        "Ölçülüb: sayğac faylı; israf qəbzləri bölməsindəki tapıntıların cəmi (enerji əkizi ilə gözləniləndən artıq)."],
+        `İş saatlarından kənar (iş günlərinin axşamı və gecəsi, həftəsonu, bayram) bina ${k(m.before)} işlədir — ümuminin ${p(x.share, 1)}-i. Bunun ${k(m.save)}-i enerji əkizinin normasından artıqdır: ${f.nf(x.n)} israf qəbzi.`,
+        "Şit Bloku lazımsız xətləri kəsir, böyük AHU dayanır, Dashboard qəbzi göstərir: bu saatlardakı ölçülmüş israf sıfıra enir. Normal gecə yükü (server, təhlükəsizlik, soyuducular) qalır.",
+        "Ölçülüb: sayğac faylı. Yalnız iş saatlarından kənar baş verən qəbzlər (enerji əkizinin normasından artıq kVt·saat)."],
       en: ["Nights, weekends, holidays: the measured waste stops", "Out of hours the big AHU stops, kettle/printer lines are cut to 0 W; alerts go to the Energy Dashboard.",
-        `Outside operating hours the building uses ${k(m.before)} (${p(D.offPct, 1)} of the total). Of this, ${k(m.save)} is above normal — ${f.nf(x.n)} waste receipts.`,
-        "The panel units cut the lines and the dashboard shows the receipts: the measured waste goes to zero.",
-        "Measured: the meter file; the sum of the findings in Waste receipts (excess over the energy twin's expectation)."],
+        `Outside operating hours (work-day evenings and nights, weekends, holidays) the building uses ${k(m.before)} — ${p(x.share, 1)} of the total. Of this, ${k(m.save)} is above the energy twin's norm: ${f.nf(x.n)} waste receipts.`,
+        "The panel unit cuts needless lines, the big AHU stops and the dashboard shows the receipt: the measured waste in these hours goes to zero. The normal night load (servers, security, fridges) stays.",
+        "Measured: the meter file. Only receipts that happen outside operating hours (kWh above the energy twin's norm)."],
       ru: ["Ночи, выходные, праздники: измеренные потери прекращаются", "В нерабочее время большой AHU стоит, линии чайников/принтеров отключены до 0 Вт; оповещения идут на Energy Dashboard.",
-        `Вне рабочих часов здание потребляет ${k(m.before)} (${p(D.offPct, 1)} от общего). Из них ${k(m.save)} сверх нормы — ${f.nf(x.n)} квитанций потерь.`,
-        "Блоки в щитах отключают линии, панель показывает квитанции: измеренные потери уходят в ноль.",
-        "Измерено: файл счётчика; сумма находок в «Квитанциях потерь» (сверх ожидания энергодвойника)."],
+        `Вне рабочих часов (вечера и ночи рабочих дней, выходные, праздники) здание потребляет ${k(m.before)} — ${p(x.share, 1)} от общего. Из них ${k(m.save)} сверх нормы энергодвойника: ${f.nf(x.n)} квитанций.`,
+        "Блок в щите отключает лишние линии, большой AHU стоит, панель показывает квитанцию: измеренные потери в эти часы уходят в ноль. Обычная ночная нагрузка (серверы, охрана, холодильники) остаётся.",
+        "Измерено: файл счётчика. Только квитанции вне рабочих часов (кВт·ч сверх нормы энергодвойника)."],
+    },
+    wastework: {
+      az: ["İş saatlarında ölçülmüş israf: nasazlıq və toqquşma", "Sensor Fusion: otaqdakı insan/iqlim + şitdəki cərəyan birlikdə nasazlığı, isitmə ilə soyutmanın toqquşmasını, gizli qızdırıcını tapır; iş tapşırığı növbətçiyə düşür.",
+        `İş saatlarında bina ${k(m.before)} işlədir — ümuminin ${p(x.share, 1)}-i. Bunun ${k(m.save)}-i eyni hava və eyni adam sayında normal olandan artıqdır: ${f.nf(x.n)} israf qəbzi (çiller, AHU, toqquşma, qızdırıcılar və s.).`,
+        "Hər qəbz iş tapşırığına çevrilir və səbəb aradan qaldırılır (məs. çillerin təmiri, isitmə-soyutma setpoint-lərinin ayrılması): bu artıq istehlak dayanır.",
+        "Ölçülüb: sayğac faylı. Yalnız iş saatlarında baş verən qəbzlər (enerji əkizinin normasından artıq kVt·saat)."],
+      en: ["Measured waste in operating hours: faults and clashes", "Sensor fusion: room people/climate data + panel current together find faults, heating–cooling clashes and hidden heaters; a work order goes to the duty desk.",
+        `In operating hours the building uses ${k(m.before)} — ${p(x.share, 1)} of the total. Of this, ${k(m.save)} is above what is normal for the same weather and people: ${f.nf(x.n)} waste receipts (chiller, AHU, clash, heaters, etc.).`,
+        "Each receipt becomes a work order and the cause is removed (e.g. chiller repair, separating heating and cooling set-points): this excess stops.",
+        "Measured: the meter file. Only receipts that happen in operating hours (kWh above the energy twin's norm)."],
+      ru: ["Измеренные потери в рабочие часы: неисправности и конфликты", "Sensor Fusion: данные о людях/климате + ток в щите вместе находят неисправности, конфликт отопления и охлаждения, скрытые обогреватели; наряд уходит дежурному.",
+        `В рабочие часы здание потребляет ${k(m.before)} — ${p(x.share, 1)} от общего. Из них ${k(m.save)} сверх нормы при той же погоде и числе людей: ${f.nf(x.n)} квитанций (чиллер, AHU, конфликт, обогреватели и т.д.).`,
+        "Каждая квитанция становится нарядом, причина устраняется (ремонт чиллера, разведение уставок отопления и охлаждения): это превышение прекращается.",
+        "Измерено: файл счётчика. Только квитанции в рабочие часы (кВт·ч сверх нормы энергодвойника)."],
     },
     escal: {
       az: ["Eskalator Eco-Creep: boşda 20–30% sürət", "Eskalator boş olanda (30–60 san) VFD ilə 20–30% sürətə düşür, adam yaxınlaşanda 1 saniyədə 100% olur, gecə 0%.",
@@ -211,9 +225,14 @@ function Stat({ k, v, s, tone = "" }) {
 }
 
 export default function Idea({ sub }) {
-  const { lang, fmt: f, data, cfg } = useApp();
+  const { lang, fmt: f, data, cfg, t: t0 } = useApp();
   const t = L[lang] || L.az;
-  const I = useMemo(() => (data && data.R ? computeIdea(data.R, data.det, cfg) : null), [data, cfg]);
+  const I = useMemo(() => {
+    if (!data || !data.R) return null;
+    const x = computeIdea(data.R, data.det, cfg);
+    x.eff = cfg.boilerEff || 0.9; x.typeName = (tp) => (t0.T[tp] && t0.T[tp].t) || tp;
+    return x;
+  }, [data, cfg, t0]);
   if (!I) return <Panel><p className="text-muted">{t.nodata}</p></Panel>;
   const { before: B, after: A } = I;
   const D = { ...IDEA_DEF, eff: cfg.boilerEff || 0.9, offPct: B.offPct };
@@ -228,6 +247,7 @@ export default function Idea({ sub }) {
       <HowItWorks lang={lang} />
       <DayFlow lang={lang} />
       <Bento I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
+      <Chain I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
       {hasEquipment(data) ? <Groups A={A} f={f} t={t} /> : <div className="space-y-2"><NoEquipment lang={lang} compact /><p className="px-1 text-[12.5px] text-muted">{t.noeq}</p></div>}
       <Rv className="ix-glass-l flex flex-wrap items-center gap-x-8 gap-y-3 p-5 text-[13px] text-muted">
         <span><b className="text-ink">{t.saving}:</b> {kw(A.net)} = {f.pct(A.pct)} · {t.range} {f.nf(A.netAznLo)}–{f.nf(A.netAznHi)} AZN</span>

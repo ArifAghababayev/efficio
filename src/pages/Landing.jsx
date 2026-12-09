@@ -1,23 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Upload, ShieldCheck, Eye, UserCheck, FileSearch, Ruler, Menu, X } from "lucide-react";
-import { useApp, analyseDemo } from "../store.jsx";
+import { ArrowRight, Upload, ShieldCheck, Eye, UserCheck, FileSearch, Ruler } from "lucide-react";
+import { useApp } from "../store.jsx";
 import { LANDING } from "../content/landing.js";
 import { TEAM } from "../content/team.js";
 import { makeFmt } from "../core/format.js";
 import { TYPE_COLOR } from "../core/solutions.js";
 import { Logo, LangSwitch, Button, Reveal, CountUp, Kicker, TypeIcon, go } from "../ui.jsx";
+import TopNav, { jumpTo } from "../app/TopNav.jsx";
 import { TwinChart, Fingerprint } from "../charts.jsx";
 
 export default function Landing() {
-  const { lang, t, session, signIn } = useApp();
-  const L = LANDING[lang];
-  const [demo, setDemo] = useState(null);
-  useEffect(() => { const id = setTimeout(() => setDemo(analyseDemo()), 30); return () => clearTimeout(id); }, []);
-  const enter = (page = "overview") => { if (!session) signIn("demo"); go(`/app/${page}/0`); };
+  const { lang, t, data } = useApp();
+  /* every figure on this page comes from the uploaded file; with no file the page shows N/A */
+  const L = { ...LANDING[lang], ...NA_TXT(lang, data) };
+  const demo = data ? { R: data.R, det: data.det, map: data.map, raw: data.raw, sheets: data.sheets } : null;
+  const enter = (page = "data") => go(`/app/${page}/0`);
 
   return (
     <div className="grain">
-      <Nav L={L} enter={enter} />
+      <TopNav />
       <Hero L={L} R={demo?.R} enter={enter} />
       <Ticker R={demo?.R} />
       <How L={L} demo={demo} />
@@ -27,37 +28,6 @@ export default function Landing() {
       <Cta L={L} enter={enter} t={t} />
       <Footer L={L} />
     </div>
-  );
-}
-
-/* ───────── Navigation ───────── */
-function Nav({ L, enter }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  useEffect(() => { const on = () => setScrolled(scrollY > 12); on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on); }, []);
-  const links = [["how", L.nav.how], ["findings", L.nav.findings], ["safety", L.nav.safety], ["team", L.nav.team]];
-  const jump = (id) => { setOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
-  return (
-    <header className={`sticky top-0 z-40 transition-[background,border-color,backdrop-filter] duration-500 ease-out-expo ${scrolled || open ? "border-b border-line bg-paper/80 backdrop-blur-md" : "border-b border-transparent"}`}>
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-5 sm:px-8">
-        <a href="#/" className="flex items-center gap-2.5" aria-label="Efficio"><Logo size={30} /><span className="display text-[22px]">Efficio</span></a>
-        <nav className="ml-6 hidden items-center gap-7 text-[14px] text-muted lg:flex">
-          {links.map(([id, label]) => <button key={id} onClick={() => jump(id)} className="link-u hover:text-ink transition-colors">{label}</button>)}
-        </nav>
-        <div className="ml-auto flex items-center gap-3">
-          <LangSwitch className="hidden sm:inline-flex" />
-          <button onClick={() => go("/login")} className="hidden text-[14px] text-muted hover:text-ink md:block">{L.nav.login}</button>
-          <Button size="sm" onClick={() => enter()} className="hidden xs:inline-flex">{L.nav.demo}<ArrowRight size={14} /></Button>
-          <button onClick={() => setOpen((o) => !o)} className="grid h-9 w-9 place-items-center rounded-md border border-line lg:hidden" aria-label="Menu" aria-expanded={open}>{open ? <X size={16} /> : <Menu size={16} />}</button>
-        </div>
-      </div>
-      {open && (
-        <div className="border-t border-line px-5 pb-5 pt-2 lg:hidden fadein">
-          {links.map(([id, label]) => <button key={id} onClick={() => jump(id)} className="block w-full border-b border-line-soft py-3 text-left text-[15px]">{label}</button>)}
-          <div className="mt-4 flex flex-wrap items-center gap-3"><LangSwitch /><Button size="sm" variant="ghost" onClick={() => go("/login")}>{L.nav.login}</Button><Button size="sm" onClick={() => enter()}>{L.nav.demo}</Button></div>
-        </div>
-      )}
-    </header>
   );
 }
 
@@ -80,8 +50,8 @@ function Hero({ L, R, enter }) {
           </h1>
           <p className="rise mt-8 max-w-[560px] text-[17px] leading-relaxed text-muted" style={{ animationDelay: "320ms" }}>{L.lead}</p>
           <div className="rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "400ms" }}>
-            <Button size="lg" magnetic onClick={() => enter()}>{L.ctaDemo}<ArrowRight size={16} /></Button>
-            <Button size="lg" variant="ghost" onClick={() => enter("data")}><Upload size={16} />{L.ctaUpload}</Button>
+            <Button size="lg" magnetic onClick={() => enter("data")}><Upload size={16} />{L.ctaUpload}</Button>
+            <Button size="lg" variant="ghost" onClick={() => jumpTo("how")}>{L.nav.how}<ArrowRight size={16} /></Button>
           </div>
         </div>
 
@@ -91,7 +61,7 @@ function Hero({ L, R, enter }) {
             <div className="relative lg:mt-10 rotate-[-1.2deg] rounded-sm border border-line bg-raised shadow-[0_30px_60px_-30px_rgba(11,59,79,.35)] transition-transform duration-700 ease-out-expo hover:rotate-0">
               <div className="perf absolute -top-[6px] left-0 right-0" />
               <div className="p-6 sm:p-7">
-                <div className="flex items-center justify-between"><Kicker>{L.receiptKicker} · {top?.id || "—"}</Kicker><span className="font-mono text-[11px] text-muted">{R ? fmt.dfmt(R.period.to) : ""}</span></div>
+                <div className="flex items-center justify-between"><Kicker>{L.receiptKicker} · {top?.id || "N/A"}</Kicker><span className="font-mono text-[11px] text-muted">{R ? fmt.dfmt(R.period.to) : ""}</span></div>
                 <div className="mt-2 text-[13px] text-muted">{L.receiptBiggest}</div>
                 {top ? (
                   <>
@@ -114,7 +84,7 @@ function Hero({ L, R, enter }) {
 
         {/* live stats */}
         <div className="col-span-12">
-          <Kicker className="mb-4 flex items-center gap-2"><span className="pulse-ring inline-block h-2 w-2 rounded-full bg-volt" />{L.liveTag}</Kicker>
+          <Kicker className="mb-4 flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${R ? "pulse-ring bg-ok" : "bg-line"}`} />{L.liveTag}</Kicker>
           <div className="grid grid-cols-2 border-y border-line md:grid-cols-4">
             {[
               [R?.waste, (v) => fmt.nf(v), fmt.u.kwh, L.stats.waste],
@@ -123,7 +93,7 @@ function Hero({ L, R, enter }) {
               [R ? R.avoid / Math.max(1, R.waste) : null, (v) => fmt.nf(v * 100, 0) + "%", "", L.stats.caught],
             ].map(([v, f, unit, label], i) => (
               <div key={i} className={`py-6 pr-4 ${i % 2 ? "pl-5 border-l border-line" : ""} ${i >= 2 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-5" : ""}`}>
-                <div className="display num text-[clamp(30px,4vw,48px)] leading-none">{v == null ? "—" : <CountUp value={v} format={f} />}{unit && <span className="ml-1.5 font-sans text-[13px] text-muted">{unit}</span>}</div>
+                <div className="display num text-[clamp(30px,4vw,48px)] leading-none">{v == null ? <span className="text-muted/60">N/A</span> : <CountUp value={v} format={f} />}{unit && <span className="ml-1.5 font-sans text-[13px] text-muted">{unit}</span>}</div>
                 <div className="mt-2 text-[13px] text-muted">{label}</div>
               </div>
             ))}
@@ -138,7 +108,7 @@ function Hero({ L, R, enter }) {
 function Ticker({ R }) {
   const { lang, t, cfg } = useApp();
   const fmt = makeFmt(lang);
-  if (!R) return <div className="h-12 border-y border-line bg-ink" />;
+  if (!R) return <div className="flex h-12 items-center justify-center border-y border-line bg-ink font-mono text-[12px] text-paper/50">N/A</div>;
   const items = R.findings.map((f) => (
     <span key={f.id} className="mx-8 inline-flex items-center gap-3 whitespace-nowrap">
       <span className="font-mono text-[12px] text-volt">{f.id}</span>
@@ -327,7 +297,6 @@ function Findings({ L, R, enter }) {
                     <Kicker>{L.findAction}</Kicker>
                     <p className="mt-3 text-[14.5px] leading-relaxed">{t.T[f.type].a}</p>
                     <p className="mt-2 text-[13px] text-muted">{t.r_owner}: <b className="font-medium text-ink">{t.T[f.type].o}</b></p>
-                    <button onClick={() => enter("receipts")} className="link-u mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium">{L.findOpen}<ArrowUpRight size={15} /></button>
                   </div>
                 </div>
               </div>
@@ -413,7 +382,6 @@ function Cta({ L, enter, t }) {
         </Reveal>
         <Reveal delay={120} className="col-span-12 flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
           <Button size="lg" variant="volt" magnetic onClick={() => enter("data")}><Upload size={16} />{L.ctaUpload}</Button>
-          <Button size="lg" variant="ghost" className="border-white/25 text-white hover:bg-white/10 hover:border-white/50" onClick={() => enter()}>{L.ctaDemo}<ArrowRight size={16} /></Button>
           <div className="mt-2 w-full font-mono text-[11px] tracking-wider text-white/60 lg:text-right">{t.offline_badge}</div>
         </Reveal>
       </div>
@@ -433,3 +401,12 @@ function Footer({ L }) {
     </footer>
   );
 }
+
+const NA_TXT = (lang, data) => {
+  const n = data?.srcName || "";
+  return ({
+    az: { liveTag: data ? `Yüklənmiş fayl · ${n}` : "N/A — fayl yüklənməyib · «Öz faylını yoxla» ilə yükləyin", computing: "N/A — fayl yüklənməyib", findTitle: "Yüklənmiş faylda nə tapıldı" },
+    en: { liveTag: data ? `Uploaded file · ${n}` : "N/A — no file uploaded · use “Check your own file”", computing: "N/A — no file uploaded", findTitle: "What was found in the uploaded file" },
+    ru: { liveTag: data ? `Загруженный файл · ${n}` : "N/A — файл не загружен · нажмите «Проверить свой файл»", computing: "N/A — файл не загружен", findTitle: "Что найдено в загруженном файле" },
+  })[lang] || {};
+};

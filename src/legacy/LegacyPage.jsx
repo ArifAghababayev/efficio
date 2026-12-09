@@ -17,7 +17,18 @@ const HIS = (page, sub) => (page === "schedule" ? ["equipment", 2] : [page, sub]
 const UNIT = { az: "kVt·saat", en: "kWh", ru: "кВт·ч" };
 
 /* our additions on top of his page, after every draw */
+/* number columns: the header sits over the numbers (right-aligned), as in every table */
+function alignHeads(P) {
+  P.querySelectorAll("table.t").forEach((tb) => {
+    const first = tb.querySelector("tbody tr");
+    if (!first) return;
+    const cells = [...first.children];
+    tb.querySelectorAll("thead th").forEach((th, i) => { if (cells[i] && cells[i].classList.contains("num")) th.style.textAlign = "right"; });
+  });
+}
+
 function decorate(page, P, app) {
+  alignHeads(P);
   if (page === "optimize") return decorateOptimize(P, app.lang);
   if (page !== "receipts") return;
   const opts = { lang: app.lang, tariff: app.cfg.tariff, costs: app.costs, plan: app.plan, nf: app.fmt.nf };
@@ -72,6 +83,7 @@ export default function LegacyPage({ page, sub = 0 }) {
       }
       const host = document.getElementById("wo-host");
       if (host && !host.firstElementChild) host.remove();
+      if (ref.current) alignHeads(ref.current);   // tables drawn later (e.g. "Compare") get aligned heads too
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => { mo.disconnect(); document.getElementById("wo-host")?.remove(); };

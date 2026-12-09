@@ -146,3 +146,9 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .field { width: 100%; padding: 11px 14px; border: 1px solid var(--line); background: var(--bg-raised); border-radius: 6px; outline: none; transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease); }
 .field:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(20, 90, 115, 0.14); }
 }
+
+/* compact number tables (site-wide): width follows content, numbers right-aligned and tight */
+.tbl { width: auto; min-width: min(100%, 420px); max-width: 100%; }
+.tbl.w-full, .tbl.tbl-wide { width: 100%; }
+.tbl td.num, .tbl th.num, .tbl .text-right { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.num, .font-mono { font-variant-numeric: tabular-nums; }
