@@ -3,17 +3,13 @@
    the same rules the Edge Server would apply compute lights, air, temperature and power lines,
    and every decision shows why it is taken. */
 import { useState } from "react";
-import { Sunrise, DoorOpen, Users, Building2, Moon, Snowflake, Sun } from "lucide-react";
+import { Sunrise, DoorOpen, Users, Building2, Moon, Snowflake, Sun, Thermometer } from "lucide-react";
 import { Rv } from "./IdeaVisual.jsx";
 
 const pick = (o, lang) => o[lang] || o.az;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* set-points from the idea document, °C */
-const SP = {
-  winter: { comfort: "21–22", setback: "18–19", night: "15–16", deep: "12–14", target: 21.5 },
-  summer: { comfort: "23–24", setback: "26", night: "28", deep: "30–32", target: 23.5 },
-};
+import { SP_DEF, loadSP } from "../core/setpoints.js";
 const RP = 2.5, RA = 0.3;          // ASHRAE 62.1 office: L/s per person, L/s per m²
 const ROOM_M2 = 30, HALL_M2 = 140; // assumed room sizes for the air-rate example
 
@@ -24,7 +20,7 @@ const TXT = {
     light: "İşıq", air: "Hava (VAV/AHU)", temp: "Temperatur", plugs: "Rozetka xətləri", fresh: "Təzə hava", curtain: "Hava pərdəsi",
     on: "yanır", off: "sönük", dim: "zəif", stand: "işləyir", cut: "0 Vt (kəsilib)", local: "lokal fan-koyl",
     people: "Otaqdakı adam", flow: "Dəhlizdən keçən adam, dəqiqədə", empty: "Otaq neçə dəqiqədir boşdur", next: "Növbəti tədbirə qalan vaxt, dəq", rooms: "Adam qalan otaq sayı (mərtəbədə 55 otaq)",
-    dimming: "Dimming var", min: "dəq",
+    dimming: "Dimming var", min: "dəq", spEdit: "Temperaturları dəyiş", spReset: "Sənəddəki dəyərlərə qaytar", spName: { comfort: "Komfort", setback: "Setback (boş otaq)", night: "Gecə qoruması", deep: "Deep Sleep (zal)" },
   },
   en: {
     title: "One working day — live logic", sub: "Pick a moment, change the number of people and the conditions: the system rules respond at once. Each decision's reason is written below.",
@@ -32,7 +28,7 @@ const TXT = {
     light: "Light", air: "Air (VAV/AHU)", temp: "Temperature", plugs: "Socket lines", fresh: "Fresh air", curtain: "Air curtain",
     on: "on", off: "off", dim: "dimmed", stand: "running", cut: "0 W (cut)", local: "local fan coil",
     people: "People in the room", flow: "People passing per minute", empty: "Minutes the room has been empty", next: "Minutes to the next event", rooms: "Rooms still occupied (55 rooms per floor)",
-    dimming: "Dimming installed", min: "min",
+    dimming: "Dimming installed", min: "min", spEdit: "Edit temperatures", spReset: "Back to the document values", spName: { comfort: "Comfort", setback: "Setback (empty room)", night: "Night protection", deep: "Deep sleep (hall)" },
   },
   ru: {
     title: "Один рабочий день — живая логика", sub: "Выберите момент, меняйте число людей и условия: правила системы отвечают сразу. Ниже — причина каждого решения.",
@@ -40,15 +36,17 @@ const TXT = {
     light: "Свет", air: "Воздух (VAV/AHU)", temp: "Температура", plugs: "Линии розеток", fresh: "Свежий воздух", curtain: "Воздушная завеса",
     on: "горит", off: "выкл.", dim: "приглушён", stand: "работает", cut: "0 Вт (отключено)", local: "местный фанкойл",
     people: "Людей в комнате", flow: "Проходят по коридору, в минуту", empty: "Сколько минут комната пуста", next: "До следующего события, мин", rooms: "Комнат с людьми (55 на этаже)",
-    dimming: "Есть диммирование", min: "мин",
+    dimming: "Есть диммирование", min: "мин", spEdit: "Изменить температуры", spReset: "Вернуть значения документа", spName: { comfort: "Комфорт", setback: "Setback (пустая)", night: "Ночная защита", deep: "Deep Sleep (зал)" },
   },
 };
 
 /* ── the rules: input → decision + reasons ── */
-function decide(id, v, season, lang) {
+function decide(id, v, season, lang, SPS) {
   const X = (az, en, ru) => ({ az, en, ru })[lang] || az;
-  const T = pick(TXT, lang), sp = SP[season];
+  const T = pick(TXT, lang), sp = SPS[season];
   const oa = (n, m2) => RP * n + RA * m2;
+  /* VAV follows people AND the area norm: (2.5·N + 0.3·A) ÷ (2.5·capacity + 0.3·A) */
+  const vavOf = (n, cap, m2) => Math.round((oa(n, m2) / oa(cap, m2)) * 100);
   const out = { p: 0, l: 0, fan: 0, temp: "", mode: "comfort", chips: [], why: [] };
   if (id === "start") {
     const n = v.people;
@@ -57,18 +55,18 @@ function decide(id, v, season, lang) {
       out.l = 0; out.fan = 0; out.temp = `→ ${sp.comfort}°`;
       out.chips = [[T.light, T.off], [T.air, "AHU 0%"], [T.fresh, "0 L/s"], [T.temp, `→ ${sp.comfort} °C (08:00)`]];
       out.why = [
-        X("Bina boşdur: ASHRAE 62.1 təzə havanı adamlar üçün tələb edir, boş binada AHU 0% saxlanılır — xarici havanı qızdırmağa/soyutmağa enerji getmir.", "The building is empty: ASHRAE 62.1 asks for fresh air for people, so in an empty building the AHU stays at 0% — no energy goes to heating/cooling outdoor air.", "Здание пустое: ASHRAE 62.1 требует свежий воздух для людей, поэтому в пустом здании AHU на 0% — энергия не тратится на нагрев/охлаждение наружного воздуха."),
+        X("Bina boşdur: ASHRAE 62.1 təzə havanı adamlar üçün tələb edir, boş binada AHU 0% saxlanılır — xarici havanı qızdırmağa/soyutmağa enerji getmir (açılışdan 15 dəq əvvəl — 07:45-də qısa Pre-purge edir).", "The building is empty: ASHRAE 62.1 asks for fresh air for people, so in an empty building the AHU stays at 0% — no energy goes to heating/cooling outdoor air (15 min before opening — at 07:45 it runs a short pre-purge).", "Здание пустое: ASHRAE 62.1 требует свежий воздух для людей, поэтому в пустом здании AHU на 0% — энергия не тратится на нагрев/охлаждение наружного воздуха (за 15 мин до открытия — в 07:45 короткая продувка, pre-purge)."),
         X(`Yalnız otaq isitməsi/soyutması işləyir ki, 08:00-da otaq ${sp.comfort} °C olsun. Başlama vaxtını çöl temperaturu və otağın soyuma sürəti təyin edir (Optimum Start).`, `Only room heating/cooling runs so the room is ${sp.comfort} °C at 08:00. The start time comes from the outdoor temperature and how fast the room cools (Optimum Start).`, `Работает только отопление/охлаждение комнат, чтобы к 08:00 было ${sp.comfort} °C. Время старта задают наружная температура и скорость остывания комнаты (Optimum Start).`),
         X("İşıq sönülüdür: Kapsul (PIR + mmWave) heç kimi görmür.", "Lights are off: the Capsule (PIR + mmWave) sees no one.", "Свет выключен: капсула (PIR + mmWave) никого не видит."),
       ];
     } else {
-      const q = oa(n, ROOM_M2), vav = clamp(Math.round((n / 10) * 100), 20, 100);
+      const q = oa(n, ROOM_M2), vav = vavOf(n, 10, ROOM_M2);
       out.l = 1; out.fan = vav / 100; out.temp = `${sp.comfort}°`;
       out.chips = [[T.light, T.on], [T.air, `VAV ${vav}%`], [T.fresh, `${q.toFixed(1)} L/s`], [T.temp, `${sp.comfort} °C`]];
       out.why = [
-        X(`Erkən ${n} nəfər gəlib: bu otaq dərhal «dolu» rejiminə keçir, qalan otaqlar hələ hazırlıqdadır.`, `${n} people came early: this room switches to “occupied” at once; the other rooms stay in pre-start.`, `Пришли ${n} чел. раньше: эта комната сразу переходит в режим «занято», остальные ещё в подготовке.`),
+        X(`Erkən ${n} nəfər gəlib: Kapsul mövcudluğu görür (sıxlıq CO₂ trendindən təxmin olunur), bu otaq dərhal «dolu» rejiminə keçir, qalan otaqlar hələ hazırlıqdadır.`, `${n} people came early: the Capsule sees presence (density is estimated from the CO₂ trend); this room switches to “occupied” at once, the other rooms stay in pre-start.`, `Пришли ${n} чел. раньше: капсула видит присутствие (плотность оценивается по тренду CO₂); комната сразу в режиме «занято», остальные ещё в подготовке.`),
         X(`Adam varsa təzə hava məcburidir: ${RP} L/s × ${n} adam + ${RA} L/s × ${ROOM_M2} m² = ${q.toFixed(1)} L/s (ASHRAE 62.1). AHU bütün bina üçün yox, yalnız bu minimum üçün işə düşür.`, `With people in, fresh air is required: ${RP} L/s × ${n} + ${RA} L/s × ${ROOM_M2} m² = ${q.toFixed(1)} L/s (ASHRAE 62.1). The AHU starts only for this minimum, not for the whole building.`, `При людях свежий воздух обязателен: ${RP} л/с × ${n} + ${RA} л/с × ${ROOM_M2} м² = ${q.toFixed(1)} л/с (ASHRAE 62.1). AHU включается только на этот минимум, а не на всё здание.`),
-        X(`VAV klapanı adam sayına mütənasibdir: ${n}/10 → ${vav}% (adam varsa minimum 20%, CO₂ 600–800 ppm).`, `The VAV damper follows the people count: ${n}/10 → ${vav}% (at least 20% when occupied, CO₂ 600–800 ppm).`, `Клапан VAV пропорционален людям: ${n}/10 → ${vav}% (минимум 20% при людях, CO₂ 600–800 ppm).`),
+        X(`VAV adam sayı və sahə normasına görə: (${RP} × ${n} + ${RA} × ${ROOM_M2}) ÷ (${RP} × 10 + ${RA} × ${ROOM_M2}) = ${vav}%; CO₂ 600–800 ppm.`, `VAV by people and the area norm: (${RP} × ${n} + ${RA} × ${ROOM_M2}) ÷ (${RP} × 10 + ${RA} × ${ROOM_M2}) = ${vav}%; CO₂ 600–800 ppm.`, `VAV по людям и норме площади: (${RP} × ${n} + ${RA} × ${ROOM_M2}) ÷ (${RP} × 10 + ${RA} × ${ROOM_M2}) = ${vav}%; CO₂ 600–800 ppm.`),
         X("İşıq yalnız bu otaqda yanır — dəhliz və boş otaqlar sönülü qalır.", "Light is on only in this room — corridors and empty rooms stay dark.", "Свет только в этой комнате — коридоры и пустые комнаты тёмные."),
       ];
     }
@@ -92,24 +90,26 @@ function decide(id, v, season, lang) {
     const n = v.people, m = v.empty;
     out.p = n;
     if (n > 0) {
-      const vav = clamp(Math.round((n / 10) * 100), 20, 100), q = oa(n, ROOM_M2);
+      const vav = vavOf(n, 10, ROOM_M2), q = oa(n, ROOM_M2);
       out.l = 1; out.fan = vav / 100; out.temp = `${sp.comfort}°`;
       out.chips = [[T.light, T.on], [T.air, `VAV ${vav}%`], [T.fresh, `${q.toFixed(1)} L/s`], [T.plugs, T.stand], [T.temp, `${sp.comfort} °C`]];
       out.why = [
-        X(`VAV = adam sayı ÷ tutum: ${n}/10 → ${vav}%. Sənəddəki misal: 10 nəfərdən 5-i çıxanda 50%.`, `VAV = people ÷ capacity: ${n}/10 → ${vav}%. The document's example: 5 of 10 leave → 50%.`, `VAV = люди ÷ вместимость: ${n}/10 → ${vav}%. Пример документа: ушли 5 из 10 → 50%.`),
+        X(`VAV adam sayı və sahə normasına görə: (${RP} × ${n} + ${RA} × ${ROOM_M2}) ÷ (${RP} × 10 + ${RA} × ${ROOM_M2}) = ${q.toFixed(1)} ÷ ${oa(10, ROOM_M2).toFixed(1)} → ${vav}%. 0 adamda belə sahə norması (${(RA * ROOM_M2).toFixed(1)} L/s ≈ ${vavOf(0, 10, ROOM_M2)}%) qalır.`, `VAV by people and the area norm: (${RP} × ${n} + ${RA} × ${ROOM_M2}) ÷ (${RP} × 10 + ${RA} × ${ROOM_M2}) = ${q.toFixed(1)} ÷ ${oa(10, ROOM_M2).toFixed(1)} → ${vav}%. Even with 0 people the area norm (${(RA * ROOM_M2).toFixed(1)} L/s ≈ ${vavOf(0, 10, ROOM_M2)}%) stays.`, `VAV по людям и норме площади: (${RP} × ${n} + ${RA} × ${ROOM_M2}) ÷ (${RP} × 10 + ${RA} × ${ROOM_M2}) = ${q.toFixed(1)} ÷ ${oa(10, ROOM_M2).toFixed(1)} → ${vav}%. Даже при 0 людей остаётся норма площади (${(RA * ROOM_M2).toFixed(1)} л/с ≈ ${vavOf(0, 10, ROOM_M2)}%).`),
         X(`Təzə hava: ${RP} × ${n} + ${RA} × ${ROOM_M2} = ${q.toFixed(1)} L/s; CO₂ 600–800 ppm saxlanılır. CO₂ qalxsa VAV avtomatik artır.`, `Fresh air: ${RP} × ${n} + ${RA} × ${ROOM_M2} = ${q.toFixed(1)} L/s; CO₂ kept at 600–800 ppm. If CO₂ rises the VAV opens more by itself.`, `Свежий воздух: ${RP} × ${n} + ${RA} × ${ROOM_M2} = ${q.toFixed(1)} л/с; CO₂ 600–800 ppm. Если CO₂ растёт, VAV сам открывается больше.`),
         X(`Temperatur ${sp.comfort} °C: işçi 1–2 °C dəyişə bilər, sistem yalnız boşalanda müdaxilə edir.`, `Temperature ${sp.comfort} °C: staff may change it by 1–2 °C; the system steps in only when the room empties.`, `Температура ${sp.comfort} °C: сотрудник может сдвинуть на 1–2 °C, система вмешивается только когда комната пустеет.`),
       ];
     } else {
       const stage = m < 5 ? 0 : m < 10 ? 1 : m < 15 ? 2 : 3;
-      out.l = stage >= 1 ? 0 : 1; out.fan = stage >= 3 ? 0 : 0.2;
+      const base = vavOf(0, 10, ROOM_M2);
+      out.l = stage >= 1 ? 0 : 1; out.fan = stage >= 3 ? 0 : base / 100;
       out.mode = stage >= 3 ? "setback" : "comfort"; out.temp = stage >= 3 ? `${sp.setback}°` : `${sp.comfort}°`;
-      out.chips = [[T.light, stage >= 1 ? T.off : T.on], [T.air, stage >= 3 ? "VAV 0%" : "VAV 20%"], [T.plugs, stage >= 2 ? T.cut : T.stand], [T.temp, stage >= 3 ? `${sp.setback} °C (Setback)` : `${sp.comfort} °C`]];
+      out.chips = [[T.light, stage >= 1 ? T.off : T.on], [T.air, stage >= 3 ? "VAV 0%" : `VAV ${base}%`], [T.plugs, stage >= 2 ? T.cut : T.stand], [T.temp, stage >= 3 ? `${sp.setback} °C (Setback)` : `${sp.comfort} °C`]];
       out.why = [
         stage === 0 ? X(`Otaq ${m} dəq boşdur: 0–3(5) dəq heç nə sönmür — adam çaya, iclasa çıxıb qayıda bilər, işığın yanıb-sönməsi narahat edir.`, `Empty for ${m} min: for 0–3(5) min nothing turns off — people step out for tea or a meeting and come back; flicking lights annoys them.`, `Пусто ${m} мин: первые 0–3(5) мин ничего не гаснет — люди выходят ненадолго, мигание света раздражает.`) : null,
         stage >= 1 ? X("5–7 dəq: Şit Bloku işıq xəttini kəsir (mmWave tərpənmədən oturanı da görür — səhvən sönmür).", "5–7 min: the panel unit cuts the lighting line (mmWave also sees a person sitting still — no false switch-off).", "5–7 мин: блок в щите отключает линию света (mmWave видит и неподвижно сидящего — ложных отключений нет).") : null,
         stage >= 2 ? X("10–15 dəq: TV, printer, çaynik xətləri 0 Vt — gözləmə rejimi də elektrik yeyir.", "10–15 min: TV, printer and kettle lines to 0 W — standby also uses power.", "10–15 мин: линии ТВ, принтера, чайника 0 Вт — режим ожидания тоже потребляет.") : null,
-        stage >= 3 ? X(`15–20 dəq: Setback ${sp.setback} °C və VAV 0%. İşçi qayıdanda otaq bir neçə dəqiqəyə komfortda olur; işçi termostatı 22-yə salsa belə, boşalanda yenə 30–40% qənaət qalır.`, `15–20 min: setback ${sp.setback} °C and VAV 0%. When someone returns the room is back to comfort within minutes; even if a worker set 22 °C, 30–40% saving remains once it empties.`, `15–20 мин: setback ${sp.setback} °C и VAV 0%. При возвращении комфорт восстанавливается за минуты; даже если сотрудник поставил 22 °C, при пустой комнате остаётся 30–40% экономии.`) : X(`Temperatur hələ ${sp.comfort} °C saxlanılır — 15 dəqiqədən tez Setback-a keçmək komfortu pozardı.`, `Temperature stays at ${sp.comfort} °C — going to setback before 15 minutes would hurt comfort.`, `Температура пока ${sp.comfort} °C — setback раньше 15 минут ухудшил бы комфорт.`),
+        stage < 3 ? X(`Boş otaqda VAV sahə normasında qalır: ${RA} × ${ROOM_M2} = ${(RA * ROOM_M2).toFixed(1)} L/s ≈ ${base}% — mebel, materiallardan çıxan maddələr üçün.`, `In the empty room the VAV stays at the area norm: ${RA} × ${ROOM_M2} = ${(RA * ROOM_M2).toFixed(1)} L/s ≈ ${base}% — for emissions from furniture and materials.`, `В пустой комнате VAV держит норму площади: ${RA} × ${ROOM_M2} = ${(RA * ROOM_M2).toFixed(1)} л/с ≈ ${base}% — для выделений мебели и материалов.`) : null,
+        stage >= 3 ? X(`15–20 dəq: Setback ${sp.setback} °C və VAV 0% (ASHRAE 62.1: boş «occupied-standby» zonada təzə hava sıfıra enə bilər). İşçi qayıdanda otaq bir neçə dəqiqəyə komfortda olur; işçi termostatı 22-yə salsa belə, boşalanda yenə 30–40% qənaət qalır.`, `15–20 min: setback ${sp.setback} °C and VAV 0% (ASHRAE 62.1: in an empty “occupied-standby” zone fresh air may drop to zero). When someone returns the room is back to comfort within minutes; even if a worker set 22 °C, 30–40% saving remains once it empties.`, `15–20 мин: setback ${sp.setback} °C и VAV 0% (ASHRAE 62.1: в пустой зоне «occupied-standby» свежий воздух можно снизить до нуля). При возвращении комфорт восстанавливается за минуты; даже если сотрудник поставил 22 °C, при пустой комнате остаётся 30–40% экономии.`) : X(`Temperatur hələ ${sp.comfort} °C saxlanılır — 15 dəqiqədən tez Setback-a keçmək komfortu pozardı.`, `Temperature stays at ${sp.comfort} °C — going to setback before 15 minutes would hurt comfort.`, `Температура пока ${sp.comfort} °C — setback раньше 15 минут ухудшил бы комфорт.`),
       ].filter(Boolean);
     }
   }
@@ -117,11 +117,11 @@ function decide(id, v, season, lang) {
     const n = v.people, nx = v.next;
     out.p = Math.round((n / 85) * 10);
     if (n > 0) {
-      const vav = clamp(Math.round((n / 85) * 100), 20, 100), q = oa(n, HALL_M2);
+      const vav = vavOf(n, 85, HALL_M2), q = oa(n, HALL_M2);
       out.l = 1; out.fan = vav / 100; out.temp = `${sp.comfort}°`;
       out.chips = [[T.light, T.on], [T.air, `VAV ${vav}%`], [T.fresh, `${q.toFixed(0)} L/s`], [T.temp, `${sp.comfort} °C`]];
       out.why = [
-        X(`Zalda ${n} nəfər: 3D ToF sensoru dəqiq sayır (PIR 85 nəfəri ayırd edə bilmir). VAV = ${n}/85 → ${vav}%.`, `${n} people in the hall: the 3D ToF sensor counts exactly (PIR cannot tell 85 people apart). VAV = ${n}/85 → ${vav}%.`, `В зале ${n} чел.: 3D ToF считает точно (PIR не различит 85 человек). VAV = ${n}/85 → ${vav}%.`),
+        X(`Zalda ${n} nəfər: 3D ToF sensoru dəqiq sayır (PIR 85 nəfəri ayırd edə bilmir). VAV (adam + sahə): (${RP} × ${n} + ${RA} × ${HALL_M2}) ÷ (${RP} × 85 + ${RA} × ${HALL_M2}) = ${vav}%.`, `${n} people in the hall: the 3D ToF sensor counts exactly (PIR cannot tell 85 people apart). VAV (people + area): (${RP} × ${n} + ${RA} × ${HALL_M2}) ÷ (${RP} × 85 + ${RA} × ${HALL_M2}) = ${vav}%.`, `В зале ${n} чел.: 3D ToF считает точно (PIR не различит 85 человек). VAV (люди + площадь): (${RP} × ${n} + ${RA} × ${HALL_M2}) ÷ (${RP} × 85 + ${RA} × ${HALL_M2}) = ${vav}%.`),
         X(`Təzə hava ${RP} × ${n} + ${RA} × ${HALL_M2} = ${q.toFixed(0)} L/s — zalda CO₂ ən tez qalxan yerdir.`, `Fresh air ${RP} × ${n} + ${RA} × ${HALL_M2} = ${q.toFixed(0)} L/s — CO₂ rises fastest in a hall.`, `Свежий воздух ${RP} × ${n} + ${RA} × ${HALL_M2} = ${q.toFixed(0)} л/с — в зале CO₂ растёт быстрее всего.`),
       ];
     } else if (nx <= 45) {
@@ -141,7 +141,9 @@ function decide(id, v, season, lang) {
     if (r === 0) {
       out.l = 0; out.fan = 0; out.mode = "night"; out.temp = `${sp.night}°`;
       out.chips = [[T.light, T.off], [T.air, "AHU 0%"], [T.plugs, T.cut], [T.temp, `${sp.night} °C`]];
-      out.why = [X(`Heç kim yoxdur: bina gecə qorumasında ${sp.night} °C — boruların donmaması və səhər tez isinməsi üçün bu qədər kifayətdir.`, `No one is in: the building is held at ${sp.night} °C at night — enough to keep pipes safe and warm up quickly in the morning.`, `Никого нет: ночная защита ${sp.night} °C — достаточно, чтобы трубы не замёрзли и утром быстро прогреть.`),
+      out.why = [season === "winter"
+          ? X(`Heç kim yoxdur: bina gecə qorumasında ${sp.night} °C — boruların donmaması və səhər tez isinməsi üçün bu qədər kifayətdir.`, `No one is in: the building is held at ${sp.night} °C at night — enough to keep pipes from freezing and to warm up quickly in the morning.`, `Никого нет: ночная защита ${sp.night} °C — достаточно, чтобы трубы не замёрзли и утром быстро прогреть.`)
+          : X(`Heç kim yoxdur: soyutma ${sp.night} °C-yə qədər buraxılır — bina, avadanlıq və mebel həddən artıq qızmır, səhər isə tez soyudulur.`, `No one is in: cooling is allowed to drift up to ${sp.night} °C — the building, equipment and furniture do not overheat, and it cools down quickly in the morning.`, `Никого нет: охлаждение допускает до ${sp.night} °C — здание, оборудование и мебель не перегреваются, утром быстро охлаждается.`),
         X("Çaynik, printer, TV xətləri 0 Vt; server otağı və nəzarətçi otağı 24/7 toxunulmazdır.", "Kettle, printer and TV lines at 0 W; the server room and the security desk are never touched.", "Линии чайников, принтеров, ТВ — 0 Вт; серверная и пост охраны не трогаются никогда."),
         X("22:00–07:00 su axını görülsə, klapan bağlanır (sızma).", "If water flows between 22:00 and 07:00, the valve closes (leak).", "Если вода течёт с 22:00 до 07:00 — клапан закрывается (утечка).")];
     } else if (r <= 4) {
@@ -194,9 +196,12 @@ export default function DayLogic({ lang }) {
   const T = pick(TXT, lang);
   const [i, setI] = useState(2);
   const [season, setSeason] = useState("winter");
+  const [SPS, setSPS] = useState(loadSP);
+  const [editSP, setEditSP] = useState(false);
+  const setSPv = (k, v) => setSPS((o) => { const n = { ...o, [season]: { ...o[season], [k]: v } }; try { localStorage.setItem("efficio.sp", JSON.stringify(n)); } catch { /* private mode */ } return n; });
   const [vals, setVals] = useState(() => Object.fromEntries(MOMENTS.map((m) => [m.id, Object.fromEntries(m.ctl.map((c) => [c[0], c.length > 1 ? c[3] : false]))])));
   const M = MOMENTS[i], v = vals[M.id];
-  const s = decide(M.id, v, season, lang);
+  const s = decide(M.id, v, season, lang, SPS);
   const set = (k, x) => setVals((o) => ({ ...o, [M.id]: { ...o[M.id], [k]: x } }));
   return (
     <section>
@@ -227,7 +232,17 @@ export default function DayLogic({ lang }) {
                   {x === "winter" ? <Snowflake size={13} /> : <Sun size={13} />}{T[x]}
                 </button>
               ))}
+              <button onClick={() => setEditSP((e) => !e)} aria-expanded={editSP} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[12.5px] text-petrol hover:bg-petrol hover:text-white"><Thermometer size={13} />{T.spEdit}</button>
             </div>
+            {editSP && (
+              <div className="ix-fade grid grid-cols-2 gap-2 rounded-xl border border-line bg-surface p-3">
+                {["comfort", "setback", "night", "deep"].map((k) => (
+                  <label key={k} className="text-[12px]"><span className="text-muted">{T.spName[k]} · {T[season]}</span>
+                    <input value={SPS[season][k]} onChange={(e) => setSPv(k, e.target.value.replace(/[^0-9–\-.,]/g, "").slice(0, 7))} className="mt-0.5 w-full rounded-md border border-line bg-white px-2 py-1 font-mono text-[13px]" inputMode="decimal" /></label>
+                ))}
+                <button onClick={() => { setSPS(SP_DEF); try { localStorage.removeItem("efficio.sp"); } catch { /* */ } }} className="col-span-2 text-left text-[12px] text-muted underline">{T.spReset}</button>
+              </div>
+            )}
             {M.ctl.map((c) => c.length === 1 ? (
               <label key={c[0]} className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!v[c[0]]} onChange={(e) => set(c[0], e.target.checked)} className="h-4 w-4 accent-[#0b3b4f]" />{T[c[0]]}</label>
             ) : (

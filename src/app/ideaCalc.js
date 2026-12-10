@@ -73,6 +73,13 @@ export function calcSteps(m, I, f, lang) {
       { t: X("Kartda orta götürülür", "The card uses the middle", "В карточке — середина"), v: k(m.save), strong: true },
       ...money,
     ];
+    case "plugs": return [
+      { t: X("Rozetka/qızdırıcı qrupunun illik istehlakı (avadanlıq faylı)", "Annual use of the sockets/heaters group (equipment file)", "Годовое потребление группы розеток/обогревателей"), v: k(x.plugK + (I.before.groups.filter((g) => g.role === "heat").reduce((a, g) => a + g.waste, 0))) },
+      { t: X("İsraf qəbzlərindən bu qrupa düşən hissə çıxılır (gecə rozetkaları, gizli qızdırıcılar)", "The part of the waste receipts that falls on this group is removed (night sockets, hidden heaters)", "Вычитается доля квитанций этой группы (ночные розетки, скрытые обогреватели)"), v: k(x.plugK) },
+      { t: X("× binanın iş saatlarından kənar payı", "× the building's out-of-hours share", "× внерабочая доля здания"), eq: `${f.nf(x.plugK)} × ${p(x.offShare, 1)}`, v: k(m.before) },
+      { t: X("× Şit Blokunun kəsə bildiyi hissə (50–70%, orta 60%)", "× the part the panel unit can cut (50–70%, middle 60%)", "× отключаемая часть (50–70%, середина 60%)"), eq: `${f.nf(m.before)} × ${p(x.cut)}`, v: k(m.save), strong: true },
+      ...money,
+    ];
     case "waste": case "wastework": {
       const T = I.typeName || ((t) => t);
       return [
@@ -99,7 +106,7 @@ export function chainSteps(I, f, lang, measureTitle) {
     rows: [
       { t: X("Əvvəl: sayğacın illik cəmi", "Before: the meter's annual sum", "До: годовая сумма счётчика"), v: B.total, kind: "base" },
       ...el.map((m) => ({ t: measureTitle(m), v: -m.save, kind: m.basis, id: m.id })),
-      { t: X("Sistemin öz sərfi (Kapsul + Şit Bloku + server, 95–209 Vt), orta", "The system's own use (Capsule + Panel Unit + server, 95–209 W), middle", "Собственное потребление системы (95–209 Вт), середина"), v: (A.self.kwh[0] + A.self.kwh[1]) / 2, kind: "self" },
+      { t: X(`Sistemin öz sərfi: ${k(A.self.rooms)} otaq × 0,75–1,25 Vt + Edge Server 80–175 Vt = ${k(A.self.w[0])}–${k(A.self.w[1])} Vt, il boyu (orta)`, `The system's own use: ${k(A.self.rooms)} rooms × 0.75–1.25 W + Edge Server 80–175 W = ${k(A.self.w[0])}–${k(A.self.w[1])} W, all year (middle)`, `Собственное потребление: ${k(A.self.rooms)} комнат × 0,75–1,25 Вт + Edge-сервер 80–175 Вт = ${k(A.self.w[0])}–${k(A.self.w[1])} Вт, круглый год (середина)`), v: (A.self.kwh[0] + A.self.kwh[1]) / 2, kind: "self" },
       { t: X("Sonra", "After", "После"), v: A.total, kind: "total" },
     ],
     notes: [

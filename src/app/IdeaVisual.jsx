@@ -1,7 +1,7 @@
 /* Visual layer of "Əsas ideya": hero with a living building, the system diagram, the working day
    as a step flow, and the measures as a bento grid. Numbers come from computeIdea(). */
 import { useEffect, useRef, useState } from "react";
-import { Wind, Droplets, ThermometerSnowflake, Recycle, Lightbulb, LampCeiling, Thermometer, Moon, ChevronsUp, Cpu, Server, MonitorDot, Radar, ArrowRight, X, Wrench } from "lucide-react";
+import { Wind, Droplets, ThermometerSnowflake, Recycle, Lightbulb, LampCeiling, Thermometer, Moon, ChevronsUp, Cpu, Server, MonitorDot, Radar, ArrowRight, X, Wrench, Plug } from "lucide-react";
 import { CountUp } from "../ui.jsx";
 import { calcSteps, chainSteps } from "./ideaCalc.js";
 import "./idea.css";
@@ -34,9 +34,9 @@ const pick = (o, lang) => o[lang] || o.az;
 
 /* ════════════ 1 · HERO: before ↔ after with a living building ════════════ */
 const HERO = {
-  az: { k: "Əsas ideya · bu binanın datası ilə", h: ["Mirvari", "Kiçik kapsul,", "böyük qənaət."], s: "Tavanda Ağıllı Otaq Kapsulu adamı və havanı görür, şitdəki Ağıllı Şit Bloku elektriki ölçüb kəsir, Lokal Edge Server qərar verir.", b: "Əvvəl", a: "Sonra", use: "İllik istehlak", cost: "İllik xərc", save: "Xalis qənaət", all: "Elektrik + qaz", tip: "Açarı çevirin: bina necə dəyişir", cap: "Kapsul", panel: "Şit Bloku", edge: "Edge Server", lit: "yanan pəncərə", fan: "AHU fanı" },
-  en: { k: "Main idea · on this building's data", h: ["Mirvari", "a small capsule,", "big savings."], s: "On the ceiling the Smart Room Capsule sees people and air, in the panel the Smart Panel Unit measures and cuts power, and the Local Edge Server decides.", b: "Before", a: "After", use: "Annual use", cost: "Annual cost", save: "Net saving", all: "Electricity + gas", tip: "Flip the switch: watch the building change", cap: "Capsule", panel: "Panel Unit", edge: "Edge Server", lit: "lit windows", fan: "AHU fan" },
-  ru: { k: "Основная идея · на данных этого здания", h: ["Mirvari", "маленькая капсула —", "большая экономия."], s: "На потолке Умная капсула видит людей и воздух, в щите Умный блок измеряет и отключает питание, Локальный Edge-сервер принимает решения.", b: "До", a: "После", use: "Годовое потребление", cost: "Годовые затраты", save: "Чистая экономия", all: "Электричество + газ", tip: "Переключите: смотрите, как меняется здание", cap: "Капсула", panel: "Блок в щите", edge: "Edge-сервер", lit: "горящих окон", fan: "вентилятор AHU" },
+  az: { k: "Əsas ideya · bu binanın datası ilə", h: ["Mirvari:", "Kiçik kapsul,", "böyük qənaət."], s: "Tavanda Ağıllı Otaq Kapsulu adamı və havanı görür, şitdəki Ağıllı Şit Bloku elektriki ölçüb kəsir, Lokal Edge Server qərar verir.", b: "Əvvəl", a: "Sonra", use: "İllik istehlak", cost: "İllik xərc", save: "Xalis qənaət", all: "Elektrik + qaz", tip: "Açarı çevirin: bina necə dəyişir", cap: "Kapsul", panel: "Şit Bloku", edge: "Edge Server", lit: "yanan pəncərə", fan: "AHU fanı" },
+  en: { k: "Main idea · on this building's data", h: ["Mirvari:", "a small capsule,", "big savings."], s: "On the ceiling the Smart Room Capsule sees people and air, in the panel the Smart Panel Unit measures and cuts power, and the Local Edge Server decides.", b: "Before", a: "After", use: "Annual use", cost: "Annual cost", save: "Net saving", all: "Electricity + gas", tip: "Flip the switch: watch the building change", cap: "Capsule", panel: "Panel Unit", edge: "Edge Server", lit: "lit windows", fan: "AHU fan" },
+  ru: { k: "Основная идея · на данных этого здания", h: ["Mirvari:", "маленькая капсула —", "большая экономия."], s: "На потолке Умная капсула видит людей и воздух, в щите Умный блок измеряет и отключает питание, Локальный Edge-сервер принимает решения.", b: "До", a: "После", use: "Годовое потребление", cost: "Годовые затраты", save: "Чистая экономия", all: "Электричество + газ", tip: "Переключите: смотрите, как меняется здание", cap: "Капсула", panel: "Блок в щите", edge: "Edge-сервер", lit: "горящих окон", fan: "вентилятор AHU" },
 };
 
 function Building({ after, litShareBefore, litShareAfter }) {
@@ -141,9 +141,9 @@ const NODES = {
   cap: { x: 90, y: 70, I: Radar, c: "#2fbf7a",
     t: { az: "Ağıllı Otaq Kapsulu", en: "Smart Room Capsule", ru: "Умная капсула комнаты" },
     w: { az: "Tavanda · göz və burun", en: "On the ceiling · eyes and nose", ru: "На потолке · глаза и нос" },
-    d: { az: ["PIR + mmWave: adam sayı, yeri, tərpənmədən oturanın nəfəsi", "CO₂, temperatur/rütubət (termal kəsiklə), Lux", "ESP32-C6 · lampanın 220 V naqilindən qidalanır", "10 dəqiqəyə quraşdırılır, divar deşilmir · 4 tip: Standart, Lite, Mini, Pro (3D ToF)"],
-      en: ["PIR + mmWave: people count, position, even the breathing of someone sitting still", "CO₂, temperature/humidity (thermally isolated), lux", "ESP32-C6 · powered from the lamp's 220 V wire", "Installed in 10 minutes, no wall drilling · 4 types: Standard, Lite, Mini, Pro (3D ToF)"],
-      ru: ["PIR + mmWave: число людей, положение, даже дыхание неподвижно сидящего", "CO₂, температура/влажность (с термоотсечкой), освещённость", "ESP32-C6 · питание от провода лампы 220 В", "Установка за 10 минут, без сверления · 4 типа: Standard, Lite, Mini, Pro (3D ToF)"] } },
+    d: { az: ["PIR + mmWave: mövcudluğu və tərpənmədən oturanın nəfəsini görür (sıxlıq CO₂ trendindən təxmin olunur, dəqiq say yalnız Kapsul-Pro 3D ToF-da)", "CO₂, temperatur/rütubət (termal kəsiklə), Lux", "ESP32-C6 · tavandakı daimi (açarsız) faza xəttindən və ya PoE / daxili mikro-batareya ilə qidalanır — işıq sönəndə kapsul sönmür; lisenziyalı elektrikçi quraşdırır", "Divar deşilmir · 4 tip: Standart, Lite, Mini, Pro (3D ToF) + hündür zallar üçün Divar Peyki"],
+      en: ["PIR + mmWave: sees presence and the breathing of someone sitting still (density is estimated from the CO₂ trend; an exact count only in the Capsule-Pro 3D ToF)", "CO₂, temperature/humidity (thermally isolated), lux", "ESP32-C6 · powered from the ceiling's permanent (unswitched) live line or by PoE / a built-in micro-battery — the capsule stays on when the light is off; installed by a licensed electrician", "No wall drilling · 4 types: Standard, Lite, Mini, Pro (3D ToF) + a Wall Satellite for tall halls"],
+      ru: ["PIR + mmWave: видит присутствие и дыхание неподвижно сидящего (плотность оценивается по тренду CO₂, точный счёт — только в Капсуле-Pro 3D ToF)", "CO₂, температура/влажность (с термоотсечкой), освещённость", "ESP32-C6 · питание от постоянной (не через выключатель) фазы на потолке или PoE / встроенной микробатареи — при выключенном свете капсула работает; монтирует лицензированный электрик", "Без сверления стен · 4 типа: Standard, Lite, Mini, Pro (3D ToF) + настенный «Спутник» для высоких залов"] } },
   panel: { x: 90, y: 230, I: Cpu, c: "#f2b705",
     t: { az: "Ağıllı Şit Bloku", en: "Smart Panel Unit", ru: "Умный блок в щите" },
     w: { az: "Elektrik şitində · ölçən və kəsən əl", en: "In the electrical panel · the hand that measures and cuts", ru: "В электрощите · рука, которая измеряет и отключает" },
@@ -164,9 +164,9 @@ const NODES = {
       ru: ["Живое состояние по WebSocket", "Оповещения на экран дежурного, а не на телефоны сотрудников", "Каждый день в 19:00: валовая экономия − собственное потребление = чистая", "При пожаре: число людей по этажам/комнатам для МЧС"] } },
 };
 const LINKS = [["cap", "edge", "M130 70 C 230 70, 230 150, 290 150"], ["panel", "edge", "M130 230 C 230 230, 230 150, 290 150"], ["edge", "dash", "M370 150 L 510 150"], ["edge", "panel", "M290 165 C 220 190, 200 230, 130 236", true]];
-const HOW = { az: ["Necə işləyir", "Qovşağa toxunun — hər hissənin nə etdiyini görün.", "Sensor Fusion", "Otaqdakı insan/iqlim məlumatı + şitdəki elektrik dalğası bir yerdə: pəncərəyə sensor vurmadan açıq pəncərə, rozetkaya vilka taxmadan gizli qızdırıcı tapılır."],
-  en: ["How it works", "Tap a node to see what each part does.", "Sensor fusion", "People/climate data from the room + the electrical waveform from the panel in one place: an open window is found with no window sensor, a hidden heater with no smart plug."],
-  ru: ["Как это работает", "Нажмите на узел, чтобы увидеть, что делает каждая часть.", "Sensor Fusion", "Данные о людях/климате из комнаты + форма тока из щита вместе: открытое окно — без датчика на окне, скрытый обогреватель — без умной розетки."] };
+const HOW = { az: ["Necə işləyir", "Qovşağa toxunun — hər hissənin nə etdiyini görün.", "Sensor Fusion", "Otaqdakı insan/iqlim məlumatı + şitdəki elektrik dalğası bir yerdə: pəncərəyə sensor vurmadan açıq pəncərə, rozetkaya əlavə cihaz taxmadan gizli qızdırıcı tapılır."],
+  en: ["How it works", "Tap a node to see what each part does.", "Sensor fusion", "People/climate data from the room + the electrical waveform from the panel in one place: an open window is found with no window sensor, a hidden heater with no extra device in the socket."],
+  ru: ["Как это работает", "Нажмите на узел, чтобы увидеть, что делает каждая часть.", "Sensor Fusion", "Данные о людях/климате из комнаты + форма тока из щита вместе: открытое окно — без датчика на окне, скрытый обогреватель — без дополнительного устройства в розетке."] };
 
 export function HowItWorks({ lang }) {
   const T = pick(HOW, lang);
@@ -218,7 +218,7 @@ export function HowItWorks({ lang }) {
 }
 
 /* ════════════ 4 · MEASURES: bento grid ════════════ */
-const ICON = { ahu: Wind, pumps: Droplets, free: ThermometerSnowflake, recup: Recycle, rooms: Lightbulb, corr: LampCeiling, setback: Thermometer, waste: Moon, wastework: Wrench, escal: ChevronsUp };
+const ICON = { ahu: Wind, pumps: Droplets, free: ThermometerSnowflake, recup: Recycle, rooms: Lightbulb, corr: LampCeiling, setback: Thermometer, waste: Moon, wastework: Wrench, plugs: Plug, escal: ChevronsUp };
 const TINT = { measured: ["#1e7a4f", "rgba(47,191,122,.14)"], model: ["#0b3b4f", "rgba(31,138,168,.13)"], assumption: ["#8a6400", "rgba(242,183,5,.18)"], nodata: ["#56636e", "rgba(86,99,110,.10)"] };
 
 function BentoCard({ m, x, f, t, span, onOpen, d }) {
@@ -262,7 +262,7 @@ export function Bento({ I, f, t, lang, D, measureText }) {
   const [open, setOpen] = useState(null);
   /* biggest saving gets the large tile */
   const order = [...I.measures].sort((a, b) => (b.azn || 0) - (a.azn || 0));
-  const spans = ["sm:col-span-2 lg:row-span-2", "lg:col-span-2", "", "", "", "", "", "", "lg:col-span-2", "lg:col-span-2"];
+  const spans = ["sm:col-span-2 lg:row-span-2", "lg:col-span-2", "", "", "", "", "", "", "", "", "lg:col-span-2"];
   const m = open && I.measures.find((x) => x.id === open), mx = m && measureText(m, lang, f, D);
   useEffect(() => {
     if (!open) return;

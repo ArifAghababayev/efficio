@@ -8,6 +8,8 @@ import { hasEquipment, NoEquipment } from "./Equipment.jsx";
 import { Hero, HowItWorks, Bento, Groups, Chain, Rv } from "./IdeaVisual.jsx";
 import DayLogic from "./DayLogic.jsx";
 import IdeaCost from "./IdeaCost.jsx";
+import Zones from "./Zones.jsx";
+import ValueCards from "./ValueCards.jsx";
 
 
 /* ── text, AZ / EN / RU ── */
@@ -72,15 +74,15 @@ function measureText(m, lang, f, D) {
     ahu: {
       az: ["AHU ventilyasiyası: VFD + adam sayına görə VAV", "Boş otaqda hava 0%, dəhlizdə 10–20%, adam sayına görə 35–100%; 10 nəfərdən 5-i çıxanda VAV klapanı 50%-ə enir. Səhər boş binada AHU 0% qalır.",
         `AHU ventilyatoru iş saatlarında sabit sürətlə işləyir, artıq hava damperlə sıxılır — enerji damperdə itir. AHU qrupunun normal illik istehlakı: ${k(m.before)}.`,
-        `Ventilyator sürəti adam sayına və yükə bağlanır: iş saatlarında orta hava sərfi ${p(x.meanFlow)}. Damper əvəzinə mühərrik yavaşlayır: 70% havada güc ~88%-dən ~54%-ə düşür, CO₂ 600–800 ppm saxlanılır.`,
+        `Ventilyator sürəti adam sayına və yükə bağlanır: iş saatlarında orta hava sərfi ${p(x.meanFlow)}. Fan heç vaxt ${p(x.fanMin)}-dən aşağı düşmür — ASHRAE 62.1-in minimum sahə normasından (bu binada ${p(x.areaPct)}) aşağı deyil. Damper əvəzinə mühərrik yavaşlayır: 70% havada güc ~88%-dən ~54%-ə düşür, CO₂ 600–800 ppm saxlanılır.`,
         "Optimallaşdırma simulyatorunun B tədbiri: ASHRAE 90.1 fan əyrisi, ASHRAE 62.1 hava normaları, avadanlıq faylındakı AHU qrupu, saatlıq adam sayı."],
       en: ["AHU ventilation: VFD + VAV by people", "Air 0% in empty rooms, 10–20% in corridors, 35–100% by people; when 5 of 10 people leave the VAV damper drops to 50%. In the empty building at morning start the AHU stays at 0%.",
         `The AHU fan runs at fixed speed during operating hours and a damper throttles the extra air — the energy is lost at the damper. Normal annual use of the AHU group: ${k(m.before)}.`,
-        `Fan speed follows people and load: mean airflow in operating hours ${p(x.meanFlow)}. The motor slows instead of a damper throttling: at 70% air, power drops from ~88% to ~54%; CO₂ is kept at 600–800 ppm.`,
+        `Fan speed follows people and load: mean airflow in operating hours ${p(x.meanFlow)}. The fan never drops below ${p(x.fanMin)} — not below ASHRAE 62.1's minimum area rate (${p(x.areaPct)} in this building). The motor slows instead of a damper throttling: at 70% air, power drops from ~88% to ~54%; CO₂ is kept at 600–800 ppm.`,
         "Optimization simulator, measure B: ASHRAE 90.1 fan curve, ASHRAE 62.1 air rates, the AHU group from the equipment file, hourly people count."],
       ru: ["Вентиляция AHU: ЧРП + VAV по числу людей", "Воздух 0% в пустой комнате, 10–20% в коридоре, 35–100% по числу людей; когда уходят 5 из 10 человек, клапан VAV опускается до 50%. Утром в пустом здании AHU на 0%.",
         `Вентилятор AHU в рабочие часы крутится с постоянной скоростью, лишний воздух зажимает заслонка — энергия теряется на ней. Нормальное годовое потребление группы AHU: ${k(m.before)}.`,
-        `Скорость вентилятора следует числу людей и нагрузке: средний расход воздуха в рабочие часы ${p(x.meanFlow)}. Вместо заслонки замедляется двигатель: при 70% воздуха мощность падает с ~88% до ~54%, CO₂ 600–800 ppm.`,
+        `Скорость вентилятора следует числу людей и нагрузке: средний расход воздуха в рабочие часы ${p(x.meanFlow)}. Вентилятор не опускается ниже ${p(x.fanMin)} — не ниже минимальной нормы площади ASHRAE 62.1 (${p(x.areaPct)} в этом здании). Вместо заслонки замедляется двигатель: при 70% воздуха мощность падает с ~88% до ~54%, CO₂ 600–800 ppm.`,
         "Мера B симулятора Оптимизации: кривая вентилятора ASHRAE 90.1, нормы воздуха ASHRAE 62.1, группа AHU из файла оборудования, почасовое число людей."],
     },
     pumps: {
@@ -195,6 +197,20 @@ function measureText(m, lang, f, D) {
         "Каждая квитанция становится нарядом, причина устраняется (ремонт чиллера, разведение уставок отопления и охлаждения): это превышение прекращается.",
         "Измерено: файл счётчика. Только квитанции в рабочие часы (кВт·ч сверх нормы энергодвойника)."],
     },
+    plugs: {
+      az: ["Rozetka xətləri: gecə 0 Vt, PC Sleep, unudulmuş qızdırıcı", "Qeyri-iş saatında çaynik, printer, TV xətləri Şit Bloku ilə 0 Vt kəsilir; kompüterlər Sleep-ə keçir; gizli qızdırıcı cərəyan dalğasından (NILM) tanınır.",
+        `Fərdi qızdırıcılar və rozetkalar qrupunun normal istehlakı ${k(x.plugK)}-dır. Binanın enerjisinin ${p(x.offShare, 1)}-i iş saatlarından kənar işlənir; eyni payı rozetkalara tətbiq edəndə gecə, həftəsonu və bayramda rozetkalarda ${k(m.before)} qalır.`,
+        `Şit Bloku bunun ${p(x.cut)}-ni kəsir (soyuducu, server, mühafizə xətləri qalır): qənaət ${k(m.save)}, aralıq ${k(m.lo)}–${k(m.hi)} (50–70%).`,
+        "Fərziyyə: rozetkaların iş saatlarından kənar payı binanın ümumi payına bərabər götürülüb; kəsilə bilən hissə 50–70%. İsraf qəbzlərindəki gecə rozetka/qızdırıcı israfı bundan əvvəl ayrıca çıxılıb — iki dəfə sayılmır."],
+      en: ["Socket lines: 0 W at night, PC sleep, forgotten heaters", "Out of hours the panel unit cuts kettle, printer and TV lines to 0 W; PCs go to sleep; hidden heaters are recognised from the current waveform (NILM).",
+        `The normal use of the personal heaters and sockets group is ${k(x.plugK)}. ${p(x.offShare, 1)} of the building's energy is used outside operating hours; applying the same share to sockets leaves ${k(m.before)} on them at nights, weekends and holidays.`,
+        `The panel unit cuts ${p(x.cut)} of this (fridges, servers and security lines stay): saving ${k(m.save)}, range ${k(m.lo)}–${k(m.hi)} (50–70%).`,
+        "Assumption: the sockets' out-of-hours share is taken equal to the building's; the cuttable part is 50–70%. The night socket/heater waste in the receipts is removed first — nothing is counted twice."],
+      ru: ["Розеточные линии: ночью 0 Вт, сон ПК, забытые обогреватели", "В нерабочее время блок в щите отключает линии чайников, принтеров, ТВ до 0 Вт; ПК уходят в сон; скрытые обогреватели распознаются по форме тока (NILM).",
+        `Нормальное потребление группы обогревателей и розеток — ${k(x.plugK)}. ${p(x.offShare, 1)} энергии здания уходит вне рабочих часов; та же доля для розеток даёт ${k(m.before)} ночью, в выходные и праздники.`,
+        `Блок в щите отключает ${p(x.cut)} этого (холодильники, серверы и охрана остаются): экономия ${k(m.save)}, диапазон ${k(m.lo)}–${k(m.hi)} (50–70%).`,
+        "Допущение: внерабочая доля розеток принята равной доле здания; отключаемая часть 50–70%. Ночные потери розеток/обогревателей из квитанций вычтены заранее — без двойного счёта."],
+    },
     escal: {
       az: ["Eskalator Eco-Creep: boşda 20–30% sürət", "Eskalator boş olanda (30–60 san) VFD ilə 20–30% sürətə düşür, adam yaxınlaşanda 1 saniyədə 100% olur, gecə 0%.",
         "Bu binanın avadanlıq faylında eskalator xətti yoxdur.", "Qənaət hesablanmır: 0 AZN. Eskalatoru olan binada: eskalatorun boş saatlarındakı istehlak × (1 − 0,20…0,30).",
@@ -242,6 +258,7 @@ export default function Idea({ sub }) {
   const kw = (v) => f.nf(v) + " " + f.u.kwh, az = (v) => f.nf(v) + " AZN";
   if (sub === 1) return <PctTable I={I} t={t} f={f} lang={lang} D={D} />;
   if (sub === 2) return <How I={I} t={t} f={f} lang={lang} D={D} />;
+  if (sub === 4) return <Zones I={I} f={f} lang={lang} />;
   if (sub === 3) return <IdeaCost I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />;
 
   return (
@@ -251,7 +268,7 @@ export default function Idea({ sub }) {
       <DayLogic lang={lang} />
       <Bento I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
       <Chain I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
-      {hasEquipment(data) ? <Groups A={A} f={f} t={t} /> : <div className="space-y-2"><NoEquipment lang={lang} compact /><p className="px-1 text-[12.5px] text-muted">{t.noeq}</p></div>}
+      {hasEquipment(data) ? <><Groups A={A} f={f} t={t} /><ValueCards I={I} f={f} lang={lang} R={data.R} /></> : <div className="space-y-2"><NoEquipment lang={lang} compact /><p className="px-1 text-[12.5px] text-muted">{t.noeq}</p></div>}
       <Rv className="ix-glass-l flex flex-wrap items-center gap-x-8 gap-y-3 p-5 text-[13px] text-muted">
         <span><b className="text-ink">{t.saving}:</b> {kw(A.net)} = {f.pct(A.pct)} · {t.range} {f.nf(A.netAznLo)}–{f.nf(A.netAznHi)} AZN</span>
         <span>{t.gas}: <b className="text-ink">{az(A.gasAzn)}</b></span>
@@ -280,7 +297,7 @@ function PctTable({ I, t, f, lang }) {
     [X("Setback: yenə qalan qənaət", "Setback: saving that remains", "Setback: оставшаяся экономия"), "30%", X("boş otaqların soyutması", "cooling of empty rooms", "охлаждение пустых комнат") + " " + kw(sb.before), kw(sb.lo), f.nf(sb.lo * tar), "assumption"],
     [X("Setback: yenə qalan qənaət", "Setback: saving that remains", "Setback: оставшаяся экономия"), "40%", X("boş otaqların soyutması", "cooling of empty rooms", "охлаждение пустых комнат") + " " + kw(sb.before), kw(sb.hi), f.nf(sb.hi * tar), "assumption"],
     [X("Eskalator Eco-Creep", "Escalator Eco-Creep", "Эскалатор Eco-Creep"), "20–30%", X("faylda eskalator yoxdur", "no escalator in the file", "в файле нет эскалатора"), "0", "0", "nodata"],
-    [X("Sistemin öz sərfi (95–209 Vt)", "System's own use (95–209 W)", "Собственное потребление (95–209 Вт)"), X("sənəd: 0,09–0,20%", "document: 0.09–0.20%", "документ: 0,09–0,20%"), X("bu binanın illik istehlakı", "this building's annual use", "годовое потребление здания") + " " + kw(B.total), `${f.nf(A.self.kwh[0])}–${f.nf(A.self.kwh[1])} ${f.u.kwh} = ${f.pct(A.self.pct[0], 2)}–${f.pct(A.self.pct[1], 2)}`, `−${f.nf(A.self.azn[0])}…−${f.nf(A.self.azn[1])}`, "assumption"],
+    [X(`Sistemin öz sərfi (${f.nf(A.self.rooms)} otaq: ${f.nf(A.self.w[0])}–${f.nf(A.self.w[1])} Vt)`, `System's own use (${f.nf(A.self.rooms)} rooms: ${f.nf(A.self.w[0])}–${f.nf(A.self.w[1])} W)`, `Собственное потребление (${f.nf(A.self.rooms)} комнат: ${f.nf(A.self.w[0])}–${f.nf(A.self.w[1])} Вт)`), `${f.pct(A.self.pct[0], 2)}–${f.pct(A.self.pct[1], 2)}`, X("bu binanın illik istehlakı", "this building's annual use", "годовое потребление здания") + " " + kw(B.total), `${f.nf(A.self.kwh[0])}–${f.nf(A.self.kwh[1])} ${f.u.kwh} = ${f.pct(A.self.pct[0], 2)}–${f.pct(A.self.pct[1], 2)}`, `−${f.nf(A.self.azn[0])}…−${f.nf(A.self.azn[1])}`, "assumption"],
     [X("Nümunə: 95 000 kVt·saat elektrik israfı", "Example: 95,000 kWh electricity waste", "Пример: 95 000 кВт·ч потерь"), "—", X("ölçülmüş israf", "measured waste", "измеренные потери"), kw(B.waste), f.nf(B.wasteAzn), "measured"],
   ];
   return (
@@ -335,7 +352,7 @@ function How({ I, t, f, lang, D }) {
     [X("Bina sahəsi", "Building area", "Площадь здания"), `${f.nf(B.area)} m²`, X("datasetin başlığı", "dataset header", "заголовок датасета")],
     [X("Soyutma balans temperaturu", "Cooling balance temperature", "Балансовая температура охлаждения"), `${f.nf(P.T0)} °C`, X("Optimallaşdırma", "Optimization", "Оптимизация")],
     [X("Otaq başına adam", "People per room", "Людей на комнату"), f.nf(I.sim.Nd / P.rooms, 1), `${f.nf(P.rooms)} ${X("otaq (12 mərtəbə × 55)", "rooms (12 floors × 55)", "комнат (12 этажей × 55)")}`],
-    [X("Sistemin öz sərfi", "System's own use", "Собственное потребление"), "95–209 W", X("sənəd", "document", "документ")],
+    [X("Sistemin öz sərfi", "System's own use", "Собственное потребление"), `${f.nf(I.after.self.w[0])}–${f.nf(I.after.self.w[1])} W`, X(`hər otaq 0,75–1,25 Vt (Kapsul + Şit Bloku və Kapsul-Lite payı) × ${f.nf(I.after.self.rooms)} otaq + Edge Server və şəbəkə 80–175 Vt, il boyu`, `0.75–1.25 W per room (Capsule + share of Panel Unit and Capsule-Lite) × ${f.nf(I.after.self.rooms)} rooms + Edge Server and network 80–175 W, all year`, `0,75–1,25 Вт на комнату (капсула + доля блока и капсулы-Lite) × ${f.nf(I.after.self.rooms)} комнат + Edge-сервер и сеть 80–175 Вт, круглый год`)],
   ];
   const lim = [
     X("Qaz və su sayğacı faylda yoxdur: rekuperator qənaəti modeldir, su qənaəti hesablanmır.", "There is no gas or water meter in the file: the heat-recovery saving is a model and water savings are not computed.", "Газового и водяного счётчиков нет: экономия рекуператора — модель, вода не считается."),

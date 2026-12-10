@@ -325,3 +325,6 @@ Object.assign(I18N.ru.T, {
 Object.assign(I18N.az, { s_ideacost: "Xərc və geri ödəmə" });
 Object.assign(I18N.en, { s_ideacost: "Cost and payback" });
 Object.assign(I18N.ru, { s_ideacost: "Затраты и окупаемость" });
+Object.assign(I18N.az, { s_ideazones: "Otaqlar və zonalar" });
+Object.assign(I18N.en, { s_ideazones: "Rooms and zones" });
+Object.assign(I18N.ru, { s_ideazones: "Комнаты и зоны" });

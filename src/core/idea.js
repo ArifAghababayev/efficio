@@ -16,7 +16,10 @@ export const IDEA_DEF = {
   corrLed: 0.5,        // corridor light when empty, plain LED (document: 50%)
   corrDim: [0.15, 0.2],// corridor light when empty, dimming (document: 15–20%)
   setback: [0.3, 0.4], // saving that remains from setback (document: 30–40%)
-  selfKwh: [832, 1832],// system self-consumption per year (document: 95–209 W)
+  /* system self-consumption, scaled to the building: per room (capsule + its share of panel unit and
+     corridor capsule-lite) 0.75–1.25 W, plus the edge server with network 80–175 W, all year round */
+  selfPerRoomW: [0.75, 1.25], selfEdgeW: [80, 175],
+  plugCut: 0.6,        // share of out-of-hours socket load the panel unit can cut (kettles, printers, PCs, chargers; fridges & servers stay)
   pdfNet: [12500, 19000], pdfPayback: [1.5, 2.5], pdfWaste: 95000, pdfSelfPct: [0.0009, 0.002],
   escal: [0.2, 0.3],   // escalator Eco-Creep speed (document: 20–30%)
 };
@@ -42,11 +45,27 @@ export function computeIdea(R, det, cfg) {
     if (!r.work) nonWork.push(r.kwh);
   });
   const med = (a) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  /* receipts → equipment groups. The engine's table gives sockets/heaters a share only for "hidden heater"
+     receipts; out-of-hours receipts (nights, weekends, evenings, all-day base) also run plug loads
+     (kettles, printers, PCs, heaters left on), so they get a share too. Assumed split, shown on the page. */
+  const SPLIT = {
+    allday: { server: 0.25, ahu: 0.2, light: 0.2, heat: 0.35 }, base: { ahu: 0.3, light: 0.3, heat: 0.4 },
+    nonwork: { light: 0.3, ahu: 0.3, heat: 0.4 }, night: { heat: 0.4, ahu: 0.3, boiler: 0.3 }, evening: { light: 0.35, ahu: 0.3, heat: 0.35 },
+    early: { ahu: 0.5, cool: 0.25, boiler: 0.25 }, hvac: { cool: 0.5, boiler: 0.5 }, chiller: { cool: 1 }, ahu: { ahu: 1 }, heaters: { heat: 1 }, clash: { cool: 0.5, boiler: 0.5 },
+  };
+  const gW = {}, roles = new Set((R.groups || []).map((g) => g.role));
+  for (const f of R.findings || []) {
+    const sp = SPLIT[f.type] || { other: 1 };
+    const ok = Object.entries(sp).filter(([r]) => roles.has(r)), tot = sum(ok.map(([, v]) => v));
+    if (!ok.length) { const r0 = (R.groups || [])[0]?.role || "other"; gW[r0] = (gW[r0] || 0) + f.excess; continue; }
+    for (const [r, v] of ok) gW[r] = (gW[r] || 0) + (f.excess * v) / tot;
+  }
+  const gWaste = (g) => { const same = (R.groups || []).filter((x) => x.role === g.role), k = sum(same.map((x) => x.kwh)) || 1; return (gW[g.role] || 0) * (g.kwh / k); };
   const before = {
     total, azn: total * tariff, co2t: (total * co2f) / 1000, area, staff: sim.Nd, window: sim.window, onHours: sim.onHours,
     onK, offK, offPct: offK / total, waste: R.waste, wasteAzn: R.waste * tariff,
     nightKw: med(nightWork), weekendKw: med(nonWork), period: R.period,
-    groups: (R.groups || []).map((g) => ({ name: g.name, role: g.role, kwh: g.kwh, waste: g.waste || 0 })),
+    groups: (R.groups || []).map((g) => ({ name: g.name, role: g.role, kwh: g.kwh, waste: Math.min(g.kwh, gWaste(g)) })),
   };
 
   /* hourly cooling model (same as Optimallaşdırma): the chiller/VRF group is spread over operating
@@ -58,10 +77,10 @@ export function computeIdea(R, det, cfg) {
   const roomEmpty = rows.map((r) => (1 - Math.min(1, r.occ / sim.Nd)) ** kk);
   /* the waste measured on the meter (measure 8) is taken out of each group first, so the model
      measures only work on the group's normal energy and nothing is counted twice */
-  const normShare = (role) => { const g = (R.groups || []).filter((x) => x.role === role), k = sum(g.map((x) => x.kwh)); return k > 0 ? sum(g.map((x) => x.normal ?? x.kwh)) / k : 1; };
+  const normShare = (role) => { const g = before.groups.filter((x) => x.role === role), k = sum(g.map((x) => x.kwh)); return k > 0 ? sum(g.map((x) => x.kwh - x.waste)) / k : 1; };
   const M = [];
   const mk = (o) => {
-    const f = o.basis === "measured" || o.group === "all" ? 1 : normShare(o.group);
+    const f = o.basis === "measured" || o.group === "all" || o.noNorm ? 1 : normShare(o.group);
     if (f !== 1) {
       o.before *= f; o.save *= f; if (o.lo != null) o.lo *= f; if (o.hi != null) o.hi *= f; o.normF = f;
       for (const k of ["led", "dimLo", "dimHi"]) if (o.extra && k in o.extra) o.extra[k] *= f;
@@ -73,7 +92,7 @@ export function computeIdea(R, det, cfg) {
   /* 1 · AHU: VFD + VAV by people (0% empty, 10–20% corridors, 35–100% by people, 50% when half leave) */
   const B = sim.measures.B;
   M.push(mk({ id: "ahu", step: "§3 · Addım 1, 3", group: "ahu", basis: "model", before: B.base, save: B.save, lo: rng.B[0], hi: rng.B[1],
-    pdf: ["0%", "10–20%", "35–100%", "50%"], extra: { meanFlow: sim.meanFlow, fanPart: sim.fanPart, dcvPart: sim.dcvPart } }));
+    pdf: ["0%", "10–20%", "35–100%", "50%"], extra: { meanFlow: sim.meanFlow, fanPart: sim.fanPart, dcvPart: sim.dcvPart, areaPct: (Pm.Ra * area) / Math.max(1, sim.Vsup), fanMin: Pm.fanMin } }));
 
   /* 2 · pumps: speed follows the load (VFD) */
   const A = sim.measures.A;
@@ -126,13 +145,23 @@ export function computeIdea(R, det, cfg) {
   M.push(mk({ id: "waste", step: "Addım 5 · §5", group: "all", basis: "measured", before: offWK, save: offW, pdf: [], extra: { list: offF, n: offF.length, share: offWK / R.total } }));
   M.push(mk({ id: "wastework", step: "§4 · Sensor Fusion", group: "all", basis: "measured", before: workK, save: workW, pdf: [], extra: { list: workF, n: workF.length, share: workK / R.total } }));
 
+  /* 8b · socket lines out of hours: the panel unit cuts kettle/printer/PC lines to 0 W and sends PCs to sleep.
+     Base = the sockets group's normal energy × the share of the building's energy used out of hours. */
+  const plugG = before.groups.filter((g) => g.role === "heat"), plugK = sum(plugG.map((g) => g.kwh - g.waste));
+  if (plugK > 0) {
+    const offShare = offWK / R.total, base = plugK * offShare;
+    M.push(mk({ id: "plugs", step: "Addım 5", group: "heat", basis: "assumption", before: base, save: base * P.plugCut, lo: base * 0.5, hi: base * 0.7, pdf: ["0 Vt"], extra: { plugK, offShare, cut: P.plugCut }, noNorm: true }));
+  }
+
   /* 9 · escalators Eco-Creep 20–30% — only if the file has an escalator line */
   M.push({ id: "escal", step: "§3 · Addım 4", group: "light", basis: hasEsc ? "assumption" : "nodata", pdf: ["20–30%"], before: 0, save: 0, lo: 0, hi: 0, azn: 0, aznLo: 0, aznHi: 0, after: 0, pct: 0 });
 
   /* ── AFTER ── */
   const el = M.filter((m) => m.fuel !== "gas" && m.basis !== "nodata");
   const gross = sum(el.map((m) => m.save)), grossLo = sum(el.map((m) => m.lo)), grossHi = sum(el.map((m) => m.hi));
-  const self = P.selfKwh, selfMid = (self[0] + self[1]) / 2;
+  const nRooms = Pm.rooms || 660;
+  const selfW = [nRooms * P.selfPerRoomW[0] + P.selfEdgeW[0], nRooms * P.selfPerRoomW[1] + P.selfEdgeW[1]];
+  const self = selfW.map((w) => (w * 8760) / 1000), selfMid = (self[0] + self[1]) / 2;
   const net = gross - selfMid, netLo = grossLo - self[1], netHi = grossHi - self[0];
   const after = {
     total: total - net, azn: (total - net) * tariff, gross, grossLo, grossHi, net, netLo, netHi,
@@ -140,7 +169,7 @@ export function computeIdea(R, det, cfg) {
     gasAzn: gas.azn, gasAznLo: gas.aznLo, gasAznHi: gas.aznHi,
     allAzn: net * tariff + gas.azn, allAznLo: netLo * tariff + gas.aznLo, allAznHi: netHi * tariff + gas.aznHi,
     co2t: (net * co2f) / 1000 + gas.co2t,
-    self: { kwh: self, pct: self.map((k) => k / total), azn: self.map((k) => k * tariff) },
+    self: { kwh: self, w: selfW, rooms: nRooms, perRoom: (selfMid - ((P.selfEdgeW[0] + P.selfEdgeW[1]) / 2) * 8.76) / nRooms, pct: self.map((k) => k / total), azn: self.map((k) => k * tariff) },
   };
   /* groups after: each measure lowers its own equipment group */
   after.groups = before.groups.map((g) => {

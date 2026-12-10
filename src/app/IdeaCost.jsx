@@ -11,9 +11,9 @@ const USD = 1.7; // AZN per USD (Central Bank of Azerbaijan peg)
 /* unit prices, AZN. Components: Farnell (SCD40), LCSC (LD2410, ESP32-C6), DigiKey (ADE7953), Danfoss FC-102 list price.
    Assembly, enclosure and labour are team estimates and can be edited on the page. */
 const PRICE = {
-  capsule: 120,      // ESP32-C6 + LD2410 mmWave + PIR + SCD40 CO₂ + T/RH + lux + 220V PSU + case (BOM ≈ $45) + assembly
+  capsule: 120,      // ESP32-C6 + LD2410 mmWave + PIR + SCD40 CO₂ + T/RH + lux + PSU (permanent live line or PoE) + case (BOM ≈ $45) + assembly
   capsuleLite: 55,   // corridor version: ESP32-C6 + PIR/mmWave + lux, no CO₂
-  capsuleInst: 15,   // ~10 min on the lamp's 220 V wire
+  capsuleInst: 15,   // licensed electrician, on the ceiling's permanent (unswitched) live line
   panel: 260,        // DIN unit: ESP32 + 2 × ADE7953 + 4 CT clamps + 4 relays/contactors 16–40 A
   panelInst: 60,     // electrician, ~1 h per unit in the floor panel
   edge: 1500,        // local edge server (industrial mini-PC) + UPS
@@ -24,7 +24,7 @@ const PRICE = {
   vav: 1300,         // VAV box with actuator per room (only if the building has none)
   recup: 12000,      // plate heat-recovery section for one AHU
 };
-const CORE = ["waste", "wastework", "rooms", "corr", "setback", "free"];
+const CORE = ["waste", "wastework", "plugs", "rooms", "corr", "setback", "free"];
 const ADDON = ["ahu", "pumps"];
 
 const TX = {
@@ -43,7 +43,7 @@ const TX = {
     unit: "Vahid qiymətləri (AZN) — dəyişə bilərsiniz", perRoom: "Hər otağa düşən qənaət bu binada", refRooms: "otaq (bu binada, fərziyyə: 12 mərtəbə × 55)",
     pdfCmp: (a, b) => `Sənəddə geri ödəmə 1,5–2,5 il yazılıb. Bu hesabla əsas paket ${a} ildə, avadanlıq paketi ${b} ildə özünü ödəyir. Fərqin səbəbi: sənəd yalnız ölçülmüş israfı götürür, burada isə avadanlığın tam qiyməti də hesablanır.`,
     lines: { capsule: "Ağıllı Otaq Kapsulu", capsuleLite: "Kapsul-Lite (dəhliz, 4 otağa 1)", panel: "Ağıllı Şit Bloku (6 otağa 1)", install: "Quraşdırma", edge: "Edge Server + UPS", commission: "Qurulma, inteqrasiya, təlim", sw: "Otaq konfiqurasiyası", ahuVfd: "AHU VFD", pumpVfd: "Nasos VFD", vav: "VAV qutusu", recup: "Rekuperator" },
-    needs: { waste: "Şit Bloku + Dashboard", wastework: "Kapsul + Şit Bloku (Sensor Fusion)", rooms: "Kapsul + Şit Bloku", corr: "Kapsul-Lite + Şit Bloku", setback: "Kapsul + termostat/fan-koyl idarəsi", free: "AHU xarici hava klapanı (çoxunda var)", ahu: "AHU-ya VFD + Kapsulun CO₂ sensoru", pumps: "Nasoslara VFD" },
+    needs: { plugs: "Şit Bloku (rozetka xətləri)", waste: "Şit Bloku + Dashboard", wastework: "Kapsul + Şit Bloku (Sensor Fusion)", rooms: "Kapsul + Şit Bloku", corr: "Kapsul-Lite + Şit Bloku", setback: "Kapsul + termostat/fan-koyl idarəsi", free: "AHU xarici hava klapanı (çoxunda var)", ahu: "AHU-ya VFD + Kapsulun CO₂ sensoru", pumps: "Nasoslara VFD" },
     src: "Komponent qiymətləri (topdan, 100 ədəd):",
   },
   en: {
@@ -61,7 +61,7 @@ const TX = {
     unit: "Unit prices (AZN) — editable", perRoom: "Saving per room in this building", refRooms: "rooms (this building, assumption: 12 floors × 55)",
     pdfCmp: (a, b) => `The document states a 1.5–2.5 year payback. With this calculation the core package pays back in ${a} years and the equipment package in ${b}. The difference: the document counts only the measured waste, while here the full equipment price is included.`,
     lines: { capsule: "Smart Room Capsule", capsuleLite: "Capsule-Lite (corridor, 1 per 4 rooms)", panel: "Smart Panel Unit (1 per 6 rooms)", install: "Installation", edge: "Edge Server + UPS", commission: "Set-up, integration, training", sw: "Room configuration", ahuVfd: "AHU VFD", pumpVfd: "Pump VFD", vav: "VAV box", recup: "Heat recovery" },
-    needs: { waste: "Panel Unit + dashboard", wastework: "Capsule + Panel Unit (sensor fusion)", rooms: "Capsule + Panel Unit", corr: "Capsule-Lite + Panel Unit", setback: "Capsule + thermostat/fan-coil control", free: "AHU outdoor-air damper (most have one)", ahu: "VFD on the AHU + the Capsule's CO₂ sensor", pumps: "VFD on the pumps" },
+    needs: { plugs: "Panel Unit (socket lines)", waste: "Panel Unit + dashboard", wastework: "Capsule + Panel Unit (sensor fusion)", rooms: "Capsule + Panel Unit", corr: "Capsule-Lite + Panel Unit", setback: "Capsule + thermostat/fan-coil control", free: "AHU outdoor-air damper (most have one)", ahu: "VFD on the AHU + the Capsule's CO₂ sensor", pumps: "VFD on the pumps" },
     src: "Component prices (100-piece):",
   },
   ru: {
@@ -79,7 +79,7 @@ const TX = {
     unit: "Цены за единицу (AZN) — можно менять", perRoom: "Экономия на комнату в этом здании", refRooms: "комнат (это здание, допущение: 12 этажей × 55)",
     pdfCmp: (a, b) => `В документе окупаемость 1,5–2,5 года. По этому расчёту основной пакет окупается за ${a} лет, пакет оборудования — за ${b}. Разница: документ учитывает только измеренные потери, а здесь включена полная цена оборудования.`,
     lines: { capsule: "Умная капсула", capsuleLite: "Капсула-Lite (коридор, 1 на 4 комнаты)", panel: "Умный блок в щите (1 на 6 комнат)", install: "Монтаж", edge: "Edge-сервер + ИБП", commission: "Настройка, интеграция, обучение", sw: "Конфигурация комнат", ahuVfd: "ЧРП для AHU", pumpVfd: "ЧРП для насоса", vav: "VAV-бокс", recup: "Рекуператор" },
-    needs: { waste: "Блок в щите + панель", wastework: "Капсула + блок (Sensor Fusion)", rooms: "Капсула + блок в щите", corr: "Капсула-Lite + блок", setback: "Капсула + управление термостатом/фанкойлом", free: "Клапан наружного воздуха AHU (есть почти везде)", ahu: "ЧРП на AHU + датчик CO₂ капсулы", pumps: "ЧРП на насосы" },
+    needs: { plugs: "Блок в щите (розетки)", waste: "Блок в щите + панель", wastework: "Капсула + блок (Sensor Fusion)", rooms: "Капсула + блок в щите", corr: "Капсула-Lite + блок", setback: "Капсула + управление термостатом/фанкойлом", free: "Клапан наружного воздуха AHU (есть почти везде)", ahu: "ЧРП на AHU + датчик CO₂ капсулы", pumps: "ЧРП на насосы" },
     src: "Цены компонентов (партия 100 шт.):",
   },
 };
