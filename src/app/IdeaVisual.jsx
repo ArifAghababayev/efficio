@@ -39,10 +39,18 @@ const HERO = {
   ru: { k: "Основная идея · на данных этого здания", h: ["Mirvari:", "маленькая капсула —", "большая экономия."], s: "На потолке Умная капсула видит людей и воздух, в щите Умный блок измеряет и отключает питание, Локальный Edge-сервер принимает решения.", b: "До", a: "После", use: "Годовое потребление", cost: "Годовые затраты", save: "Чистая экономия", all: "Электричество + газ", tip: "Переключите: смотрите, как меняется здание", cap: "Капсула", panel: "Блок в щите", edge: "Edge-сервер", lit: "горящих окон", fan: "вентилятор AHU" },
 };
 
-function Building({ after, litShareBefore, litShareAfter }) {
+export const ZONE_COL = { server: "#9fd8e8", hall: "#c4a7ff", office: "#ffb86b", corridor: "#7fe0b1", sanitary: "#7fe0b1" };
+/* windows taken by the user's zones: each zone gets 1–6 windows (by room count), filled from the top floor down */
+function zoneWindows(zones) {
+  const m = new Map(); let i = 0;
+  for (const { z, d } of zones || []) { const n = Math.max(1, Math.min(6, d.count)); for (let k = 0; k < n && i < 70; k++) m.set(i++, { z, d }); }
+  return m;
+}
+function Building({ after, litShareBefore, litShareAfter, zones }) {
   const floors = 10, cols = 7;
   const rnd = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
   const share = after ? litShareAfter : litShareBefore;
+  const ZW = zoneWindows(zones);
   return (
     <svg viewBox="0 0 300 330" className="h-full w-full" role="img" aria-label="building">
       <defs>
@@ -65,13 +73,52 @@ function Building({ after, litShareBefore, litShareAfter }) {
       <rect x="40" y="44" width="110" height="272" rx="6" fill="url(#ixG)" />
       {Array.from({ length: floors }).map((_, f) =>
         Array.from({ length: cols }).map((__, c) => {
-          const i = f * cols + c, on = rnd(i + 1) < share;
+          const i = f * cols + c, zw = ZW.get(i);
+          if (zw) {
+            /* a zone window: before = lit like the rest; after = what the zone's own rules do */
+            const t = zw.z.type, col = ZONE_COL[t] || "#f7d873";
+            const onZ = !after || t === "server" || (t === "office" && zw.z.sched !== "std");
+            return <rect key={i} className="ix-win" x={54 + c * 29} y={56 + f * 25} width="20" height="14" rx="2" stroke={col} strokeWidth="1.6"
+              fill={onZ ? (after ? col : "#f7d873") : "rgba(255,255,255,.08)"} style={{ filter: onZ ? `drop-shadow(0 0 4px ${after ? col : "rgba(247,216,115,.8)"})` : "none" }}><title>{zw.z.name}</title></rect>;
+          }
+          const on = rnd(i + 1) < share;
           return <rect key={i} className="ix-win" x={54 + c * 29} y={56 + f * 25} width="20" height="14" rx="2"
             fill={on ? "#f7d873" : "rgba(255,255,255,.08)"} style={{ filter: on ? "drop-shadow(0 0 4px rgba(247,216,115,.8))" : "none" }} />;
         }))}
       {/* entrance */}
       <rect x="132" y="292" width="36" height="24" rx="2" fill="rgba(255,255,255,.12)" />
     </svg>
+  );
+}
+
+const HZ = {
+  az: { h: "Otaqlar və zonalar", none: "Zona əlavə edin — burada və binada görünəcək", n: (k) => `${k} zona`, d: "fərq", edit: "dəyiş", b: "Əvvəl: zonalar binanın qalanı kimi işləyir", a: "Sonra: hər zona öz qaydası ilə" },
+  en: { h: "Rooms and zones", none: "Add a zone — it will show here and in the building", n: (k) => `${k} zones`, d: "difference", edit: "edit", b: "Before: zones run like the rest of the building", a: "After: each zone follows its own rule" },
+  ru: { h: "Комнаты и зоны", none: "Добавьте зону — она появится здесь и в здании", n: (k) => `${k} зон`, d: "разница", edit: "изменить", b: "До: зоны работают как всё здание", a: "После: каждая зона по своему правилу" },
+};
+function HeroZones({ I, f, lang, after }) {
+  const T = HZ[lang] || HZ.az, Z = I.zones || { list: [], delta: 0, over: 1 }, tar = I.tariff;
+  const sg = (v) => (v > 0 ? "+" : "") + f.nf(v);
+  return (
+    <a href="#/app/idea/4" className="mt-3 block rounded-2xl border border-white/15 bg-white/[.06] p-3.5 text-white/80 transition-colors hover:bg-white/10">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] uppercase tracking-[.12em] text-white/55">
+        <span>{T.h} · {f.nf(I.before.rooms)} {lang === "en" ? "rooms" : lang === "ru" ? "комн." : "otaq"} · {f.nf(I.before.area)} m²</span>
+        {Z.list.length > 0 && <span className={`font-mono normal-case tracking-normal text-[12px] ${Z.delta < 0 ? "text-[#ff9b85]" : "text-[#7fe0b1]"}`}>{T.n(Z.list.length)} · {T.d} {sg(Z.delta)} {f.u.kwh} · {sg(Z.delta * tar)} AZN</span>}
+      </div>
+      {Z.list.length ? (
+        <>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {Z.list.map(({ z, d }) => (
+              <span key={z.id} className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[12px]">
+                <span className="h-2.5 w-2.5 rounded-sm" style={{ background: ZONE_COL[z.type] }} />{z.name}{d.count > 1 ? ` ×${d.count}` : ""}
+                <span className={`font-mono ${d.delta * Z.over < 0 ? "text-[#ff9b85]" : "text-[#7fe0b1]"}`}>{sg(d.delta * Z.over * tar)}</span>
+              </span>
+            ))}
+          </div>
+          <div className="mt-1.5 text-[11.5px] text-white/50">{after ? T.a : T.b}</div>
+        </>
+      ) : <div className="mt-1 text-[12.5px] text-white/60">{T.none} →</div>}
+    </a>
   );
 }
 
@@ -116,10 +163,11 @@ export function Hero({ I, f, lang }) {
               </div>
             ))}
           </Rv>
+          <HeroZones I={I} f={f} lang={lang} after={after} />
         </div>
         <Rv d={300} className="mx-auto w-full max-w-[420px]">
           <div className="relative aspect-[300/330] w-full">
-            <Building after={after} litShareBefore={litB} litShareAfter={litA} />
+            <Building after={after} litShareBefore={litB} litShareAfter={litA} zones={I.zones && I.zones.list} />
             <div className="ix-float ix-glass absolute -left-2 top-[18%] flex items-center gap-2 px-3 py-2 text-[12px] sm:-left-8"><Radar size={15} className="text-[#7fe0b1]" />{T.cap}</div>
             <div className="ix-float f2 ix-glass absolute -right-2 top-[42%] flex items-center gap-2 px-3 py-2 text-[12px] sm:-right-6"><Cpu size={15} className="text-[#f7d873]" />{T.panel}</div>
             <div className="ix-float f3 ix-glass absolute bottom-[22%] -left-2 flex items-center gap-2 px-3 py-2 text-[12px] sm:-left-10"><Server size={15} className="text-[#9fd8e8]" />{T.edge}</div>
