@@ -4,7 +4,7 @@ import { useRoute } from "./ui.jsx";
 import Landing from "./pages/Landing.jsx";
 import Shell from "./app/Shell.jsx";
 
-export const PAGES = ["overview", "flow", "receipts", "optimize", "idea", "equipment", "reports", "clean", "data", "settings"];
+export const PAGES = ["overview", "flow", "receipts", "idea", "equipment", "reports", "clean", "data", "settings"];
 
 export default function App() {
   const { lang } = useApp();

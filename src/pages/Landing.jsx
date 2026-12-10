@@ -323,7 +323,7 @@ function Safety({ L }) {
     <section id="safety" className="scroll-mt-20 border-b border-line">
       <div className="mx-auto grid max-w-[1320px] grid-cols-12 gap-x-6 gap-y-10 px-5 py-20 sm:px-8 lg:py-28">
         <Reveal className="col-span-12 lg:col-span-4">
-          <div className="lg:sticky lg:top-28">
+          <div>
             <Kicker>{L.safeKicker}</Kicker>
             <h2 className="display mt-5 text-[clamp(34px,4.2vw,56px)] leading-[1.02]">{L.safeTitle}</h2>
           </div>

@@ -2,7 +2,7 @@
    "Ümumi baxış" is the product page; its four parts (how it works, findings, safety, team) open
    from a small menu under it. All app sections follow it in the same bar. */
 import { useEffect, useRef, useState } from "react";
-import { Activity, Sparkles, ReceiptText, TrendingDown, Server, Filter, FileText, Database, Settings as Cog, Menu, X, Lightbulb, ChevronDown, Home } from "lucide-react";
+import { Activity, Sparkles, ReceiptText, Server, Filter, FileText, Database, Settings as Cog, Menu, X, Lightbulb, ChevronDown, Home } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { LANDING } from "../content/landing.js";
 import { Logo, LangSwitch, go } from "../ui.jsx";
@@ -11,7 +11,6 @@ export const NAV = [
   ["overview", Activity, ["s_pulse", "s_twin", "s_months"]],
   ["flow", Sparkles, ["s_flowmap", "s_bank"]],
   ["receipts", ReceiptText, ["s_open", "s_closed", "s_owners"]],
-  ["optimize", TrendingDown, ["s_optsim", "s_optmeth", "s_optprev"]],
   ["idea", Lightbulb, ["s_ideaba", "s_ideapct", "s_ideahow", "s_ideacost", "s_ideazones"]],
   ["equipment", Server, ["s_groups", "s_finger", "s_sched"]],
   ["reports", FileText, ["s_files", "s_eis", "s_method"]],

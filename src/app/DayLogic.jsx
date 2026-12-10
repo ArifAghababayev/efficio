@@ -20,7 +20,7 @@ const TXT = {
     light: "İşıq", air: "Hava (VAV/AHU)", temp: "Temperatur", plugs: "Rozetka xətləri", fresh: "Təzə hava", curtain: "Hava pərdəsi",
     on: "yanır", off: "sönük", dim: "zəif", stand: "işləyir", cut: "0 Vt (kəsilib)", local: "lokal fan-koyl",
     people: "Otaqdakı adam", flow: "Dəhlizdən keçən adam, dəqiqədə", empty: "Otaq neçə dəqiqədir boşdur", next: "Növbəti tədbirə qalan vaxt, dəq", rooms: "Adam qalan otaq sayı (mərtəbədə 55 otaq)",
-    dimming: "Dimming var", min: "dəq", spEdit: "Temperaturları dəyiş", spReset: "Sənəddəki dəyərlərə qaytar", spName: { comfort: "Komfort", setback: "Setback (boş otaq)", night: "Gecə qoruması", deep: "Deep Sleep (zal)" },
+    dimming: "Dimming var", min: "dəq", spEdit: "Tövsiyə olunan temperatur — redaktə edin", spReset: "Sənəddəki dəyərlərə qaytar", spName: { comfort: "Komfort", setback: "Setback (boş otaq)", night: "Gecə qoruması", deep: "Deep Sleep (zal)" },
   },
   en: {
     title: "One working day — live logic", sub: "Pick a moment, change the number of people and the conditions: the system rules respond at once. Each decision's reason is written below.",
@@ -28,7 +28,7 @@ const TXT = {
     light: "Light", air: "Air (VAV/AHU)", temp: "Temperature", plugs: "Socket lines", fresh: "Fresh air", curtain: "Air curtain",
     on: "on", off: "off", dim: "dimmed", stand: "running", cut: "0 W (cut)", local: "local fan coil",
     people: "People in the room", flow: "People passing per minute", empty: "Minutes the room has been empty", next: "Minutes to the next event", rooms: "Rooms still occupied (55 rooms per floor)",
-    dimming: "Dimming installed", min: "min", spEdit: "Edit temperatures", spReset: "Back to the document values", spName: { comfort: "Comfort", setback: "Setback (empty room)", night: "Night protection", deep: "Deep sleep (hall)" },
+    dimming: "Dimming installed", min: "min", spEdit: "Recommended temperature — edit", spReset: "Back to the document values", spName: { comfort: "Comfort", setback: "Setback (empty room)", night: "Night protection", deep: "Deep sleep (hall)" },
   },
   ru: {
     title: "Один рабочий день — живая логика", sub: "Выберите момент, меняйте число людей и условия: правила системы отвечают сразу. Ниже — причина каждого решения.",
@@ -36,7 +36,7 @@ const TXT = {
     light: "Свет", air: "Воздух (VAV/AHU)", temp: "Температура", plugs: "Линии розеток", fresh: "Свежий воздух", curtain: "Воздушная завеса",
     on: "горит", off: "выкл.", dim: "приглушён", stand: "работает", cut: "0 Вт (отключено)", local: "местный фанкойл",
     people: "Людей в комнате", flow: "Проходят по коридору, в минуту", empty: "Сколько минут комната пуста", next: "До следующего события, мин", rooms: "Комнат с людьми (55 на этаже)",
-    dimming: "Есть диммирование", min: "мин", spEdit: "Изменить температуры", spReset: "Вернуть значения документа", spName: { comfort: "Комфорт", setback: "Setback (пустая)", night: "Ночная защита", deep: "Deep Sleep (зал)" },
+    dimming: "Есть диммирование", min: "мин", spEdit: "Рекомендуемая температура — измените", spReset: "Вернуть значения документа", spName: { comfort: "Комфорт", setback: "Setback (пустая)", night: "Ночная защита", deep: "Deep Sleep (зал)" },
   },
 };
 
@@ -192,12 +192,19 @@ function Room({ s }) {
   );
 }
 
+/* shift a set-point ("21–22" or "26") by d °C, both ends */
+function stepSP(v, d) {
+  const p = String(v).split(/[–-]/).map((x) => parseFloat(String(x).replace(",", "."))).filter((x) => !isNaN(x));
+  if (!p.length) return v;
+  const r = (x) => String(Math.round((x + d) * 2) / 2).replace(/\.0$/, "");
+  return p.map(r).join("–");
+}
+
 export default function DayLogic({ lang }) {
   const T = pick(TXT, lang);
   const [i, setI] = useState(2);
   const [season, setSeason] = useState("winter");
   const [SPS, setSPS] = useState(loadSP);
-  const [editSP, setEditSP] = useState(false);
   const setSPv = (k, v) => setSPS((o) => { const n = { ...o, [season]: { ...o[season], [k]: v } }; try { localStorage.setItem("efficio.sp", JSON.stringify(n)); } catch { /* private mode */ } return n; });
   const [vals, setVals] = useState(() => Object.fromEntries(MOMENTS.map((m) => [m.id, Object.fromEntries(m.ctl.map((c) => [c[0], c.length > 1 ? c[3] : false]))])));
   const M = MOMENTS[i], v = vals[M.id];
@@ -232,17 +239,23 @@ export default function DayLogic({ lang }) {
                   {x === "winter" ? <Snowflake size={13} /> : <Sun size={13} />}{T[x]}
                 </button>
               ))}
-              <button onClick={() => setEditSP((e) => !e)} aria-expanded={editSP} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[12.5px] text-petrol hover:bg-petrol hover:text-white"><Thermometer size={13} />{T.spEdit}</button>
+              
             </div>
-            {editSP && (
-              <div className="ix-fade grid grid-cols-2 gap-2 rounded-xl border border-line bg-surface p-3">
+            <div className="rounded-xl border border-petrol/30 bg-surface p-3">
+              <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-petrol"><Thermometer size={14} />{T.spEdit} · {T[season]}</div>
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 {["comfort", "setback", "night", "deep"].map((k) => (
-                  <label key={k} className="text-[12px]"><span className="text-muted">{T.spName[k]} · {T[season]}</span>
-                    <input value={SPS[season][k]} onChange={(e) => setSPv(k, e.target.value.replace(/[^0-9–\-.,]/g, "").slice(0, 7))} className="mt-0.5 w-full rounded-md border border-line bg-white px-2 py-1 font-mono text-[13px]" inputMode="decimal" /></label>
+                  <div key={k} className="text-[12px]"><div className="text-muted">{T.spName[k]}</div>
+                    <div className="mt-0.5 flex items-center gap-1">
+                      <button type="button" onClick={() => setSPv(k, stepSP(SPS[season][k], -0.5))} aria-label="−" className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line hover:bg-petrol hover:text-white">−</button>
+                      <input value={SPS[season][k]} onChange={(e) => setSPv(k, e.target.value.replace(/[^0-9–\-.,]/g, "").slice(0, 9))} className="h-7 w-full min-w-0 rounded-md border border-line bg-white px-1.5 text-center font-mono text-[13px]" inputMode="decimal" aria-label={T.spName[k]} />
+                      <button type="button" onClick={() => setSPv(k, stepSP(SPS[season][k], 0.5))} aria-label="+" className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line hover:bg-petrol hover:text-white">+</button>
+                      <span className="text-muted">°C</span>
+                    </div></div>
                 ))}
-                <button onClick={() => { setSPS(SP_DEF); try { localStorage.removeItem("efficio.sp"); } catch { /* */ } }} className="col-span-2 text-left text-[12px] text-muted underline">{T.spReset}</button>
               </div>
-            )}
+              <button onClick={() => { setSPS(SP_DEF); try { localStorage.removeItem("efficio.sp"); } catch { /* */ } }} className="mt-2 text-left text-[12px] text-muted underline">{T.spReset}</button>
+            </div>
             {M.ctl.map((c) => c.length === 1 ? (
               <label key={c[0]} className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!v[c[0]]} onChange={(e) => set(c[0], e.target.checked)} className="h-4 w-4 accent-[#0b3b4f]" />{T[c[0]]}</label>
             ) : (

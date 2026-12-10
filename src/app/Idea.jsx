@@ -10,6 +10,9 @@ import DayLogic from "./DayLogic.jsx";
 import IdeaCost from "./IdeaCost.jsx";
 import Zones from "./Zones.jsx";
 import ValueCards from "./ValueCards.jsx";
+import IdeaPrevent from "./IdeaPrevent.jsx";
+import { useZones, applyZones } from "../core/zones.js";
+import { loadSP } from "../core/setpoints.js";
 
 
 /* ── text, AZ / EN / RU ── */
@@ -23,7 +26,7 @@ const L = {
     m_t: "Tədbirlər: nə var, nə dəyişir, nə qədər qənaət", m_s: "Sənədin axını ilə: səhər açılışı → iş otaqları → dəhliz → gecə və bayram. Hər kartda sənəddəki faiz bu bina üçün dəqiq rəqəmə çevrilib.",
     now: "İndi (əvvəl)", then: "Tətbiqdən sonra", how: "Nəyə əsaslanır", pdf: "Sənəddə", save_k: "Qənaət",
     basis: { measured: "Ölçülüb", model: "Model", assumption: "Fərziyyə", nodata: "Faylda yoxdur" },
-    basis_s: { measured: "sayğac faylından birbaşa", model: "kalibrlənmiş saatlıq model (Optimallaşdırma ilə eyni)", assumption: "sənəddəki faiz və ya göstərilən fərziyyə", nodata: "bu binanın datasında belə avadanlıq yoxdur" },
+    basis_s: { measured: "sayğac faylından birbaşa", model: "kalibrlənmiş saatlıq model (enerji simulyatoru)", assumption: "sənəddəki faiz və ya göstərilən fərziyyə", nodata: "bu binanın datasında belə avadanlıq yoxdur" },
     self_t: "Sistemin öz sərfi", pdf_t: "Sənədin ümumi iddiası və bu bina",
     pct_t: "Sənəddəki faizlər → bu bina üçün dəqiq rəqəmlər", pct_s: "Sənəddə faizlə yazılan hər qənaət burada bu binanın datasına tətbiq olunub.",
     th: ["Sənəddə", "Faiz", "Nəyə tətbiq olunur", "Dəqiq qənaət", "AZN / il", "Əsas"],
@@ -40,7 +43,7 @@ const L = {
     m_t: "Measures: what is there now, what changes, how much is saved", m_s: "In the document's order: morning start → offices → corridors → nights and holidays. Each card turns the document's percentage into an exact figure for this building.",
     now: "Today (before)", then: "After the change", how: "Basis", pdf: "In the document", save_k: "Saving",
     basis: { measured: "Measured", model: "Model", assumption: "Assumption", nodata: "Not in the file" },
-    basis_s: { measured: "read directly from the meter file", model: "calibrated hourly model (same as Optimization)", assumption: "the document's percentage or a stated assumption", nodata: "this building's data has no such equipment" },
+    basis_s: { measured: "read directly from the meter file", model: "calibrated hourly model (energy simulator)", assumption: "the document's percentage or a stated assumption", nodata: "this building's data has no such equipment" },
     self_t: "The system's own use", pdf_t: "The document's overall claim and this building",
     pct_t: "Percentages in the document → exact figures for this building", pct_s: "Every saving the document states as a percentage is applied here to this building's data.",
     th: ["In the document", "Percent", "Applied to", "Exact saving", "AZN / yr", "Basis"],
@@ -57,7 +60,7 @@ const L = {
     m_t: "Меры: что сейчас, что меняется, сколько экономим", m_s: "В порядке документа: утренний пуск → кабинеты → коридоры → ночи и праздники. В каждой карточке процент документа переведён в точное число для этого здания.",
     now: "Сейчас (до)", then: "После внедрения", how: "Основание", pdf: "В документе", save_k: "Экономия",
     basis: { measured: "Измерено", model: "Модель", assumption: "Допущение", nodata: "Нет в файле" },
-    basis_s: { measured: "напрямую из файла счётчика", model: "откалиброванная почасовая модель (как в Оптимизации)", assumption: "процент из документа или указанное допущение", nodata: "в данных здания нет такого оборудования" },
+    basis_s: { measured: "напрямую из файла счётчика", model: "откалиброванная почасовая модель (энергосимулятор)", assumption: "процент из документа или указанное допущение", nodata: "в данных здания нет такого оборудования" },
     self_t: "Собственное потребление системы", pdf_t: "Общее заявление документа и это здание",
     pct_t: "Проценты документа → точные цифры для этого здания", pct_s: "Каждая экономия, указанная в документе в процентах, применена здесь к данным этого здания.",
     th: ["В документе", "Процент", "К чему применяется", "Точная экономия", "AZN / год", "Основание"],
@@ -75,43 +78,43 @@ function measureText(m, lang, f, D) {
       az: ["AHU ventilyasiyası: VFD + adam sayına görə VAV", "Boş otaqda hava 0%, dəhlizdə 10–20%, adam sayına görə 35–100%; 10 nəfərdən 5-i çıxanda VAV klapanı 50%-ə enir. Səhər boş binada AHU 0% qalır.",
         `AHU ventilyatoru iş saatlarında sabit sürətlə işləyir, artıq hava damperlə sıxılır — enerji damperdə itir. AHU qrupunun normal illik istehlakı: ${k(m.before)}.`,
         `Ventilyator sürəti adam sayına və yükə bağlanır: iş saatlarında orta hava sərfi ${p(x.meanFlow)}. Fan heç vaxt ${p(x.fanMin)}-dən aşağı düşmür — ASHRAE 62.1-in minimum sahə normasından (bu binada ${p(x.areaPct)}) aşağı deyil. Damper əvəzinə mühərrik yavaşlayır: 70% havada güc ~88%-dən ~54%-ə düşür, CO₂ 600–800 ppm saxlanılır.`,
-        "Optimallaşdırma simulyatorunun B tədbiri: ASHRAE 90.1 fan əyrisi, ASHRAE 62.1 hava normaları, avadanlıq faylındakı AHU qrupu, saatlıq adam sayı."],
+        "Enerji simulyatorunun B tədbiri: ASHRAE 90.1 fan əyrisi, ASHRAE 62.1 hava normaları, avadanlıq faylındakı AHU qrupu, saatlıq adam sayı."],
       en: ["AHU ventilation: VFD + VAV by people", "Air 0% in empty rooms, 10–20% in corridors, 35–100% by people; when 5 of 10 people leave the VAV damper drops to 50%. In the empty building at morning start the AHU stays at 0%.",
         `The AHU fan runs at fixed speed during operating hours and a damper throttles the extra air — the energy is lost at the damper. Normal annual use of the AHU group: ${k(m.before)}.`,
         `Fan speed follows people and load: mean airflow in operating hours ${p(x.meanFlow)}. The fan never drops below ${p(x.fanMin)} — not below ASHRAE 62.1's minimum area rate (${p(x.areaPct)} in this building). The motor slows instead of a damper throttling: at 70% air, power drops from ~88% to ~54%; CO₂ is kept at 600–800 ppm.`,
-        "Optimization simulator, measure B: ASHRAE 90.1 fan curve, ASHRAE 62.1 air rates, the AHU group from the equipment file, hourly people count."],
+        "Energy simulator, measure B: ASHRAE 90.1 fan curve, ASHRAE 62.1 air rates, the AHU group from the equipment file, hourly people count."],
       ru: ["Вентиляция AHU: ЧРП + VAV по числу людей", "Воздух 0% в пустой комнате, 10–20% в коридоре, 35–100% по числу людей; когда уходят 5 из 10 человек, клапан VAV опускается до 50%. Утром в пустом здании AHU на 0%.",
         `Вентилятор AHU в рабочие часы крутится с постоянной скоростью, лишний воздух зажимает заслонка — энергия теряется на ней. Нормальное годовое потребление группы AHU: ${k(m.before)}.`,
         `Скорость вентилятора следует числу людей и нагрузке: средний расход воздуха в рабочие часы ${p(x.meanFlow)}. Вентилятор не опускается ниже ${p(x.fanMin)} — не ниже минимальной нормы площади ASHRAE 62.1 (${p(x.areaPct)} в этом здании). Вместо заслонки замедляется двигатель: при 70% воздуха мощность падает с ~88% до ~54%, CO₂ 600–800 ppm.`,
-        "Мера B симулятора Оптимизации: кривая вентилятора ASHRAE 90.1, нормы воздуха ASHRAE 62.1, группа AHU из файла оборудования, почасовое число людей."],
+        "Мера B энергосимулятора: кривая вентилятора ASHRAE 90.1, нормы воздуха ASHRAE 62.1, группа AHU из файла оборудования, почасовое число людей."],
     },
     pumps: {
       az: ["Nasoslar: sürət soyutma yükünə görə (VFD)", "Qazanxana və nasoslar: axşam və həftəsonu nasoslar VFD ilə yavaşladılır.",
         `Soyuq su nasosları çiller işlədikcə yükdən asılı olmayaraq tam sürətdə fırlanır: ${f.nf(x.kwP, 1)} kVt. Nasosların illik payı: ${k(m.before)}.`,
         "Nasos sürəti soyutma yükünə bağlanır, minimum 50% (çillerin minimal su axını). Güc sürətin kvadratı ilə düşür (konservativ; fizika kub verir).",
-        "Optimallaşdırma simulyatorunun A tədbiri: nasosların çiller qrupunda payı 15% (LBNL: 18%), affinitet qanunu."],
+        "Enerji simulyatorunun A tədbiri: nasosların çiller qrupunda payı 15% (LBNL: 18%), affinitet qanunu."],
       en: ["Pumps: speed follows the cooling load (VFD)", "Boiler room and pumps: in the evening and at weekends the pumps are slowed by VFD.",
         `Chilled-water pumps run at full speed whenever the chillers run, whatever the load: ${f.nf(x.kwP, 1)} kW. Pumps' annual share: ${k(m.before)}.`,
         "Pump speed follows the cooling load, minimum 50% (the chiller's minimum water flow). Power falls with the square of speed (conservative; physics gives the cube).",
-        "Optimization simulator, measure A: pumps are 15% of the chiller group (LBNL: 18%), affinity law."],
+        "Energy simulator, measure A: pumps are 15% of the chiller group (LBNL: 18%), affinity law."],
       ru: ["Насосы: скорость по нагрузке охлаждения (ЧРП)", "Котельная и насосы: вечером и в выходные насосы замедляются через ЧРП.",
         `Насосы холодной воды крутятся на полной скорости, пока работают чиллеры, независимо от нагрузки: ${f.nf(x.kwP, 1)} кВт. Годовая доля насосов: ${k(m.before)}.`,
         "Скорость насоса следует нагрузке охлаждения, минимум 50% (минимальный расход через чиллер). Мощность падает как квадрат скорости (консервативно; физика даёт куб).",
-        "Мера A симулятора Оптимизации: насосы — 15% группы чиллеров (LBNL: 18%), закон подобия."],
+        "Мера A энергосимулятора: насосы — 15% группы чиллеров (LBNL: 18%), закон подобия."],
     },
     free: {
       az: ["Free cooling: çöldə 16–18 °C olanda çiller dayanır", "Yaz/payızda çöldə 16–18 °C sərin hava olanda rekuperatorun bypass klapanı açılır, sərin hava qızdırılmadan birbaşa içəri verilir.",
         `Çiller/VRF bütün soyutma saatlarında (${f.nf(x.hCool)} iş saatı) işləyir, çöldə hava sərin olanda da. Çiller qrupunun normal illik istehlakı: ${k(m.before)}.`,
         `Çöldə ≤16 °C olan ${f.nf(x.hLo)} saatda (qənaət ${k(m.lo)}) və ya ≤18 °C olan ${f.nf(x.hHi)} saatda (qənaət ${k(m.hi)}) çiller dayanır, soyutmanı xarici hava edir.`,
-        "Model: çiller qrupu iş saatlarına 10 °C-dən yuxarı dərəcə-saatlara görə paylanır (Optimallaşdırma ilə eyni); həmin saatların payı qənaətdir."],
+        "Model: çiller qrupu iş saatlarına 10 °C-dən yuxarı dərəcə-saatlara görə paylanır (enerji simulyatoru); həmin saatların payı qənaətdir."],
       en: ["Free cooling: the chiller stops when it is 16–18 °C outside", "In spring and autumn, when outdoor air is 16–18 °C, the heat-recovery bypass opens and cool air enters without heating.",
         `The chiller/VRF runs in all cooling hours (${f.nf(x.hCool)} operating hours), even when outdoor air is cool. Normal annual use of the chiller group: ${k(m.before)}.`,
         `In the ${f.nf(x.hLo)} hours at ≤16 °C (saving ${k(m.lo)}) or the ${f.nf(x.hHi)} hours at ≤18 °C (saving ${k(m.hi)}) the chiller stops and outdoor air does the cooling.`,
-        "Model: the chiller group is spread over operating hours by degree-hours above 10 °C (same as Optimization); the share of those hours is the saving."],
+        "Model: the chiller group is spread over operating hours by degree-hours above 10 °C (energy simulator); the share of those hours is the saving."],
       ru: ["Фрикулинг: чиллер стоит, когда снаружи 16–18 °C", "Весной и осенью при 16–18 °C снаружи открывается байпас рекуператора, прохладный воздух подаётся без нагрева.",
         `Чиллер/VRF работает во все часы охлаждения (${f.nf(x.hCool)} рабочих часов), даже когда снаружи прохладно. Нормальное годовое потребление группы чиллеров: ${k(m.before)}.`,
         `В ${f.nf(x.hLo)} часов при ≤16 °C (экономия ${k(m.lo)}) или ${f.nf(x.hHi)} часов при ≤18 °C (экономия ${k(m.hi)}) чиллер стоит, охлаждает наружный воздух.`,
-        "Модель: группа чиллеров распределена по рабочим часам по градусо-часам выше 10 °C (как в Оптимизации); доля этих часов и есть экономия."],
+        "Модель: группа чиллеров распределена по рабочим часам по градусо-часам выше 10 °C (энергосимулятор); доля этих часов и есть экономия."],
     },
     recup: {
       az: ["Rekuperator: atılan havanın istiliyinin 70–80%-i geri qayıdır", "Qışda çölə atılan 21 °C havanın istiliyi çöldən gələn soyuq havaya ötürülür (70–80% istilik geri qazanımı).",
@@ -131,29 +134,29 @@ function measureText(m, lang, f, D) {
       az: ["Otaq işıqları: boşalandan 5–7 dəqiqə sonra sönür", "Pilləli söndürmə: 0–3 dəq heç nə sönmür, 5–7 dəq Şit Bloku işıq xəttini söndürür; işçi girən an işıq yanır.",
         `Otaqlarda işıq iş günü boyu yanır, otaqda adam olub-olmamasından asılı olmayaraq. Otaq işıqlandırmasının normal illik istehlakı: ${k(m.before)}.`,
         "Otaq boş olanda işıq sönür. Hər saat otağın boş olma ehtimalı adam sayından hesablanır.",
-        "Optimallaşdırma simulyatorunun C tədbiri: işıq qrupunun 60%-i sensorla idarə olunan otaqlarda, 15%-i həmişə yanır."],
+        "Enerji simulyatorunun C tədbiri: işıq qrupunun 60%-i sensorla idarə olunan otaqlarda, 15%-i həmişə yanır."],
       en: ["Room lights: off 5–7 minutes after the room empties", "Staged switch-off: 0–3 min nothing turns off, at 5–7 min the panel unit cuts the lighting line; the light comes on the moment someone enters.",
         `Room lights stay on all work day whether or not anyone is in. Normal annual use of room lighting: ${k(m.before)}.`,
         "The light goes off while the room is empty. The chance that a room is empty is computed every hour from the people count.",
-        "Optimization simulator, measure C: 60% of the lighting group is in sensor-controlled rooms, 15% is always on."],
+        "Energy simulator, measure C: 60% of the lighting group is in sensor-controlled rooms, 15% is always on."],
       ru: ["Свет в комнатах: гаснет через 5–7 минут после ухода", "Ступенчатое отключение: 0–3 мин ничего не гаснет, на 5–7 мин блок в щите отключает линию света; при входе свет сразу включается.",
         `Свет в комнатах горит весь рабочий день, есть люди или нет. Нормальное годовое потребление освещения комнат: ${k(m.before)}.`,
         "Свет гаснет, пока комната пуста. Вероятность пустой комнаты считается каждый час по числу людей.",
-        "Мера C симулятора Оптимизации: 60% группы освещения — в комнатах с датчиками, 15% горит всегда."],
+        "Мера C энергосимулятора: 60% группы освещения — в комнатах с датчиками, 15% горит всегда."],
     },
     corr: {
       az: ["Dəhliz işığı: boşda 50% (adi LED) və ya 15–20% (dimming)", "Adam keçəndə işıq 100% yanır, boşda şahmat üsulu ilə adi LED-də 50%, dimming varsa 15–20% qalır.",
         `Dəhliz işığı gün boyu 100% yanır: ${k(m.before)} il ərzində.`,
         `Adam keçəndə 100%, boşda (vaxtın ${p(x.emptyPct)}-i): adi LED 50% → qənaət ${k(x.led)}; dimming 20% → ${k(x.dimLo)}; dimming 15% → ${k(x.dimHi)}.`,
-        "Fərziyyə: dəhliz işıqlandırmanın «həmişə yanan» 15%-lik payıdır (Optimallaşdırma ilə eyni). Dəhlizin boş olma ehtimalı saatlıq adam sayından. Faiz sənəddəndir."],
+        "Fərziyyə: dəhliz işıqlandırmanın «həmişə yanan» 15%-lik payıdır (enerji simulyatoru). Dəhlizin boş olma ehtimalı saatlıq adam sayından. Faiz sənəddəndir."],
       en: ["Corridor lights: 50% when empty (plain LED) or 15–20% (dimming)", "When someone passes the light is 100%; when empty a chessboard pattern keeps 50% with plain LED, or 15–20% with dimming.",
         `Corridor lights are on at 100% around the clock: ${k(m.before)} a year.`,
         `100% when someone passes; when empty (${p(x.emptyPct)} of the time): plain LED 50% → saving ${k(x.led)}; dimming 20% → ${k(x.dimLo)}; dimming 15% → ${k(x.dimHi)}.`,
-        "Assumption: corridors are the 15% “always on” share of lighting (same as Optimization). The chance the corridor is empty comes from the hourly people count. The percentages are the document's."],
+        "Assumption: corridors are the 15% “always on” share of lighting (energy simulator). The chance the corridor is empty comes from the hourly people count. The percentages are the document's."],
       ru: ["Свет в коридоре: 50% в пустом (обычный LED) или 15–20% (диммирование)", "Когда кто-то проходит — 100%; в пустом шахматный режим оставляет 50% для обычного LED или 15–20% с диммированием.",
         `Свет в коридоре круглые сутки на 100%: ${k(m.before)} в год.`,
         `100% при проходе; в пустом (${p(x.emptyPct)} времени): обычный LED 50% → экономия ${k(x.led)}; диммирование 20% → ${k(x.dimLo)}; 15% → ${k(x.dimHi)}.`,
-        "Допущение: коридоры — «всегда горящая» доля освещения 15% (как в Оптимизации). Вероятность пустого коридора — по почасовому числу людей. Проценты — из документа."],
+        "Допущение: коридоры — «всегда горящая» доля освещения 15% (энергосимулятор). Вероятность пустого коридора — по почасовому числу людей. Проценты — из документа."],
     },
     setback: {
       az: ["Setback: boş otaq 18–19 °C / 26 °C-yə keçir", "İşçi kondisioneri 22 °C-yə salsa belə, otaq boşalan kimi Setback-a düşür və yenə 30–40% qənaət qalır. Gecə və bayramda bina 15–16 / 28 °C qorumasındadır.",
@@ -245,12 +248,14 @@ function Stat({ k, v, s, tone = "" }) {
 export default function Idea({ sub }) {
   const { lang, fmt: f, data, cfg, t: t0 } = useApp();
   const t = L[lang] || L.az;
-  const I = useMemo(() => {
+  const Z = useZones();
+  const I0 = useMemo(() => {
     if (!data || !data.R) return null;
-    const x = computeIdea(data.R, data.det, cfg);
+    const x = computeIdea(data.R, data.det, cfg, Z.bldg);
     x.eff = cfg.boilerEff || 0.9; x.typeName = (tp) => (t0.T[tp] && t0.T[tp].t) || tp;
     return x;
-  }, [data, cfg, t0]);
+  }, [data, cfg, t0, Z.bldg]);
+  const I = useMemo(() => (I0 ? applyZones(I0, Z.zones, loadSP()) : null), [I0, Z.zones]);
   if (!I) return <Panel><p className="text-muted">{t.nodata}</p></Panel>;
   const { before: B, after: A } = I;
   const D = { ...IDEA_DEF, eff: cfg.boilerEff || 0.9, offPct: B.offPct };
@@ -264,10 +269,19 @@ export default function Idea({ sub }) {
   return (
     <div className="ix space-y-10 sm:space-y-14">
       <Hero I={I} f={f} lang={lang} />
+      {(I.zones.list.length > 0 || Z.bldg.rooms || Z.bldg.area) && (
+        <a href="#/app/idea/4" className="ix-glass-l flex flex-wrap items-center gap-x-6 gap-y-1 p-4 text-[13px] text-muted hover:text-ink">
+          <b className="text-ink">{{ az: "Otaqlar və zonalar nəzərə alınıb", en: "Rooms and zones applied", ru: "Комнаты и зоны учтены" }[lang] || "Otaqlar və zonalar nəzərə alınıb"}</b>
+          <span>{f.nf(I.before.rooms)} {{ az: "otaq", en: "rooms", ru: "комн." }[lang]} · {f.nf(I.before.area)} m²</span>
+          {I.zones.list.length > 0 && <span>{f.nf(I.zones.list.length)} {{ az: "zona", en: "zones", ru: "зон" }[lang]}: {I.zones.delta >= 0 ? "+" : ""}{f.nf(I.zones.delta)} {f.u.kwh} ({I.zones.delta >= 0 ? "+" : ""}{f.nf(I.zones.delta * I.tariff)} AZN)</span>}
+          <span className="text-petrol">→</span>
+        </a>
+      )}
       <HowItWorks lang={lang} />
       <DayLogic lang={lang} />
       <Bento I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
       <Chain I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
+      {(data.R.findings || []).length > 0 && <IdeaPrevent R={data.R} f={f} lang={lang} tariff={I.tariff} />}
       {hasEquipment(data) ? <><Groups A={A} f={f} t={t} /><ValueCards I={I} f={f} lang={lang} R={data.R} /></> : <div className="space-y-2"><NoEquipment lang={lang} compact /><p className="px-1 text-[12.5px] text-muted">{t.noeq}</p></div>}
       <Rv className="ix-glass-l flex flex-wrap items-center gap-x-8 gap-y-3 p-5 text-[13px] text-muted">
         <span><b className="text-ink">{t.saving}:</b> {kw(A.net)} = {f.pct(A.pct)} · {t.range} {f.nf(A.netAznLo)}–{f.nf(A.netAznHi)} AZN</span>
@@ -350,7 +364,7 @@ function How({ I, t, f, lang, D }) {
     [X("Qazan FİƏ", "Boiler efficiency", "КПД котла"), f.pct(D.eff, 0), X("Ayarlar", "Settings", "Настройки")],
     [X("Ştat (layihə adam sayı)", "Staff (design people)", "Штат"), f.nf(B.staff), X("datasetin başlığı", "dataset header", "заголовок датасета")],
     [X("Bina sahəsi", "Building area", "Площадь здания"), `${f.nf(B.area)} m²`, X("datasetin başlığı", "dataset header", "заголовок датасета")],
-    [X("Soyutma balans temperaturu", "Cooling balance temperature", "Балансовая температура охлаждения"), `${f.nf(P.T0)} °C`, X("Optimallaşdırma", "Optimization", "Оптимизация")],
+    [X("Soyutma balans temperaturu", "Cooling balance temperature", "Балансовая температура охлаждения"), `${f.nf(P.T0)} °C`, X("enerji simulyatoru", "energy simulator", "энергосимулятор")],
     [X("Otaq başına adam", "People per room", "Людей на комнату"), f.nf(I.sim.Nd / P.rooms, 1), `${f.nf(P.rooms)} ${X("otaq (12 mərtəbə × 55)", "rooms (12 floors × 55)", "комнат (12 этажей × 55)")}`],
     [X("Sistemin öz sərfi", "System's own use", "Собственное потребление"), `${f.nf(I.after.self.w[0])}–${f.nf(I.after.self.w[1])} W`, X(`hər otaq 0,75–1,25 Vt (Kapsul + Şit Bloku və Kapsul-Lite payı) × ${f.nf(I.after.self.rooms)} otaq + Edge Server və şəbəkə 80–175 Vt, il boyu`, `0.75–1.25 W per room (Capsule + share of Panel Unit and Capsule-Lite) × ${f.nf(I.after.self.rooms)} rooms + Edge Server and network 80–175 W, all year`, `0,75–1,25 Вт на комнату (капсула + доля блока и капсулы-Lite) × ${f.nf(I.after.self.rooms)} комнат + Edge-сервер и сеть 80–175 Вт, круглый год`)],
   ];

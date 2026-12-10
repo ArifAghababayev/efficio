@@ -11,7 +11,6 @@ import Data from "./Data.jsx";
 import Settings from "./Settings.jsx";
 import Assistant from "./Assistant.jsx";
 import Flow from "./Flow.jsx";
-import Optimize from "./Optimize.jsx";
 import Clean from "./Clean.jsx";
 import Idea from "./Idea.jsx";
 
@@ -31,7 +30,7 @@ class Guard extends Component {
   }
 }
 
-const PAGE = { overview: Overview, flow: Flow, receipts: Receipts, optimize: Optimize, idea: Idea, equipment: Equipment, reports: Reports, clean: Clean, data: Data, settings: Settings };
+const PAGE = { overview: Overview, flow: Flow, receipts: Receipts, idea: Idea, equipment: Equipment, reports: Reports, clean: Clean, data: Data, settings: Settings };
 /* these work without an uploaded file */
 const NO_FILE_OK = new Set(["data", "settings"]);
 

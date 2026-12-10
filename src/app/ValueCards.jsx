@@ -11,12 +11,16 @@ export default function ValueCards({ I, f, lang, R }) {
   const M = Object.fromEntries(I.measures.map((m) => [m.id, m]));
   const G = Object.fromEntries(I.after.groups.map((g) => [g.role, g]));
 
-  /* 1 · equipment life: central HVAC load reduction (chiller incl. pumps + AHU) */
-  const hv = ["cool", "ahu"].filter((r) => G[r]);
-  const hvBefore = sum(hv.map((r) => G[r].kwh)), hvSave = sum(hv.map((r) => G[r].save));
+  /* 1 · equipment life: central HVAC load (chiller/VRF + AHU + boiler house & pumps), before → after */
+  const hv = ["cool", "ahu", "boiler"].filter((r) => G[r]);
+  const hvBefore = sum(hv.map((r) => G[r].kwh)), hvSave = sum(hv.map((r) => G[r].save)), hvAfter = hvBefore - hvSave;
   const hvPct = hvBefore ? hvSave / hvBefore : 0;
-  const ww = M.wastework || { extra: { n: 0 }, save: 0 };
-
+  /* equivalent run-time: saved kWh ÷ average HVAC power while the building operates */
+  const onShare = I.before.total ? I.before.onK / I.before.total : 1, onH = I.before.onHours || 2880;
+  const hvKw = (hvBefore * onShare) / Math.max(1, onH), runH = hvKw ? hvSave / hvKw : 0, runMo = runH / Math.max(1, onH / 12);
+  /* early fault / clash signals = every waste receipt in the file */
+  const FF = R.findings || [];
+  const fK = sum(FF.map((x) => x.excess || 0)), fWork = sum(FF.filter((x) => x.part === "work").map((x) => x.excess || 0)), fOff = fK - fWork;
   /* 2 · safety: people in the building while it is in out-of-hours mode, and the peak to evacuate */
   const rows = R.rows || [];
   /* security/duty staff are always there at night, so count only hours with clearly more people than that */
@@ -34,14 +38,25 @@ export default function ValueCards({ I, f, lang, R }) {
   /* 4 · climate */
   const co2 = (I.after.net * (cfg.co2 || 0.45)) / 1000;   // electricity only (gas is a model, kept out)
 
+  const EQ = {
+    h: X("Avadanlıq ömrü və erkən nasazlıq", "Equipment life and early faults", "Ресурс оборудования и ранние неисправности"),
+    badge: X("Ölçülüb + Model", "Measured + Model", "Измерено + Модель"),
+    boxes: [
+      { k: X("HVAC yükü", "HVAC load", "Нагрузка HVAC"), v: "−" + f.pct(hvPct, 1),
+        s: `${f.nf(hvBefore)} → ${f.nf(hvAfter)} ${f.u.kwh}`,
+        w: X("Çiller/VRF + AHU + qazanxana və nasoslar, avadanlıq qrupları üzrə əvvəl → sonra.", "Chiller/VRF + AHU + boiler house and pumps, equipment groups before → after.", "Чиллер/VRF + AHU + котельная и насосы, группы оборудования до → после.") },
+      { k: X("Azalan iş resursu", "Run-time saved", "Сэкономленный ресурс"), v: "~" + f.nf(Math.round(runH / 10) * 10) + " " + X("saat/il", "h/yr", "ч/год"),
+        s: X(`≈ ${f.nf(runMo, 1)} ay az iş`, `≈ ${f.nf(runMo, 1)} months less running`, `≈ ${f.nf(runMo, 1)} мес. меньше работы`),
+        w: X(`${f.nf(hvSave)} ${f.u.kwh} ÷ ${f.nf(hvKw)} kVt (iş saatlarında orta HVAC gücü)`, `${f.nf(hvSave)} ${f.u.kwh} ÷ ${f.nf(hvKw)} kW (average HVAC power in operating hours)`, `${f.nf(hvSave)} ${f.u.kwh} ÷ ${f.nf(hvKw)} кВт (средняя мощность HVAC в рабочие часы)`) },
+      { k: X("Erkən nasazlıq siqnalı", "Early fault signals", "Сигналы ранних неисправностей"), v: `${f.nf(FF.length)} ${X("qəbz", "receipts", "квит.")}`,
+        s: `${f.nf(fK)} ${f.u.kwh}`,
+        w: X(`${f.nf(fWork)} iş saatında toqquşma/nasazlıq + ${f.nf(fOff)} iş saatından kənar artıq yük`, `${f.nf(fWork)} in working hours (clash/fault) + ${f.nf(fOff)} out-of-hours overload`, `${f.nf(fWork)} в рабочие часы (конфликт/неисправность) + ${f.nf(fOff)} сверхнагрузка вне рабочего времени`) },
+    ],
+    txt: X(`Şit Bloku (CT + ADE7953) mühərrikin çəkdiyi gücü, Kapsul (SHT40 / SCD41) isə otaqdakı real nəticəni ölçür. Mərkəzi HVAC yükünün ${f.pct(hvPct, 1)} azalması aşınmanı gecikdirir, datadakı ${f.nf(FF.length)} anomaliya qəbzi isə nasazlıq böyümədən təmir siqnalına çevrilir.`,
+      `The Panel Unit (CT + ADE7953) measures the power the motor draws, and the Capsule (SHT40 / SCD41) measures the real result in the room. A ${f.pct(hvPct, 1)} lower central HVAC load delays wear, and the ${f.nf(FF.length)} anomaly receipts in the data become repair signals before a fault grows.`,
+      `Блок в щите (CT + ADE7953) измеряет мощность двигателя, а Капсула (SHT40 / SCD41) — реальный результат в комнате. Снижение центральной нагрузки HVAC на ${f.pct(hvPct, 1)} замедляет износ, а ${f.nf(FF.length)} квитанций-аномалий в данных становятся сигналом ремонта до того, как неисправность вырастет.`),
+  };
   const cards = [
-    { I: Wrench, tone: "#1f6f8b", badge: X("Ölçülüb + Model", "Measured + Model", "Измерено + Модель"),
-      h: X("Avadanlıq ömrü və erkən nasazlıq", "Equipment life and early faults", "Ресурс оборудования и ранние неисправности"),
-      big: f.pct(hvPct, 1), sub: X(`${f.nf(ww.extra.n)} erkən nasazlıq siqnalı · ${f.nf(ww.save)} kVt·saat`, `${f.nf(ww.extra.n)} early-fault signals · ${f.nf(ww.save)} kWh`, `${f.nf(ww.extra.n)} сигналов ранних неисправностей · ${f.nf(ww.save)} кВт·ч`),
-      txt: X(`Mərkəzi çiller, AHU və nasosların illik yükü ${f.pct(hvPct, 1)} azaldığı üçün kompressor və mühərrik aşınması gecikir; datada tutulan ${f.nf(ww.extra.n)} anomaliya qəbzi sıradan çıxmamış təmir tapşırığına çevrilir.`,
-        `Because the annual load of the central chillers, AHUs and pumps falls by ${f.pct(hvPct, 1)}, compressor and motor wear is delayed; the ${f.nf(ww.extra.n)} anomaly receipts caught in the data become repair orders before anything breaks.`,
-        `Годовая нагрузка центральных чиллеров, AHU и насосов снижается на ${f.pct(hvPct, 1)}, поэтому износ компрессоров и двигателей замедляется; ${f.nf(ww.extra.n)} пойманных аномалий становятся нарядами на ремонт до поломки.`),
-      calc: `(${f.nf(hvSave)} ÷ ${f.nf(hvBefore)}) × 100` },
     { I: ShieldCheck, tone: "#1e7a4f", badge: X("Ölçülüb", "Measured", "Измерено"),
       h: X("Təhlükəsizlik", "Safety", "Безопасность"),
       big: f.nf(offPeople.length), sub: X(`saat ildə iş saatından kənar binada növbətçilərdən (${f.nf(duty)} nəfər) əlavə adam olub · maks ${f.nf(offPeak)} nəfər`, `hours a year with people beyond the duty staff (${f.nf(duty)}) after hours · max ${f.nf(offPeak)} people`, `часов в год вне рабочего времени с людьми сверх дежурных (${f.nf(duty)} чел.) · макс. ${f.nf(offPeak)} чел.`),
@@ -68,7 +83,25 @@ export default function ValueCards({ I, f, lang, R }) {
     <section className="rounded-[22px] border border-line bg-surface p-6 sm:p-8">
       <Rv><h3 className="display text-[clamp(24px,2.6vw,32px)] leading-tight">{X("Enerjidən əlavə dəyər: təhlükəsizlik, avadanlıq ömrü və idarəetmə", "Value beyond energy: safety, equipment life and management", "Ценность сверх энергии: безопасность, ресурс оборудования и управление")}</h3>
         <p className="mt-1 text-[13.5px] text-muted">{X("Yüklənən datasetdən avtomatik hesablanır — əlavə fərziyyə yoxdur.", "Computed automatically from the uploaded dataset — no extra assumptions.", "Считается автоматически из загруженного набора данных — без дополнительных допущений.")}</p></Rv>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Rv className="mt-5 rounded-[18px] border border-line bg-paper/50 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="ix-icon grid h-11 w-11 place-items-center rounded-2xl text-white" style={{ background: "#1f6f8b" }}><Wrench size={20} /></span>
+          <h4 className="text-[17px] font-semibold leading-snug">{EQ.h}</h4>
+          <span className="rounded-full bg-ink/5 px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-wide text-muted">{EQ.badge}</span>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {EQ.boxes.map((b) => (
+            <div key={b.k} className="rounded-2xl border border-line bg-surface p-4">
+              <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">{b.k}</div>
+              <div className="display mt-1 text-[32px] leading-none text-[#1f6f8b]">{b.v}</div>
+              <div className="mt-1 font-mono text-[12px] text-ink/80">{b.s}</div>
+              <div className="mt-2 text-[11.5px] leading-snug text-muted">{b.w}</div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-[13px] leading-relaxed text-ink/85">{EQ.txt}</p>
+      </Rv>
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
         {cards.map((c, i) => (
           <Rv key={i} d={i * 80} className="flex flex-col rounded-[18px] border border-line bg-paper/50 p-5">
             <div className="flex items-start justify-between gap-2">

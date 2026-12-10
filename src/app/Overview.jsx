@@ -67,7 +67,9 @@ export default function Overview({ sub }) {
       {chartPanel}
       {sub === 0 && (
         <div className="grid gap-5 xl:grid-cols-[1.15fr_1fr]">
-          <Panel title={t.top_receipts} right={<Button size="sm" variant="ghost" onClick={() => go("/app/receipts/0")}>{t.see_all}<ArrowRight size={13} /></Button>}>
+          <Panel>
+            {/* both panels share the same header height, so their titles and lists line up */}
+            <PHead title={t.top_receipts} sub={(TOP_SUB[lang] || TOP_SUB.az)} right={<Button size="sm" variant="ghost" onClick={() => go("/app/receipts/0")}>{t.see_all}<ArrowRight size={13} /></Button>} />
             <ul className="-mx-1">
               {top.map((f) => (
                 <li key={f.id}>
@@ -81,7 +83,8 @@ export default function Overview({ sub }) {
               ))}
             </ul>
           </Panel>
-          <Panel title={t.delay_title} sub={t.delay_sub}>
+          <Panel>
+            <PHead title={t.delay_title} sub={t.delay_sub} />
             <div className="space-y-5">
               {top.map((f) => (
                 <div key={f.id}>
@@ -118,7 +121,7 @@ function Statement() {
         <p className="display mt-4 max-w-[680px] text-[clamp(22px,2.4vw,32px)] leading-[1.3]" dangerouslySetInnerHTML={{ __html: html }} />
         <div className="mt-7 flex flex-wrap gap-2.5">
           <Button size="sm" onClick={() => go("/app/receipts/0")}>{t.p_receipts}<ArrowRight size={13} /></Button>
-          <Button size="sm" variant="ghost" onClick={() => go("/app/optimize/0")}>{t.p_optimize}</Button>
+          <Button size="sm" variant="ghost" onClick={() => go("/app/idea/0")}>{t.p_idea}</Button>
           <Button size="sm" variant="ghost" onClick={() => go("/app/reports/0")}>{t.p_reports}</Button>
         </div>
       </div>
@@ -139,3 +142,17 @@ const RANGE_T = {
   ru: { sig: "Энергетическая подпись", from: "С месяца", to: "По месяц", all: "Весь год", hint: "Чтобы выбрать период, выберите месяцы или выделите часть графика мышью. Клик по полосе квитанции открывает этот период по часам.",
     sigNote: "Каждая точка — один день: слева направо наружная температура, снизу вверх потребление здания. Зелёная линия — энергодвойник, то есть нормальное потребление при этой температуре. В жару и холод линия растёт — это охлаждение и отопление. Красные точки намного выше линии — дни внутри квитанций потерь: в эти дни здание потребляло больше нормы при той же погоде." },
 };
+
+const TOP_SUB = { az: "İlin ən çox pul aparan dörd israf qəbzi — məbləğ AZN ilə.", en: "The four waste receipts that cost the most this year — amount in AZN.", ru: "Четыре квитанции потерь, стоившие больше всего за год, — сумма в AZN." };
+
+function PHead({ title, sub, right }) {
+  return (
+    <header className="mb-4 flex min-h-[92px] items-start gap-x-4">
+      <div className="min-w-0 flex-1">
+        <h3 className="display text-[22px] leading-tight">{title}</h3>
+        {sub && <p className="mt-1 max-w-3xl text-[13.5px] text-muted">{sub}</p>}
+      </div>
+      {right && <div className="shrink-0">{right}</div>}
+    </header>
+  );
+}

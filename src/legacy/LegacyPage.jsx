@@ -27,11 +27,27 @@ function alignHeads(P) {
   });
 }
 
+/* receipts: most reliable first (score out of 10), then the larger amount */
+function sortByReliability(P) {
+  const cards = [...P.querySelectorAll(".receipt[id^='r-']")];
+  const groups = new Map();
+  for (const c of cards) { const par = c.parentElement; if (!groups.has(par)) groups.set(par, []); groups.get(par).push(c); }
+  const score = (c) => { const el = c.querySelector(".rel-b"); const m = ((el && el.textContent) || "").match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/); return m ? parseFloat(m[1].replace(",", ".")) : -1; };
+  const amt = (c) => parseFloat((c.querySelector(".amt b")?.textContent || "0").replace(/[^\d]/g, "")) || 0;
+  for (const [par, list] of groups) {
+    const sorted = [...list].sort((a, b) => score(b) - score(a) || amt(b) - amt(a));
+    if (sorted.every((c, i) => c === list[i])) continue;
+    const anchor = list[list.length - 1].nextSibling;
+    for (const c of sorted) par.insertBefore(c, anchor);
+  }
+}
+
 function decorate(page, P, app) {
   alignHeads(P);
   if (page === "optimize") return decorateOptimize(P, app.lang);
   if (page === "clean") return decorateClean(P, app.lang);
   if (page !== "receipts") return;
+  sortByReliability(P);
   const opts = { lang: app.lang, tariff: app.cfg.tariff, costs: app.costs, plan: app.plan, nf: app.fmt.nf };
   P.querySelectorAll(".receipt[id^='r-']").forEach((card) => {
     const f = S.R.findings.find((x) => "r-" + x.id === card.id);

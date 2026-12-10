@@ -24,14 +24,14 @@ export const IDEA_DEF = {
   escal: [0.2, 0.3],   // escalator Eco-Creep speed (document: 20–30%)
 };
 
-export function computeIdea(R, det, cfg) {
+export function computeIdea(R, det, cfg, over = {}) {
   const P = IDEA_DEF, tariff = cfg.tariff || 0.125, co2f = cfg.co2 || 0.45, eff = cfg.boilerEff || 0.9;
   const meta = (det && det.ts && det.ts.meta) || {};
-  const area = +meta.area || 18600;
+  const area = +over.area > 0 ? +over.area : +meta.area || 18600, areaFile = +meta.area || 18600;
   const staff = +String(meta.staff || "").replace(/\s/g, "").match(/\d+/)?.[0] || null;
   const F = Opt.fromR(R);
-  const sim = Opt.simulate(F.rows, F.groups, area, staff, { tariff, co2: co2f, cop: cfg.cop || 3 });
-  const rng = Opt.range(F.rows, F.groups, area, staff, { tariff, co2: co2f, cop: cfg.cop || 3 });
+  const sim = Opt.simulate(F.rows, F.groups, area, staff, { tariff, co2: co2f, cop: cfg.cop || 3, ...(+over.rooms > 0 ? { rooms: +over.rooms } : {}) });
+  const rng = Opt.range(F.rows, F.groups, area, staff, { tariff, co2: co2f, cop: cfg.cop || 3, ...(+over.rooms > 0 ? { rooms: +over.rooms } : {}) });
   const Pm = sim.P, H = sim.hourly, rows = F.rows, n = rows.length, on = H.on;
   const total = R.total, G = sim.groups;
   const grp = (role) => sum((R.groups || []).filter((g) => g.role === role).map((g) => g.kwh));
@@ -62,7 +62,7 @@ export function computeIdea(R, det, cfg) {
   }
   const gWaste = (g) => { const same = (R.groups || []).filter((x) => x.role === g.role), k = sum(same.map((x) => x.kwh)) || 1; return (gW[g.role] || 0) * (g.kwh / k); };
   const before = {
-    total, azn: total * tariff, co2t: (total * co2f) / 1000, area, staff: sim.Nd, window: sim.window, onHours: sim.onHours,
+    total, azn: total * tariff, co2t: (total * co2f) / 1000, area, areaFile, rooms: Pm.rooms, staff: sim.Nd, window: sim.window, onHours: sim.onHours,
     onK, offK, offPct: offK / total, waste: R.waste, wasteAzn: R.waste * tariff,
     nightKw: med(nightWork), weekendKw: med(nonWork), period: R.period,
     groups: (R.groups || []).map((g) => ({ name: g.name, role: g.role, kwh: g.kwh, waste: Math.min(g.kwh, gWaste(g)) })),

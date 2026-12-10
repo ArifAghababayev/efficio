@@ -152,3 +152,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .tbl.w-full, .tbl.tbl-wide { width: 100%; }
 .tbl td.num, .tbl th.num, .tbl .text-right { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .num, .font-mono { font-variant-numeric: tabular-nums; }
+
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-14deg); } 60% { opacity: 1; transform: scale(.92) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+.ix-stamp { animation: stamp .45s cubic-bezier(.2,.8,.2,1) both; background: rgba(255,255,255,.85); }
+@media (prefers-reduced-motion: reduce) { .ix-stamp { animation: none; transform: rotate(-8deg); } }

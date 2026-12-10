@@ -159,9 +159,9 @@ const NODES = {
   dash: { x: 550, y: 150, I: MonitorDot, c: "#e4572e",
     t: { az: "Energy Dashboard", en: "Energy Dashboard", ru: "Energy Dashboard" },
     w: { az: "Növbətçi otağında · monitor", en: "In the duty room · the monitor", ru: "В дежурке · монитор" },
-    d: { az: ["Canlı vəziyyət WebSocket ilə", "Xəbərdarlıqlar işçinin telefonuna yox, növbətçi ekranına", "Hər gün 19:00: brüt qənaət − sistemin öz sərfi = xalis qənaət", "Yanğında FHN üçün mərtəbə/otaq üzrə canlı adam sayı"],
-      en: ["Live state over WebSocket", "Alerts go to the duty screen, not to staff phones", "Every day at 19:00: gross saving − own use = net saving", "In a fire: live people count per floor/room for rescuers"],
-      ru: ["Живое состояние по WebSocket", "Оповещения на экран дежурного, а не на телефоны сотрудников", "Каждый день в 19:00: валовая экономия − собственное потребление = чистая", "При пожаре: число людей по этажам/комнатам для МЧС"] } },
+    d: { az: ["Canlı vəziyyət WebSocket ilə", "Xəbərdarlıqlar işçinin telefonuna yox, növbətçi ekranına", "Hər gün 19:00: brüt qənaət − sistemin öz sərfi = xalis qənaət"],
+      en: ["Live state over WebSocket", "Alerts go to the duty screen, not to staff phones", "Every day at 19:00: gross saving − own use = net saving"],
+      ru: ["Живое состояние по WebSocket", "Оповещения на экран дежурного, а не на телефоны сотрудников", "Каждый день в 19:00: валовая экономия − собственное потребление = чистая"] } },
 };
 const LINKS = [["cap", "edge", "M130 70 C 230 70, 230 150, 290 150"], ["panel", "edge", "M130 230 C 230 230, 230 150, 290 150"], ["edge", "dash", "M370 150 L 510 150"], ["edge", "panel", "M290 165 C 220 190, 200 230, 130 236", true]];
 const HOW = { az: ["Necə işləyir", "Qovşağa toxunun — hər hissənin nə etdiyini görün.", "Sensor Fusion", "Otaqdakı insan/iqlim məlumatı + şitdəki elektrik dalğası bir yerdə: pəncərəyə sensor vurmadan açıq pəncərə, rozetkaya əlavə cihaz taxmadan gizli qızdırıcı tapılır."],
