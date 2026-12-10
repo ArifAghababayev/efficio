@@ -10,7 +10,7 @@ const USD = 1.7; // AZN per USD (Central Bank of Azerbaijan peg)
 
 /* unit prices, AZN. Components: Farnell (SCD40), LCSC (LD2410, ESP32-C6), DigiKey (ADE7953), Danfoss FC-102 list price.
    Assembly, enclosure and labour are team estimates and can be edited on the page. */
-export const PRICE = {
+const PRICE = {
   capsule: 120,      // ESP32-C6 + LD2410 mmWave + PIR + SCD40 CO₂ + T/RH + lux + PSU (permanent live line or PoE) + case (BOM ≈ $45) + assembly
   capsuleLite: 55,   // corridor version: ESP32-C6 + PIR/mmWave + lux, no CO₂
   capsuleInst: 15,   // licensed electrician, on the ceiling's permanent (unswitched) live line
@@ -24,7 +24,7 @@ export const PRICE = {
   vav: 1300,         // VAV box with actuator per room (only if the building has none)
   recup: 12000,      // plate heat-recovery section for one AHU
 };
-export const CORE = ["waste", "wastework", "plugs", "rooms", "corr", "setback", "free"];
+const CORE = ["waste", "wastework", "plugs", "rooms", "corr", "setback", "free"];
 const ADDON = ["ahu", "pumps"];
 
 const TX = {
@@ -250,8 +250,3 @@ export default function IdeaCost({ I, f, t, lang, measureText, D }) {
   );
 }
 
-/* core-package cost for n rooms (same lines as the calculator, default prices) */
-export function coreCost(n, P = PRICE) {
-  const nLite = Math.ceil(n / 4), nPanel = Math.ceil(n / 6);
-  return n * P.capsule + nLite * P.capsuleLite + nPanel * P.panel + (n + nLite) * P.capsuleInst + nPanel * P.panelInst + P.edge + P.commission + n * P.perRoomSw;
-}

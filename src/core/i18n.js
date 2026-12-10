@@ -329,6 +329,3 @@ Object.assign(I18N.az, { s_ideazones: "Otaqlar və zonalar" });
 Object.assign(I18N.en, { s_ideazones: "Rooms and zones" });
 Object.assign(I18N.ru, { s_ideazones: "Комнаты и зоны" });
 
-Object.assign(I18N.az, { s_ideaapply: "Tətbiq və məhdudiyyətlər" });
-Object.assign(I18N.en, { s_ideaapply: "Rollout and limits" });
-Object.assign(I18N.ru, { s_ideaapply: "Внедрение и ограничения" });

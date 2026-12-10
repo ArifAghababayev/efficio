@@ -8,7 +8,6 @@ import { hasEquipment, NoEquipment } from "./Equipment.jsx";
 import { Hero, HowItWorks, Bento, Groups, Chain, Rv } from "./IdeaVisual.jsx";
 import DayLogic from "./DayLogic.jsx";
 import IdeaCost from "./IdeaCost.jsx";
-import IdeaApply from "./IdeaApply.jsx";
 import Zones from "./Zones.jsx";
 import ValueCards from "./ValueCards.jsx";
 import IdeaPrevent from "./IdeaPrevent.jsx";
@@ -265,7 +264,6 @@ export default function Idea({ sub }) {
   if (sub === 1) return <PctTable I={I} t={t} f={f} lang={lang} D={D} />;
   if (sub === 2) return <How I={I} t={t} f={f} lang={lang} D={D} />;
   if (sub === 4) return <Zones I={I} f={f} lang={lang} />;
-  if (sub === 5) return <IdeaApply I={I} f={f} lang={lang} R={data.R} />;
   if (sub === 3) return <IdeaCost I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />;
 
   return (
