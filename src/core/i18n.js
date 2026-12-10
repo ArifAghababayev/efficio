@@ -36,7 +36,7 @@ const I18N = {
     ],
     rep_title: "Avtomatik yaradılan fayllar", rep_sub: "Hər fayl açıq olan datadan bu kompüterdə yaranır.",
     rep_exec: "Rəhbər xülasəsi", rep_exec_d: "Bir səhifə: nəticə, manat, tövsiyələr (PDF)", rep_eis: "EİS illik hesabatı", rep_eis_d: "Enerji Səmərəliliyi İnformasiya Sistemi üçün (Excel)",
-    rep_receipts: "İsraf qəbzləri", rep_receipts_d: "Hər tapıntı üçün bir səhifə (PDF)", rep_findings: "Tapıntılar cədvəli", rep_findings_d: "Saatlıq sübutlarla bütün anomaliyalar (Excel)", rep_make: "Yarat",
+    rep_receipts: "İsraf qəbzləri", rep_receipts_d: "Hər tapıntı üçün bir səhifə (PDF)", rep_findings: "Tapıntılar cədvəli", rep_findings_d: "Təşkilatçı formatında: dövr, günün hissəsi, artıq kVt·saat, səbəb və sübut (Excel)", rep_make: "Yarat",
     pdf_hint: "PDF pəncərəsində «PDF kimi saxla» seçin.",
     eis_intro: "EİS hesabatı aşağıdakı vərəqlərdən ibarətdir:", eis_sheets: ["Bina məlumatı", "Aylıq istehlak", "Aşkarlanan israflar", "Tövsiyə olunan tədbirlər", "Qənaət (M&V)"],
     method: [
@@ -106,7 +106,7 @@ const I18N = {
     ],
     rep_title: "Automatically generated files", rep_sub: "Every file is created on this computer from the open data.",
     rep_exec: "Executive summary", rep_exec_d: "One page: result, money, recommendations (PDF)", rep_eis: "EIS annual report", rep_eis_d: "For the national Energy Efficiency Information System (Excel)",
-    rep_receipts: "Waste receipts", rep_receipts_d: "One page per finding (PDF)", rep_findings: "Findings table", rep_findings_d: "All anomalies with hourly evidence (Excel)", rep_make: "Create",
+    rep_receipts: "Waste receipts", rep_receipts_d: "One page per finding (PDF)", rep_findings: "Findings table", rep_findings_d: "Organisers' format: period, part of day, excess kWh, cause and evidence (Excel)", rep_make: "Create",
     pdf_hint: "In the print window choose «Save as PDF».",
     eis_intro: "The EIS report contains these sheets:", eis_sheets: ["Building", "Monthly consumption", "Detected waste", "Recommended measures", "Savings (M&V)"],
     method: [
@@ -176,7 +176,7 @@ const I18N = {
     ],
     rep_title: "Автоматически создаваемые файлы", rep_sub: "Каждый файл создаётся на этом компьютере из открытых данных.",
     rep_exec: "Сводка для руководителя", rep_exec_d: "Одна страница: результат, деньги, рекомендации (PDF)", rep_eis: "Годовой отчёт EİS", rep_eis_d: "Для Информационной системы энергоэффективности (Excel)",
-    rep_receipts: "Квитанции потерь", rep_receipts_d: "Страница на каждую находку (PDF)", rep_findings: "Таблица находок", rep_findings_d: "Все аномалии с почасовыми доказательствами (Excel)", rep_make: "Создать",
+    rep_receipts: "Квитанции потерь", rep_receipts_d: "Страница на каждую находку (PDF)", rep_findings: "Таблица находок", rep_findings_d: "В формате организаторов: период, часть суток, перерасход кВт·ч, причина и доказательство (Excel)", rep_make: "Создать",
     pdf_hint: "В окне печати выберите «Сохранить как PDF».",
     eis_intro: "Отчёт EİS содержит листы:", eis_sheets: ["Здание", "Помесячное потребление", "Выявленные потери", "Рекомендуемые меры", "Экономия (M&V)"],
     method: [

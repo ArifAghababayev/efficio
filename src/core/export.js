@@ -1,6 +1,7 @@
 /* PDF (print) and native .xlsx exports. The body is the original code, unchanged:
    `S` is a snapshot of the app state with the same field names the original used. */
 import { IO } from "./vatora/io.js";
+import { findingsWorkbook } from "./findingsXlsx.js";
 import { I18N, SOL } from "./i18n.js";
 import { makeFmt } from "./format.js";
 import { LOGO } from "./brand.js";
@@ -72,12 +73,9 @@ export function createExports(S) {
   }
 
   function findings() {
-    const t = L(), R = S.R, tf = S.cfg.tariff;
-    const sum = [[H("ID"), H(t.r_cause), H(t.r_period), H(""), H(U().kwh), H("%"), H("AZN"), H(t.r_owner), H(t.r_action), H(t.r_detect), H(t.avoided + ", AZN")], ...R.findings.map((f) => [f.id, t.T[f.type].t, dfmt(f.start), dfmt(f.end), Math.round(f.excess), { v: f.pct, s: "pct" }, { v: f.excess * tf, s: "azn" }, t.T[f.type].o, t.T[f.type].a, dfmt(f.detectDay), { v: f.avoidable * tf, s: "azn" }])];
-    const hourly = [[H(t.c_time), H(t.actual), H(t.expected.split(" (")[0]), H(t.waste), H(t.c_temp), H(t.c_occ), H("ID")]];
-    const inF = (r) => R.findings.find((f) => (f.kind === "nonwork" ? !r.isWork : r.isWork) && r.day >= f.start && r.day <= f.end);
-    for (const r of R.rows) { const f = inF(r); if (!f || r.res <= 0) continue; hourly.push([new Date(r.ts).toISOString().slice(0, 16).replace("T", " "), +r.kwh.toFixed(1), +r.exp.toFixed(1), +r.res.toFixed(1), r.temp, r.occ, f.id]); }
-    IO.download(IO.writeXlsx([{ name: t.rep_findings, cols: [8, 44, 12, 12, 12, 9, 13, 26, 70, 13, 14], rows: sum }, { name: "Hourly evidence", cols: [18, 12, 12, 12, 10, 10, 8], rows: hourly }]), `Efficio_findings_${R.period.from.slice(0, 4)}.xlsx`);
+    const t = L(), R = S.R;
+    const { blob, name } = findingsWorkbook({ R, lang: S.lang, tariff: S.cfg.tariff, typeName: (tp) => (t.T[tp] && t.T[tp].t) || tp });
+    IO.download(blob, name);
   }
   function plan() {
     const t = L(), s = SL(), R = S.R, tf = S.cfg.tariff;

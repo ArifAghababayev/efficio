@@ -11,6 +11,7 @@ import IdeaCost from "./IdeaCost.jsx";
 import Zones from "./Zones.jsx";
 import ValueCards from "./ValueCards.jsx";
 import IdeaPrevent from "./IdeaPrevent.jsx";
+import ZoneImpact from "./ZoneImpact.jsx";
 import { useZones, applyZones } from "../core/zones.js";
 import { loadSP } from "../core/setpoints.js";
 
@@ -269,14 +270,7 @@ export default function Idea({ sub }) {
   return (
     <div className="ix space-y-10 sm:space-y-14">
       <Hero I={I} f={f} lang={lang} />
-      {(I.zones.list.length > 0 || Z.bldg.rooms || Z.bldg.area) && (
-        <a href="#/app/idea/4" className="ix-glass-l flex flex-wrap items-center gap-x-6 gap-y-1 p-4 text-[13px] text-muted hover:text-ink">
-          <b className="text-ink">{{ az: "Otaqlar və zonalar nəzərə alınıb", en: "Rooms and zones applied", ru: "Комнаты и зоны учтены" }[lang] || "Otaqlar və zonalar nəzərə alınıb"}</b>
-          <span>{f.nf(I.before.rooms)} {{ az: "otaq", en: "rooms", ru: "комн." }[lang]} · {f.nf(I.before.area)} m²</span>
-          {I.zones.list.length > 0 && <span>{f.nf(I.zones.list.length)} {{ az: "zona", en: "zones", ru: "зон" }[lang]}: {I.zones.delta >= 0 ? "+" : ""}{f.nf(I.zones.delta)} {f.u.kwh} ({I.zones.delta >= 0 ? "+" : ""}{f.nf(I.zones.delta * I.tariff)} AZN)</span>}
-          <span className="text-petrol">→</span>
-        </a>
-      )}
+      <ZoneImpact I={I} f={f} lang={lang} />
       <HowItWorks lang={lang} />
       <DayLogic lang={lang} />
       <Bento I={I} f={f} t={t} lang={lang} D={D} measureText={measureText} />
