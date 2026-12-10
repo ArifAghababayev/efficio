@@ -11,7 +11,7 @@ export const NAV = [
   ["overview", Activity, ["s_pulse", "s_twin", "s_months"]],
   ["flow", Sparkles, ["s_flowmap", "s_bank"]],
   ["receipts", ReceiptText, ["s_open", "s_closed", "s_owners"]],
-  ["idea", Lightbulb, ["s_ideaba", "s_ideapct", "s_ideahow", "s_ideacost", "s_ideazones"]],
+  ["idea", Lightbulb, ["s_ideaba", "s_ideapct", "s_ideahow", "s_ideacost", "s_ideazones", "s_ideaapply"]],
   ["equipment", Server, ["s_groups", "s_finger", "s_sched"]],
   ["reports", FileText, ["s_files", "s_eis", "s_method"]],
   ["clean", Filter, ["s_meter", "s_self", "s_g14"]],
