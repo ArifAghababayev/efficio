@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowUp } from "lucide-react";
+import { X, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { I18N } from "../core/i18n.js";
 import { Logo, capFirst } from "../ui.jsx";
@@ -13,6 +13,7 @@ export default function Assistant({ onClose }) {
   const [msgs, setMsgs] = useState(() => [{ who: "b", body: hello(app) }]);
   const [q, setQ] = useState("");
   const box = useRef(null);
+  const chips = useRef(null);
   useEffect(() => { box.current?.scrollTo({ top: 1e9, behavior: "smooth" }); }, [msgs]);
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
 
@@ -25,7 +26,7 @@ export default function Assistant({ onClose }) {
 
   return (
     <aside className="fixed bottom-20 right-3 z-50 flex max-h-[min(640px,calc(100vh-110px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_30px_70px_-25px_rgba(20,33,44,.45)] rise sm:right-5" aria-label={t.chat_title}>
-      <header className="flex items-center gap-3 bg-petrol px-4 py-3.5 text-white">
+      <header className="flex shrink-0 items-center gap-3 bg-petrol px-4 py-3.5 text-white">
         <Logo light size={30} />
         <div className="min-w-0"><div className="text-[14px] font-medium">{t.chat_title}</div><div className="truncate text-[11.5px] text-white/65">{t.offline_badge}</div></div>
         <button onClick={onClose} className="ml-auto grid h-8 w-8 place-items-center rounded-md hover:bg-white/10" aria-label="Close"><X size={16} /></button>
@@ -35,10 +36,18 @@ export default function Assistant({ onClose }) {
           <div key={i} className={`max-w-[88%] rounded-md px-3.5 py-2.5 text-[13.5px] leading-relaxed fadein ${m.who === "u" ? "ml-auto bg-ink text-paper" : "border border-line bg-raised"}`}>{m.body}</div>
         ))}
       </div>
-      <div className="flex gap-1.5 overflow-x-auto border-t border-line px-3 py-2.5 scrollbar-none">
-        {(CHIPS[app.lang] || t.chat_chips).map((c) => <button key={c} onClick={() => ask(c)} className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[12px] text-muted transition-colors hover:border-ink/40 hover:text-ink">{c}</button>)}
+      <div className="relative flex shrink-0 items-center border-t border-line">
+        <button type="button" onClick={() => chips.current?.scrollBy({ left: -160, behavior: "smooth" })} className="grid h-8 w-7 shrink-0 place-items-center text-muted hover:text-ink" aria-label="Sola"><ChevronLeft size={16} /></button>
+        <div ref={chips} onWheel={(e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.currentTarget.scrollLeft += e.deltaY; } }}
+          className="flex min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto scroll-smooth py-2.5 scrollbar-none">
+          {(CHIPS[app.lang] || t.chat_chips).map((c) => (
+            <button key={c} type="button" onClick={() => ask(c)}
+              className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 text-[12px] leading-none text-muted transition-colors hover:border-ink/40 hover:text-ink">{c}</button>
+          ))}
+        </div>
+        <button type="button" onClick={() => chips.current?.scrollBy({ left: 160, behavior: "smooth" })} className="grid h-8 w-7 shrink-0 place-items-center text-muted hover:text-ink" aria-label="Sağa"><ChevronRight size={16} /></button>
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="flex gap-2 border-t border-line p-3">
+      <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="flex shrink-0 gap-2 border-t border-line p-3">
         <input className="field !py-2" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.chat_ph} aria-label={t.chat_ph} />
         <button className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-petrol text-white hover:bg-petrol-2" aria-label="Send"><ArrowUp size={16} /></button>
       </form>
